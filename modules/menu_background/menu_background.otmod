@@ -1,0 +1,6 @@
+Module
+  name: menu_background
+  sandboxed: true
+  scripts: [ menu_background ]
+  @onLoad: init()
+  @onUnload: terminate()

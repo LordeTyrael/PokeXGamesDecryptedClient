@@ -1,0 +1,193 @@
+SmartphoneTabBar < TabBarHorizontal
+  height: 2em
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: horizontalBox
+    spacing: 5sp
+    align: center
+
+TunePanel < Panel
+  anchors.fill: parent
+
+  UIWidget
+    id: signalIcon
+    size: 125sp 125sp
+    anchors.bottom: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: -30sp
+    icon-source: @FontAwesome-rounded-98sp-xf8dd
+    icon-color: white
+    @transition icon-color: 0.5s cubic ease-out
+
+    $changed:
+      icon-color: pallet-green-idle
+    $checked:
+      icon-color: pallet-red-idle
+    $on:
+      @animation icon-size: 0.625s -1 alternate 0.1s 2
+        - 125sp 125sp
+        - 140sp 140sp
+
+  BlueSmallButton
+    id: tuneButton
+    !text: tr('Tune')
+    anchors.top: signalIcon.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20sp
+    @slot onClick: Smartphone.tune()
+
+  ResizableLabel
+    id: tuneLabel
+    anchors.top: tuneButton.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    visible: false
+
+SmartphoneTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  ScrollablePanel
+    id: npcsPanel
+    anchors.fill: parent
+    margin-right: 15sp
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    padding: 2sp
+    vertical-scrollbar: npcsPanelScroll
+    layout: flow
+      align: topLeft
+      spacing: 2sp 2sp
+
+  VerticalScrollBar
+    id: npcsPanelScroll
+    anchors.top: npcsPanel.top
+    anchors.bottom: npcsPanel.bottom
+    anchors.right: parent.right
+    step: 50sp
+    pixels-scroll: true
+    visible: true
+
+SmartphoneTabBarButton < MoveableTabBarButton
+  image-source: images/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+
+NpcPanel < UIWidget
+  size: 260sp 115sp
+
+  UIOutfit
+    id: outfit
+    size: 56sp 56sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 2sp
+    phantom: true
+
+  Label
+    id: npcName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+    font-style: bold
+    color: #47B5FF
+
+  Label
+    id: npcDescription
+    size: 190sp 55sp
+    anchors.top: prev.bottom
+    anchors.left: npcName.left
+    margin-top: 5sp
+    font-resize-to-fit-width: 200sp
+    text-wrap: true
+    text-auto-resize: false
+    text-align: topLeft
+
+  IconButton
+    id: talkButton
+    !tooltip: tr('Talk to NPC')
+    size: 20sp 20sp
+    anchors.top: npcName.top
+    anchors.right: parent.right
+    margin-right: 10sp
+    icon-source: @FontAwesome-normal-20sp-xf4ad
+    icon-color: pallet-idle
+    @slot onClick: Smartphone.talkToNpc(self)
+
+    $hover !changed:
+      icon-color: pallet-hover
+    $pressed !changed:
+      icon-color: pallet-pressed
+    $changed:
+      !tooltip: tr('You already completed this mission')
+      cursor: none
+      icon-source: @FontAwesome-normal-20sp-xf00c
+      icon-color: success
+
+SmartphoneScreen < MainWindow
+  size: 610sp 520sp
+  visible: false
+  @forward-state changed
+  @slot onEscape: Smartphone.closeSmartphone()
+
+  $changed:
+    size: 610sp 550sp
+
+  WindowHeader
+    !text: 'Pokégear'
+
+  WindowBody
+    id: windowBody
+    @forward-state changed
+
+    SmartphoneTabBar
+      id: tabBar
+      content-widget: contentPanel
+
+    Panel
+      id: contentPanel
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 0
+
+      $changed:
+        margin-bottom: 30sp
+
+    LoadProgressBar
+      @bind self: e_energyProgressBar
+      id: energyProgressBar
+      size: 176sp 16px
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 20sp
+      phantom: false
+      visible: false
+      @field baseText: tr('Charges: %s/%s')
+
+      $changed:
+        visible: true
+
+    UIWidget
+      id: energyIcon
+      size: 22sp 22sp
+      anchors.right: energyProgressBar.left
+      anchors.verticalCenter: energyProgressBar.verticalCenter
+      margin-right: 10sp
+      icon-source: @FontAwesome-regular-22sp-xf376
+      visible: false
+
+      $changed:
+        visible: true

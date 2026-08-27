@@ -1,0 +1,186 @@
+TournamentTreeClan < UIWidget
+  size: 16sp 16sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 2sp
+  phantom: true
+
+TournamentTreeBorder1Top < UIWidget
+  width: 5sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  border-width-top: 1sp
+  border-width-right: 1sp
+  border-color: #888
+
+TournamentTreeBorder1Bottom < UIWidget
+  width: 5sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  border-width-bottom: 1sp
+  border-width-right: 1sp
+  border-color: #888
+
+TournamentTreeBorder2 < UIWidget
+  size: 5sp 1sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  border-width-top: 1sp
+  border-color: success
+
+TournamentTreeHeader < Label
+  width: 140sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  text-align: top
+  text-offset: 0 5sp
+  background-color: alpha
+
+  $on:
+    background-color: #ffffff06
+
+TournamentTreeElement < Label.hover-hand
+  size: 140sp 40sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  phantom: false
+  text-align: left
+  text-offset: 18sp 0
+  border-width: 1sp
+  background-color: pallet-a-4-light
+  border-color: #4c4c4c
+  border-width: 1sp
+  opacity: 1
+
+  $hover:
+    background-color: #9999994d
+  $hover !on !changed:
+    border-color: white
+  $on !changed:
+    border-color: success
+  $hover on !changed:
+    border-color: success-lighter
+  $changed:
+    border-color: pallet-yellow-idle
+  $hover changed:
+    border-color: pallet-yellow-hover
+  @transition background-color: 200ms cubic ease-out
+  @transition border-color: 200ms cubic ease-out
+
+TournamentComboBox < TextComboBox
+
+TournamentComboBoxPopupMenu < ScrollComboBoxPopupMenu
+TournamentComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+
+TournamentLogWindow < MainWindow
+  size: 800sp 600sp
+  visible: false
+  @slot onEscape: self:hide()
+
+  WindowHeader
+    !text: tr('Tournament Log')
+
+  WindowBody
+
+    Label
+      !text: tr('Tournament')
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    TournamentComboBox
+      id: tournaments
+      width: 360sp
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 3sp
+      @slot onOptionEdit: onTournamentChange()
+
+    Label
+      !text: tr('Rounds')
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 4sp
+
+    TournamentComboBox
+      id: rounds
+      width: 110sp
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 3sp
+      @slot onOptionEdit: onRoundsChange()
+
+    IconButton
+      id: copyResults
+      !tooltip: tr('Copy tournament results')
+      size: 22sp 22sp
+      anchors.verticalCenter: rounds.verticalCenter
+      anchors.right: parent.right
+      margin-right: 4sp
+      icon-source: @FontAwesome-normal-22sp-xf0c5
+      visible: false
+      @slot onClick: copyTournamentResults()
+
+    Label
+      id: nextTournamentLabel
+      !text: tr('Next tournament at ...')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: copyResults.left
+      margin-top: 2sp
+      margin-right: 4sp
+
+    ResizableLabel
+      id: loadingLabel
+      !text: tr('Loading')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: prev.left
+      color: text-light-inactive
+      icon-source: @FontAwesome-normal-0.8em-xf110
+      icon-align: left
+      text-padding-left: 1.2em
+
+    HorizontalSeparator
+      id: separator
+      anchors.top: rounds.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8sp
+
+    ScrollablePanel
+      id: logTree
+      anchors.top: separator.bottom
+      anchors.left: parent.left
+      anchors.right: vScrollBar.left
+      anchors.bottom: hScrollBar.top
+      margin: 8sp
+      margin-bottom: 0
+      phantom: false
+      draggable: true
+      vertical-scrollbar: vScrollBar
+      horizontal-scrollbar: hScrollBar
+
+    VerticalScrollBar
+      id: vScrollBar
+      anchors.top: separator.bottom
+      anchors.right: parent.right
+      anchors.bottom: tournamentInfo.top
+      step: 60sp
+      pixels-scroll: true
+      margin-top: 8sp
+      margin-bottom: 8sp
+
+    HorizontalScrollBar
+      id: hScrollBar
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: tournamentInfo.top
+      margin-right: 12sp
+      margin-bottom: 8sp
+      step: 14sp
+      pixels-scroll: true
+
+    Label
+      id: tournamentInfo
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      phantom: false
+      text-horizontal-auto-resize: true

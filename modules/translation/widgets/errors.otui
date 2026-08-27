@@ -1,0 +1,134 @@
+ErrorHtml < HtmlLabel
+  font-size: 1em
+  text-wrap: true
+  css: |
+    html {
+      color: #ccc;
+      display: block;
+      height:100%;
+      width:100%;
+      position: relative;
+    }
+
+ErrorTable < FlatPanel
+  __class: UITable
+  padding: 1sp
+  margin: 6sp
+  layout: verticalBox
+    align: top
+
+ErrorTableData < UIScrollArea
+  margin-top: 24sp
+  auto-focus: none
+  padding-left: 2sp
+  padding-right: 2sp
+  layout: verticalBox
+    align: top
+
+ErrorTableRow < UITableRow
+  layout: horizontalBox
+    align: left
+  height: 20sp
+  text-wrap: true
+  focusable: true
+  background-color: alpha
+  color: #aaaaaa
+  visible: true
+
+  $!on:
+    height: 0
+
+  $alternate:
+    background-color: #222222C8
+
+  $focus:
+    background-color: #ffffff22
+    color: white
+
+ErrorTableColumn < ErrorHtml
+  text-padding: 0sp 4sp
+  focusable: false
+  color: #ccc
+  text-align: topLeft
+  text-vertical-auto-resize: true
+  background-color: alpha
+  checked: true
+  layout: horizontalBox
+    align: center
+    spacing: 2sp
+
+ErrorTableHeaderRow < Label
+  layout: horizontalBox
+    align: left
+  focusable: false
+  height: 24sp
+
+ErrorTableHeaderColumn < TabBarButton
+  __class: UITableHeaderColumn
+  height: 24sp
+  focusable: false
+
+ErrorWindow < MainWindow
+  id: errorWindow
+  size: 1080sp 720sp
+  anchors.centerIn: parent
+  background-color: #000000dd
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Errors')
+  text-align: top
+  @slotRet onEscape true: toggleErrorWindow()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+    @bind self: e_errorWindowPanel
+    padding: 40sp 15sp 15sp 15sp
+    text:
+    on: true
+
+    ErrorTable
+      id: table
+      @bind self: e_errorTable
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: tableScrollBar.left
+      anchors.bottom: tableScrollBar.bottom
+      phantom: false
+      margin-top: 6
+
+    VerticalScrollBar
+      id: tableScrollBar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: refreshButton.top
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    ErrorTableData
+      id: tableContainer
+      @bind self: e_errorTableContainer
+      vertical-scrollbar: tableScrollBar
+      anchors.fill: table
+
+    Label
+      @bind self: e_errorItemsLabel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      text-auto-resize: true
+
+    Button
+      id: refreshButton
+      @bind self: e_refreshErrorButton
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Refresh')
+
+      @slot onClick: refreshErrors()
+

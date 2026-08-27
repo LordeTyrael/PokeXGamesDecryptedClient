@@ -1,0 +1,7 @@
+Module
+  name: game_viplist
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ viplist, const ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,122 @@
+WarningMessageLabel < Label
+  height: 45sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 30sp
+  text-align: left
+  text-horizontal-auto-resize: true
+
+WarningTextMessage < TextEdit
+
+WarningTabBar < TabBarHorizontal
+  height: 1em
+
+WarningTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  WarningTextMessage
+    id: textMessage
+    anchors.fill: parent
+
+WarningTabBarButton < TabSolidButton
+  padding: 0 10sp 0 10sp
+  margin-left: 5sp
+
+WarningWindow < MainWindow
+  width: 600sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: hideWarningWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Warning')
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    layout: anchor
+      fit-vertical-children: true
+
+    WarningMessageLabel
+      id: messageLabel
+      !text: tr('Message') .. ':'
+
+    WarningTabBar
+      id: warningTabBar
+      height: 25sp
+      anchors.left: messageLabel.right
+      anchors.top: parent.top
+      margin-left: 10sp
+
+    BlueSmallButton
+      id: serversButton
+      width: 150sp
+      !text: tr('Servers')
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      @slot onClick: showServers()
+
+    Label
+      id: minLevelLabel
+      !text: ('Minimum Level') .. ':'
+      anchors.bottom: serversButton.top
+      anchors.left: parent.left
+      text-auto-resize: true
+      margin-bottom: 20sp
+
+    SpinBox
+      id: minLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      width: 65sp
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(999) self:setMinimum(1)
+
+    Label
+      id: maxLevelLabel
+      !text: ('Maximum Level') .. ':'
+      anchors.bottom: minLevelLabel.bottom
+      anchors.left: minLevel.right
+      text-auto-resize: true
+      margin-left: 10sp
+
+    SpinBox
+      id: maxLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      width: 65sp
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(999) self:setMinimum(1) self:setValue(999)
+
+    BlueSmallButton
+      width: 150sp
+      !text: tr('Send Warning')
+      font-auto-resize: true
+      anchors.top: minLevel.bottom
+      anchors.right: parent.right
+      margin-top: 10sp
+      @slot onClick: sendConfirmationWindow()
+
+    SmallButton
+      id: clearButton
+      width: 150sp
+      !text: tr('Delete Warning')
+      font-auto-resize: true
+      anchors.top: prev.top
+      anchors.right: prev.left
+      margin-right: 10sp
+      @slot onClick: sendClearConfirmation()
+
+    Panel
+      id: optionsTabContent
+      anchors.top: warningTabBar.bottom
+      anchors.bottom: minLevelLabel.top
+      anchors.left: warningTabBar.left
+      anchors.right: parent.right
+      margin-bottom: 20sp
+      margin-top: 10sp
+      height: 300sp
+      width: 300sp

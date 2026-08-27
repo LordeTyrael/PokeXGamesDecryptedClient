@@ -1,0 +1,7 @@
+Module
+  name: game_mail
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ mail ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,95 @@
+CooldownItem < PlainItem
+  size: 28sp 28sp
+  @field hideLook: true
+
+  ProgressRect
+    id: progressRect
+    anchors.fill: parent
+    percent: 100
+    background-color: #0008
+    @field baseBackgroundColor: '#0008'
+
+PlayerMovesCooldown < UIWidget
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  padding-left: 5sp
+  margin-top: 5sp
+  layout: anchor
+    fit-vertical-children: true
+
+  $first:
+    anchors.top: parent.top
+    margin-top: 0
+
+  PlainItem
+    id: pokemonIcon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2sp
+
+  Label
+    id: playerName
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: minimize.left
+    margin-left: 10sp
+    margin-right: 2sp
+    font-auto-resize: true
+    font-style: rounded
+    text-align: left
+
+  Label
+    id: pokemonName
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    font-auto-resize: true
+    font-style: rounded
+
+  ToggleIconButton
+    id: minimize
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf0d7
+    rotation: 0
+    @slot onClick: minimize(self)
+
+    $on:
+      rotation: 90
+    !@transition rotation: MDIWINDOW_MINIMIZE_TIME .. 'ms'
+
+  Panel
+    id: moves
+    anchors.top: pokemonIcon.bottom
+    anchors.left: pokemonIcon.left
+    anchors.right: parent.right
+    margin-top: 8sp
+    layout: flow
+      align: topLeft
+      spacing: 2sp 2sp
+      fit-children: true
+
+  Panel
+    id: creaturePanel
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 8sp
+    layout: verticalBox
+      align: topLeft
+      fit-children: true
+
+GroupCooldownWindow < MDIWindow
+  id: groupMiniWindow
+  savable: true
+  visible: false
+
+  MDIWindowHeader
+    !text: tr("Group Cooldown")
+    icon-source: @FontAwesome-regularblackrounded-20sp-xf017
+    icon-size: 20sp 20sp
+
+  MDIWindowBody

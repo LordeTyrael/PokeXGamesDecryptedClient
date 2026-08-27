@@ -1,0 +1,120 @@
+OutfitCollectionPanel < UIButton
+  size: 112 128
+
+  UIOutfit
+    id: outfit
+    size: 58 58
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 40
+    margin-left: 31
+
+  UIButton
+    id: statusHexagonCover
+    anchors.fill: parent
+    image-source: images/collectionhexagon
+    phantom: true
+
+    $disabled:
+      image-source: images/collectiondisablehexagon
+
+OutfitCollectionWindow < HeadlessWindow
+  size: 625 352
+  anchors.centerIn: parent
+  image-source: images/collectionwindow
+  visible: false
+  opacity: 1
+  $dragging:
+    opacity: 0.8
+
+  @slot onEscape: collectionFunc.hide()
+
+  // Creature Boxes
+  Panel
+    id: outfitPanelGrid
+    height: 400
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 15
+
+    OutfitCollectionPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 90
+      margin-left: 15
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 190
+      margin-left: 75
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+    OutfitCollectionPanel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 7
+
+  UIButton
+    image-source: images/next
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-top: 10
+    margin-left: 250
+    @slot onClick: collectionFunc.pressNextPageButton()
+
+  UIButton
+    image-source: images/back
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-top: 10
+    margin-left: 162
+    @slot onClick: collectionFunc.pressPrevPageButton()
+
+  Label
+    id: pageNumber
+    text: 1
+    //font: blue-numbers
+    color: white
+    text-align: center
+    text-auto-resize: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 7
+    margin-left: 214
+
+  UIButton
+    image-source: images/exit
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @slot onClick: collectionFunc.hide()

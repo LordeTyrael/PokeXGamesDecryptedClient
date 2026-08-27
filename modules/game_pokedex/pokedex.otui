@@ -1,0 +1,936 @@
+LocationMark < Image
+  image-source: /assets/images_ui/game/minimap/mark
+  icon-source: @FontAwesome-blackrounded-16-xf0d8
+  icon-align: top
+  icon-color: pallet-green-idle
+  z-index: 5
+
+  $changed !checked:
+    icon-source: @FontAwesome-blackrounded-16-xf0d7
+    icon-align: bottom
+    icon-color: pallet-red-idle
+  $checked:
+    icon-color: alpha
+
+RoleIcon < UIWidget
+  size: 23sp 23sp
+  icon-size: 23sp 23sp
+  icon-color: pallet-idle
+  text-align: bottomRight
+  font-size: 0.6em
+
+  $hover:
+    icon-color: white
+
+PokemonStat < Panel
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  height: 1.5em
+
+  $first:
+    anchors.top: parent.top
+
+  FlatProgressBar
+    id: percent
+    size: 150sp 1em
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    padding: 1sp
+    margin-left: 20sp
+    @slot onSetup: |
+      local borderRadius = (self:getHeight() - 2) / 2
+      if borderRadius % 2 == 1 then
+        borderRadius = borderRadius - 1
+      end
+      self:setBackgroundBorderRadius(borderRadius)
+      local overlay = self:child('overlay')
+      overlay:setBackgroundColor(Color.fromAlias('pallet-blue-idle'))
+      overlay:setBackgroundBorderRadius(borderRadius)
+
+    $checked:
+      background-color: pallet-blue-hover
+      *accelerated @animation background-color: 1s -1 alternate
+        - #0006
+        - pallet-blue-idle
+
+  Label
+    id: text
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    anchors.right: prev.left
+    margin-right: 5sp
+    color: text-light-idle
+    text-align: right
+    text-vertical-auto-resize: true
+
+PokemonStats < TabBarPanel
+  ScrollablePanel
+    id: statsContainer
+    anchors.fill: parent
+    anchors.right: statsScroll.left
+    vertical-scrollbar: statsScroll
+
+  VerticalScrollBar
+    id: statsScroll
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 2.25em
+    pixels-scroll: true
+    margin-right: 5sp
+
+PokemonMoveItem < UIWidget.sound-select-02-hover-in
+  size: 38sp 38sp
+  padding: 2sp
+  @slot onHoverChange: function(...) _onHoverChange(...) end
+  @forward-state hover
+
+  PlainItem
+    id: itemIcon
+    anchors.fill: parent
+    phantom: true
+    background-color: #4E4C47
+    background-border-radius: 11sp
+    color: pallet-idle
+
+    $hover:
+      color: white
+
+PokemonMoves < TabBarPanel
+  Panel
+    id: moveList
+    width: 260sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: flow
+      align: center
+      fit-children: true
+
+PokemonDropInfo < Panel
+  height: 2.25em
+  padding-left: 5sp
+  padding-right: 5sp
+  background-color: #1114
+
+  $alternate:
+    background-color: alpha
+
+  PlainItem
+    id: item
+    size: 2em 2em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    padding: 0
+    virtual: true
+    text-align: bottomLeft
+
+  ResizableLabel.h6
+    id: name
+    color: #ffffff
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-top: 2sp
+    margin-left: 5sp
+    font-style: rounded
+
+  ResizableLabel.h6
+    id: count
+    color: #ffffff
+    anchors.left: prev.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 2sp
+    color: text-light-idle
+    font-style: rounded
+
+  ResizableLabel.h6
+    id: chance
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.top: none
+    anchors.right: parent.right
+    font-style: rounded
+
+    $changed !checked:
+      anchors.verticalCenter: none
+      anchors.top: name.top
+    $checked:
+      !text: tr('RARE')
+      color: pallet-orange-idle
+
+  Label.h6
+    id: radiusChance
+    height: 1em
+    tooltip: Outland/Orre
+    anchors.right: parent.right
+    anchors.bottom: count.bottom
+    phantom: false
+    tooltip-delay: 0
+    color: #cffaf0
+    font-style: rounded
+    text-align: bottomRight
+
+    $hover !changed:
+      color: #e7fcf7
+      font-style: whiterounded
+    $changed:
+      color: #ffd7bd
+      tooltip: Outland/Orre
+    $changed hover:
+      color: #ffe6d6
+      font-style: whiterounded
+
+PokemonDrops < TabBarPanel
+  !text: tr('Empty')
+  color: text-light-placeholder
+  font-style: italic
+  text-align: center
+  text-offset-x: 1sp
+
+  $changed:
+    color: alpha
+
+  ScrollablePanel
+    id: scrollArea
+    anchors.fill: parent
+    anchors.right: dropsScrollBar.left
+    vertical-scrollbar: dropsScrollBar
+
+    Panel
+      id: dropList
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.right: parent.right
+      padding-left: 5sp
+      layout: verticalBox
+        fit-children: true
+
+  VisibleVerticalScrollBar
+    id: dropsScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 2.25em
+    pixels-scroll: true
+    margin-right: 5sp
+
+PokemonEffectivenessPanel < Panel
+  layout: verticalBox
+    align: top
+    spacing: 2sp
+    fit-children: true
+
+PokemonEffectivenessElements < Panel
+  layout: flow
+    spacing: 5sp 5sp
+    align: topLeft
+    fit-children: true
+
+PokemonEffectiveness < TabBarPanel
+  ScrollablePanel
+    id: scrollArea
+    anchors.fill: parent
+    anchors.right: effectivenessScrollBar.left
+    vertical-scrollbar: effectivenessScrollBar
+    layout: verticalBox
+      align: topLeft
+      spacing: 6sp
+
+    PokemonEffectivenessPanel
+      id: superEffectivePanel
+
+      Label
+        id: superEffective
+        !text: tr('Super effective')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('Super effective against %s')
+
+      PokemonEffectivenessElements
+        id: superEffectiveElements
+
+    PokemonEffectivenessPanel
+      id: effectivePanel
+
+      Label
+        id: effective
+        !text: tr('Effective')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('Effective against %s')
+
+      PokemonEffectivenessElements
+        id: effectiveElements
+
+    PokemonEffectivenessPanel
+      id: normalPanel
+
+      Label
+        id: normal
+        !text: tr('Normal')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('Normal against %s')
+
+      PokemonEffectivenessElements
+        id: normalElements
+
+    PokemonEffectivenessPanel
+      id: ineffectivePanel
+
+      Label
+        id: ineffective
+        !text: tr('Ineffective')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('Ineffective against %s')
+
+      PokemonEffectivenessElements
+        id: ineffectiveElements
+
+    PokemonEffectivenessPanel
+      id: veryIneffectivePanel
+
+      Label
+        id: veryIneffective
+        !text: tr('Very ineffective')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('Very ineffective against %s')
+
+      PokemonEffectivenessElements
+        id: veryIneffectiveElements
+
+    PokemonEffectivenessPanel
+      id: nullPanel
+
+      Label
+        id: null
+        !text: tr('Null')
+        color: text-light-idle
+        font-auto-resize: true
+        @field baseText: tr('%s is immune to')
+
+      PokemonEffectivenessElements
+        id: nullElements
+
+  VerticalScrollBar
+    id: effectivenessScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 28sp
+    pixels-scroll: true
+    margin-right: 5sp
+
+PokemonListWidgetPlaceholder < UIWidget
+  height: 4em
+  on: true
+  visible: true
+  background-color: alpha
+  icon-align: left
+  icon-color: black
+  icon-size: 3em 3em
+  !icon-offset-x: dpunittopixels('10sp')
+  @slot onFirstDraw: onPokemonFirstDraw(self)
+
+  $changed:
+    icon-color: white
+  $!on:
+    visible: false
+
+PokemonListWidgetImage < ImageFixed
+  id: image
+  size: 3em 3em
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  on: true
+  image-color: white
+  *shader post-effect: none
+  *shader post-effect-level: 0.5
+
+  $!on:
+    image-color: black
+    *shader post-effect: blur
+
+PokemonListWidgetName < ResizableLabel
+  id: name
+  anchors.left: prev.right
+  anchors.bottom: image.verticalCenter
+  margin-left: 0.5em
+  color: text-light-idle
+  font-style: bold
+
+  $focus:
+    color: pallet-blue-focus
+  $hover:
+    color: text-light-hover
+  $hover focus:
+    color: pallet-blue-hover
+
+PokemonListWidgetNumber < ResizableLabel.h6
+  id: number
+  anchors.top: image.verticalCenter
+  anchors.left: prev.left
+  color: text-light-inactive
+
+PokemonListWidgetCaught < ImageFixed
+  id: caught
+  size: 1em 1em
+  anchors.verticalCenter: prev.verticalCenter
+  anchors.left: prev.right
+  margin-left: 6sp
+  image-source: /assets/images_ui/pokeball
+  visible: false
+
+PokemonListWidget < UIWidget.hover-hand.sound-select-02-click
+  height: 4em
+  padding-left: 10sp
+  color: white
+  icon-color: alpha
+  @forward-state focus
+  @forward-state hover
+
+  $hover:
+    background-color: textlist-row-bg-hover
+  @transition background-color: 0.2s cubic ease-out
+
+PokemonSmallListWidgetPlaceholder < UIHtml
+  height: 1.5em
+  on: true
+  visible: true
+  @slot onFirstDraw: onPokemonFirstDraw(self)
+
+  $!on:
+    visible: false
+
+PokemonSmallListWidget < Html.hover-hand.sound-select-02-click
+  height: 1.5em
+  padding-left: 10sp
+  background-color: alpha
+  color: text-light-inactive
+  image-source: /assets/images_ui/pokeball
+  image-size: 1em 1em
+  image-color: alpha
+  image-align: left
+  text-align: left
+  text-padding-left: 1.3em
+  phantom: false
+  css: |
+    html {
+      font-family: Lato;
+      display: block;
+      height:100%;
+      width:100%;
+      text-align: left;
+      position: relative;
+      color: #ccc;
+      padding: 0.2em 1.3em;
+    }
+
+    b {
+      font-weight:bold;
+    }
+  @forward-state focus
+  @forward-state hover
+  @slot onFocusChange: formatPokemonInfoToWidgetHtml(self)
+
+  $hover:
+    background-color: textlist-row-bg-hover
+  @transition background-color: 0.2s cubic ease-out
+
+PokedexTabBar < TabBar
+  padding: 2sp
+  layout: horizontalBox
+    align: center
+    spacing: 15sp
+
+PokedexTabBarLabel < Label
+  color: #ffffff
+  text-auto-resize: true
+  text-offset: 10sp 5sp
+  text-wrap: true
+
+PokedexTabBarButton < SelectButton
+  maximum-width: 26sp
+  focusable: true
+  color: alpha
+  icon-color: pallet-disabled
+  @slot onSetup: e_guarder:addEvent(function() self:setTooltip(self:getText()) end)
+
+  $focus:
+    icon-color: pallet-blue-focus
+  $focus hover:
+    icon-color: pallet-blue-hover
+
+PokedexTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  UITextEdit
+    id: scrollArea
+    anchors.fill: parent
+    anchors.right: scrollBar.left
+    margin-right: 5sp
+    multiline: true
+    text-wrap: true
+    editable: false
+    cursor-visible: false
+    selection-background-color: #fff2
+    vertical-scrollbar: scrollBar
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 14
+    pixels-scroll: true
+    margin-right: 5sp
+
+PokedexWindow < MainWindow
+  size: 638sp 428sp
+  padding: 0 0 35sp 40sp
+  visible: false
+  image-source: images/background
+  icon-source: images/header
+  icon-align: topLeft
+  icon-offset-x: 36sp
+  icon-offset-y: -5sp
+  icon-size: 262sp 26sp
+  auto-focus: last
+  @slot onEscape: hide()
+
+  CloseButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 23sp 34sp
+    @slot onClick: hide()
+
+  Panel
+    id: leftPanel
+    width: 318sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+
+    ImageFixed
+      id: nameHeader
+      size: 12sp 2em
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 40sp
+      image-source: /assets/images_ui/game/header_icon
+
+    ResizableLabel.h5
+      id: currentName
+      @bind self: e_currentName
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-top: -0.3em
+      margin-left: 5sp
+      font-style: bold
+      font-resize-to-fit-width: 190sp
+      text-vertical-auto-resize: false
+      text-align: left
+
+    ResizableLabel
+      id: currentNumber
+      @bind self: e_currentNumber
+      anchors.left: prev.left
+      anchors.bottom: nameHeader.bottom
+      margin-bottom: -0.1em
+      color: text-dark-idle
+      font-style: bold
+      font-size: 0.72em
+
+    ResizableLabel
+      id: currentTier
+      @bind self: e_currentTier
+      anchors.top: prev.bottom
+      anchors.left: nameHeader.left
+      margin-top: 5sp
+      color: text-light-inactive
+      font-style: bold
+      icon-align: left
+      icon-size: 20sp 20sp
+      text-padding-left: 22sp
+
+      $hidden:
+        height: 0
+
+    Panel
+      id: allowedClansDuel
+      width: 52sp
+      @bind self: e_allowedClansDuel
+      anchors.top: prev.bottom
+      anchors.left: nameHeader.left
+      margin-top: 5sp
+      layout: flow
+        align: left
+        fit-children: true
+        spacing: 4sp 4sp
+
+      $!on:
+        height: 0
+        margin-top: 0
+
+    UIWidget
+      id: firstCatchIcon
+      @bind self: e_currentFirstCatch
+      size: 23sp 23sp
+      anchors.top: prev.bottom
+      anchors.left: nameHeader.left
+      margin-top: 5sp
+      icon-size: 23sp 23sp
+      icon-align: left
+      icon-source: /assets/images_ui/pokeball_open
+
+      $checked:
+        icon-source: /assets/images_ui/pokeball
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    UIWidget
+      id: masterBallBoostIcon
+      @bind self: e_masterBallBoost
+      size: 23sp 23sp
+      anchors.top: prev.bottom
+      anchors.left: nameHeader.left
+      margin-top: 5sp
+      icon-size: 23sp 23sp
+      icon-align: left
+      icon-source: /assets/images_ui/masterball
+      @field baseText: tr('This Pokémon gains a %s boost when captured with a Master Ball')
+
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    ImageFixed
+      id: pokeBackground
+      @bind self: e_pokeBackground
+      !width: PokemonImageSizes[3]:sub(1, 5)
+      !height: PokemonImageSizes[3]:sub(1, 5)
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 50sp
+      image-source: images/pokemon_bg
+      image-color: #fff1
+      @forward-state checked
+
+      $checked:
+        image-color: #fff3
+      @transition image-color: 0.2s cubic ease-out
+
+      ImageFixed.hover-hand.hover-parent-on.sound-select-02-click
+        id: pokeImage
+        @bind self: e_pokeImage
+        !tooltip: tr('Change version')
+        !width: PokemonImageSizes[1]:sub(1, 5)
+        !height: PokemonImageSizes[1]:sub(1, 5)
+        anchors.centerIn: parent
+        image-color: black
+        *shader post-effect: blur
+        *shader post-effect-level: 0.5
+        tooltip-delay: 200
+        @slot onClick: onChangeVersion()
+
+        $on:
+          image-color: #ddd
+          *shader post-effect: none
+        $checked:
+          phantom: false
+        $hover:
+          image-color: #fff
+        @transition image-color: 0.2s cubic ease-out
+
+    Panel
+      id: elements
+      size: 48sp 24sp
+      anchors.top: nameHeader.top
+      anchors.right: parent.right
+      margin-right: 35sp
+      layout: horizontalBox
+        align: center
+        spacing: 4sp
+
+      PokemonElement
+        id: firstElement
+        @bind self: e_firstElement
+
+      PokemonElement
+        id: secondElement
+        @bind self: e_secondElement
+        visible: false
+
+    Panel
+      id: flags
+      @bind self: e_flags
+      height: 24sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 4sp
+      layout: horizontalBox
+        align: center
+        fit-children: true
+        spacing: 4sp
+
+      $!on:
+        height: 0
+        margin-top: 0
+
+      PokemonFlag
+        id: flagHeavy
+        @bind self: e_flagHeavy
+        !tooltip: tr('Heavy')
+
+      PokemonFlag
+        id: flagFast
+        @bind self: e_flagFast
+        image-clip: 0 24 24 24
+        !tooltip: tr('Fast')
+
+      PokemonFlag
+        id: flagPVE
+        @bind self: e_flagPVE
+        width: 23sp
+        image-source: /assets/images_ui/game/pve-flag
+        image-size: 23sp 23sp
+        !tooltip: tr('Exclusive to PVE')
+
+    Panel
+      id: pokemonRoles
+      width: 52sp
+      @bind self: e_pokemonRoles
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 4sp
+      layout: flow
+        align: center
+        fit-children: true
+        spacing: 4sp 4sp
+
+      $!on:
+        height: 0
+        margin-top: 0
+
+    IconButton
+      id: locationButton
+      @bind self: e_locationButton
+      !tooltip: tr('Show locations')
+      size: 1.2em 1.2em
+      anchors.verticalCenter: nameHeader.verticalCenter
+      anchors.left: currentName.right
+      margin-left: 0.5em
+      icon-source: @FontAwesome-blackglowed-1.2em-xf689
+      icon-color: pallet-inactive
+      @slot onClick: onLocationButtonClicked()
+
+    IconButton
+      id: pokelogButton
+      @bind self: e_pokelogButton
+      !tooltip: tr('Open Pokélog')
+      size: 1.2em 1.2em
+      anchors.verticalCenter: locationButton.verticalCenter
+      anchors.left: locationButton.right
+      margin-left: 0.5em
+      icon-source: @FontAwesome-blackglowed-1.0em-xe0c0
+      icon-color: pallet-inactive
+      @slot onClick: onPokelogButtonClicked()
+
+      $changed:
+        anchors.verticalCenter: nameHeader.verticalCenter
+        anchors.left: currentName.right
+
+    Panel
+      id: tabBarContent
+      @bind self: e_tabBarContent
+      height: 118sp
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+    Label
+      id: tabBarTitle
+      height: 1.2em
+      @bind self: e_tabBarTitle
+      !text: tr('Information')
+      anchors.horizontalCenter: prev.horizontalCenter
+      anchors.bottom: prev.top
+      margin-bottom: 8sp
+      color: text-highlight-idle
+      font-style: bold
+      text-horizontal-auto-resize: true
+
+    IconButton
+      id: movesetSwitch
+      @bind self: e_movesetSwitch
+      !tooltip: tr('Switch to PVP')
+      size: 16sp 16sp
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 10sp
+      visible: false
+      icon-source: @FontAwesome-normal-16sp-xf362
+      tooltip-delay: 0
+      @slot onClick: switchMoveset()
+
+      $changed:
+        !tooltip: tr('Switch to PVE')
+
+    IconButton
+      id: dropsSwitch
+      @bind self: e_dropsSwitch
+      !tooltip: tr('Switch Version')
+      size: 16sp 16sp
+      anchors.left: tabBarTitle.right
+      anchors.bottom: tabBarTitle.bottom
+      margin-left: 10sp
+      visible: false
+      icon-source: @FontAwesome-normal-16sp-xf362
+      tooltip-delay: 0
+      @slot onClick: changeDropVersion()
+
+    PokedexTabBar
+      id: tabBar
+      @bind self: e_tabBar
+      height: 30sp
+      anchors.left: tabBarContent.left
+      anchors.right: tabBarContent.right
+      anchors.bottom: prev.top
+      margin-bottom: 10sp
+
+  Panel
+    id: rightPanel
+    anchors.top: parent.top
+    anchors.left: leftPanel.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    padding-left: 10sp
+
+    ScrollablePanel
+      id: pokemonList
+      @bind self: e_pokemonList
+      anchors.top: pokemonListScrollBar.top
+      anchors.left: parent.left
+      anchors.right: pokemonListScrollBar.left
+      anchors.bottom: pokemonListScrollBar.bottom
+      margin-right: 5sp
+      padding: 1sp
+      focusable: false
+      vertical-scrollbar: pokemonListScrollBar
+      auto-focus: none
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: pokemonListScrollBar
+      @bind self: e_pokemonListScrollBar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 8em
+      pixels-scroll: true
+      margin-top: 84sp
+      margin-right: 25sp
+      margin-bottom: 50sp
+
+      $changed:
+        step: 3em
+
+    SearchEdit
+      id: search
+      @bind self: e_searchEdit
+      !placeholder: tr('Name or number') .. '...'
+      anchors.left: pokemonList.left
+      anchors.right: pokemonList.right
+      anchors.bottom: parent.bottom
+      @slot onTextChange: onSearchTextChange()
+
+    IconButton
+      id: toggleUnknowns
+      @bind self: e_toggleUnkowns
+      !tooltip: tr('Hide unknowns')
+      size: 26sp 26sp
+      anchors.left: parent.left
+      anchors.bottom: pokemonList.top
+      margin-left: 23sp
+      margin-bottom: 20sp
+      on: true
+      icon-source: @FontAwesome-glowed-26sp-xf128
+      @slot onClick: toggleUnknowns(self)
+
+      $hover:
+        icon-source: @FontAwesome-glowed-26sp-xf128
+      $!on:
+        !tooltip: tr('Show unknowns')
+      $!on !hover:
+        icon-source: @FontAwesome-blackglowed-26sp-xf128
+        icon-color: #666
+
+    IconButton
+      id: toggleSort
+      @bind self: e_toggleSort
+      !tooltip: tr('Sort by number')
+      size: 26sp 26sp
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 10sp
+      on: false
+      icon-source: @FontAwesome-flat-26sp-xf15d
+      icon-offset-x: 1sp
+      @slot onClick: toggleSort(self, nil, true)
+
+      $!on:
+        !tooltip: tr('Sort by name')
+        icon-source: @FontAwesome-flat-26sp-xf162
+        icon-offset-x: 0
+
+    IconButton
+      id: toggleImage
+      @bind self: e_toggleImage
+      !tooltip: tr('Hide images')
+      size: 26sp 26sp
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 17sp
+      on: false
+      icon-source: @FontAwesome-glowed-26sp-xf302
+      icon-align: center
+      @slot onClick: toggleImage(self)
+
+      $hover:
+        icon-source: @FontAwesome-glowed-26sp-xf302
+      $!on:
+        !tooltip: tr('Show images')
+      $!on !hover:
+        icon-source: @FontAwesome-blackglowed-26sp-xf302
+        icon-color: #666
+
+    IconButton
+      id: toggleCatch
+      @bind self: e_toggleCatch
+      size: 26sp 26sp
+      anchors.bottom: prev.bottom
+      anchors.left: prev.right
+      margin-left: 10sp
+      icon-size: 30sp 30sp
+      icon-source: /assets/images_ui/pokeball_icon
+      icon-color: pallet-idle
+      on: false
+      @slot onClick: toggleCatch(self)
+
+      $on !checked:
+        !tooltip: tr('Show all Pokémon')
+        icon-color: #666
+      $!on checked:
+        !tooltip: tr('Show uncaught Pokémon')
+        icon-color: pallet-green-idle
+      $!checked !on:
+        !tooltip: tr('Show caught Pokémon')
+      $!checked !on hover:
+        icon-color: pallet-hover
+      $!on checked hover:
+        icon-color: pallet-green-hover
+      $on !checked hover:
+        icon-color: pallet-hover

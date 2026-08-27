@@ -1,0 +1,210 @@
+TimeLabel < Panel
+  !width: math.round(dpunittopixels('20sp')) * 2
+  padding: 2sp
+  background-color: #4444
+  background-border-radius: 10sp
+
+  Panel
+    anchors.fill: parent
+    background-color: #0008
+    background-border-radius: 8sp
+
+  Label.h4
+    id: text
+    anchors.fill: prev
+    text: --
+    text-align: center
+
+ChronometerButton < IconRoundedButton
+  size: 24sp 24sp
+  phantom: false
+  @slot onClick: onClickChronometerButton(self)
+  @slot onHoverChange: function(...) onHoverChronometerButton(...) end
+
+  $disabled:
+    phantom: true
+
+ChronometerButtonTest < RedIconRoundedButton
+  size: 24sp 24sp
+  phantom: false
+  @slot onClick: onClickChronometerButton(self)
+  @slot onHoverChange: function(...) onHoverChronometerButton(...) end
+
+  $disabled:
+    phantom: true
+
+ChronometerTimer < UIWidget.hover-on
+  id: chronometerButton
+  !width: math.round(dpunittopixels('204sp')) - math.ceil(dpunittopixels('10sp')) - math.round(dpunittopixels('10sp'))
+  !height: dpunittopixels('42sp') + dpunittopixels('1.1em')
+  @field status: ChronometerStatus.Stopped
+
+  $changed:
+    width: 160sp
+
+  Panel
+    id: timerPanel
+    !text: tr('Timer') .. ' 1'
+    !height: dpunittopixels('40sp') + dpunittopixels('1.1em')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    padding-top: 1.1em
+    font-size: 0.9em
+    text-align: top
+    layout: horizontalBox
+      align: center
+      spacing: 5sp
+
+    TimeLabel
+      id: hours
+
+    ResizableLabel.h4
+      text: :
+      text-align: center
+      text-offset-y: -0.3em
+      color: #fff8
+
+    TimeLabel
+      id: minutes
+
+    ResizableLabel.h4
+      text: :
+      text-align: center
+      text-offset-y: -0.3em
+      color: #fff8
+
+    TimeLabel
+      id: seconds
+
+  Panel
+    id: controlPanel
+    anchors.fill: parent
+    background-color: #000c
+    opacity: 0
+
+    $on:
+      opacity: 1
+    @transition opacity: 250ms
+
+    Panel
+      width: 6sp
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      background-color: pallet-blue-idle
+
+    Panel
+      height: 24sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-top: 5sp
+      layout: horizontalBox
+        align: center
+        spacing: 6sp
+
+      ChronometerButton
+        id: playpause
+        icon-source: @FontAwesome-flat-12sp-xf04b
+        !tooltip: tr('Start')
+
+        $on:
+          icon-source: @FontAwesome-flat-12sp-xf04c
+          !tooltip: tr('Pause')
+
+      ChronometerButtonTest
+        id: stopreset
+        icon-source: @FontAwesome-flat-12sp-xf04d
+        !tooltip: tr('Stop')
+
+        $on:
+          icon-source: @FontAwesome-flat-12sp-xf2f9
+          !tooltip: tr('Reset')
+
+      ChronometerButton
+        id: edit
+        icon-source: @FontAwesome-flat-12sp-xf303
+        !tooltip: tr('Edit')
+
+      ChronometerButton
+        id: remove
+        icon-source: @FontAwesome-flat-12sp-xf2ed
+        !tooltip: tr('Delete')
+
+ChronometerWindow < MDIWindow
+  id: chronometerWindow
+  height: 70sp
+  visible: false
+  savable: true
+  @slot onSetup: self:setContentMinimumHeight(dpunittopixels('58sp'))
+
+  MDIWindowHeader
+    text-padding-right: 72sp
+
+    UIItem
+      id: chronometerIcon
+      virtual: true
+      size: 18sp 18sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2sp
+      item-id: 16271
+      phantom: true
+
+  MDIWindowBody
+
+    Panel
+      id: chronometerOptions
+      height: 36sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding: 6sp 12sp
+      phantom: false
+      @field isPanel: true
+
+      $hidden:
+        height: 0
+
+      IconButton
+        id: addStopwatch
+        size: 24sp 24sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        icon-source: @FontAwesome-blackrounded-18sp-xf2f2
+        !tooltip: tr('Add Stopwatch')
+        @slot onClick: addTimer(false)
+
+      IconButton
+        id: hideNPCs
+        size: 24sp 24sp
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 12sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf251
+        !tooltip: tr('Add Timer')
+        @slot onClick: setCountdownTime()
+
+    ScrollablePanel
+      id: timersPanel
+      anchors.top: contentsScrollBar.top
+      anchors.left: parent.left
+      anchors.right: contentsScrollBar.left
+      anchors.bottom: contentsScrollBar.bottom
+      vertical-scrollbar: contentsScrollBar
+      layout: flow
+        align: topLeft
+      @slot onGeometryChange: self:setChanged(self:getWidth() > math.round(dpunittopixels('160sp')) * 2)
+      @slot onMouseDown: function (...) onChronometerMouseDown(...) end
+      @forward-state changed
+
+    VisibleVerticalScrollBar
+      id: contentsScrollBar
+      anchors.top: chronometerOptions.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin: 1sp 2sp 0sp 4sp
+      step: 28sp
+      pixels-scroll: true

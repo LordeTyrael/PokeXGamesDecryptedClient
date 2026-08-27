@@ -1,0 +1,294 @@
+BackgroundCell < UIWidget.hover-hand
+  size: 242sp 96sp
+  phantom: false
+  background-color: #222a
+  border-width: 2sp
+  border-color: #282828
+  image-color: #aaa
+  image-size: 240sp 94sp
+  image-aspect-ratio: keep
+
+  $focus:
+    border-color: pallet-blue-focus
+    image-color: white
+  $disabled:
+    image-color: #222
+  $hover !focus:
+    border-color: #555
+  @transition border-color: 250ms cubic ease-out
+
+AvatarCell < Panel.hover-hand
+  size: 90sp 90sp
+  phantom: false
+  background-color: #222a
+  border-width: 2sp
+  border-color: #282828
+  image-color: #aaa
+  image-size: 88sp 88sp
+
+  $focus:
+    border-color: pallet-blue-focus
+    image-color: white
+  $disabled:
+    image-color: #222
+  $hover !focus:
+    border-color: #555
+  @transition border-color: 250ms cubic ease-out
+
+TitleCell < UIWidget.hover-hand
+  size: 350sp 40sp
+  background-color: #222a
+  border-width: 2sp
+  border-color: #282828
+
+  $focus:
+    border-color: pallet-blue-focus
+    image-color: white
+  $disabled:
+    image-color: #222
+  $hover !focus:
+    border-color: #555
+  @transition border-color: 250ms cubic ease-out
+
+  UIWidget
+    id: icon
+    size: 40sp 40sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-size: 35sp 35sp
+    icon-color: white
+    phantom: true
+
+    $disabled:
+      icon-color: pallet-gray-pressed
+
+  ResizableLabel
+    id: title
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    margin-right: 5sp
+    text-align: left
+    text-auto-resize: true
+    font-size: 1.1em
+    font-style: italic
+    color: white
+
+    $disabled:
+      color: pallet-gray-hover
+
+ProfileEditTabBar < TabBarHorizontal
+  height: 2em
+  layout: horizontalBox
+    spacing: 5sp
+    align: center
+
+ProfileEditTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  Panel
+    id: editPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: pageNavPanel.top
+    margin-bottom: 5sp
+    padding: 9 3 9 3
+    background-color: black
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    auto-focus: none
+    @slot onChildFocusChange: onAvatarEditFocusChange()
+
+    layout: flow
+      align: top
+      spacing: 5sp 5sp
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-horizontal-children: true
+    @field onNavCallback: function(str) changePage(str, "avatars") end
+
+ProfileEditBackgroundTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  Panel
+    id: editPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: pageNavPanel.top
+    margin-bottom: 5sp
+    padding: 6 3 6 3
+    background-color: black
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    auto-focus: none
+    @slot onChildFocusChange: onEditFocusChange()
+
+    layout: flow
+      align: top
+      spacing: 5sp 5sp
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-horizontal-children: true
+    @field onNavCallback: function(str) changePage(str, "backgrounds") end
+
+ProfileEditTitleTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  Panel
+    id: editPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: pageNavPanel.top
+    margin-bottom: 5sp
+    padding: 12 6 12 6
+    background-color: black
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    auto-focus: none
+    @slot onChildFocusChange: onTitleEditFocusChange()
+
+    layout: flow
+      align: top
+      spacing: 15sp 5sp
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-horizontal-children: true
+    @field onNavCallback: function(str) changePage(str, "titles") end
+
+ProfileEditTabBarButton < MoveableTabBarButton
+  image-source: images/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+
+EditProfileItemPanel < MainWindowHeadless
+  id: editItemMainPanel
+  size: 510sp 310sp
+  margin: 5% 5% 5% 5%
+  padding-top: 22sp
+  visible: false
+  @slot onEscape: self:hide()
+  @slot onFocusChange: |
+    function(self, focused)
+      if not focused then
+        self:hide()
+      end
+    end
+
+  ScrollablePanel
+    id: itemsPanel
+    anchors.fill: parent
+    vertical-scrollbar: editScrollBar
+    auto-focus: first
+    margin-right: 20sp
+    layout: flow
+      align: topLeft
+      spacing: 5sp 5sp
+
+  VisibleVerticalScrollBar
+    id: editScrollBar
+    anchors.top: itemsPanel.top
+    anchors.bottom: itemsPanel.bottom
+    anchors.left: itemsPanel.right
+    margin-left: 5sp
+    step: 42sp
+
+EditProfileWindow < MainWindowHeadless
+  id: editProfileWindow
+  size: 820sp 680sp
+  margin: 5% 5% 5% 5%
+  visible: false
+  @slot onEscape: closeEditWindow()
+
+  ProfileEditTabBar
+    id: tabBar
+    anchors.top: editProfileImagePanel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 35sp
+    content-widget: tabBarContent
+
+    ProfileEditTabBarButton
+      id: editAvatarButton
+      !text: tr('Avatars')
+
+    ProfileEditTabBarButton
+      id: editBackgroundButton
+      !text: tr('Backgrounds')
+
+    ProfileEditTabBarButton
+      id: editTitleButton
+      !text: tr('Titles')
+
+  Panel
+    id: tabBarContent
+    height: 240sp
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    ProfileEditTabBarPanel
+      id: editAvatarButton
+
+    ProfileEditBackgroundTabBarPanel
+      id: editBackgroundButton
+
+    ProfileEditTitleTabBarPanel
+      id: editTitleButton
+
+  ProfileImagePanel
+    id: editProfileImagePanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  SmallCheckBox
+    @bind self: e_showAllCheckBox
+    id: showAll
+    anchors.bottom: tabBarContent.top
+    anchors.right: tabBarContent.right
+    margin-bottom: 5sp
+    margin-right: 15sp
+    !text: tr('Show all')
+    @slot onCheckedChange: refreshShowOnEditWindow()
+
+  BlueSmallButton
+    !text: tr('Confirm')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 10sp
+    @slot onClick: sendSaveProfile()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 10sp
+    @slot onClick: closeEditWindow()

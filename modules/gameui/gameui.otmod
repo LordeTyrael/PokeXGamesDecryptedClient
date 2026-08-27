@@ -1,0 +1,34 @@
+Module
+  name: gameui
+  scripts:
+    - uigamemap
+    - uigamewatchmap
+    - uiitem
+    - uilegacytable
+    - uiminimap
+    - uimdiwindow
+    - uicreaturebutton
+    - uiexpandablemenu
+    - uiinputbox
+    - uicalendar
+    - uicondition
+    - uiconditionbar
+    - uimovepopup
+    - gameactions
+    - countwindow
+    - gamemessagebox
+    - fademessage
+  dependencies:
+    - menu_options
+    - gamelib
+    - uilib
+    - uikit
+
+  @onLoad: |
+    g_countWindow.init()
+    g_gameActions.init()
+    g_fadeMessage.init()
+  @onUnload: |
+    g_countWindow.terminate()
+    g_gameActions.terminate()
+    g_fadeMessage.terminate()

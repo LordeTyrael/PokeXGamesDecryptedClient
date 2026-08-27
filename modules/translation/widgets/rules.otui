@@ -1,0 +1,41 @@
+RuleWindow < MainWindow
+  id: ruleWindow
+  size: 640sp 480sp
+  anchors.centerIn: parent
+  background-color: #000000dd
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Rules')
+  text-align: top
+  @slotRet onEscape true: toggleRuleWindow()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+
+    TextEdit
+      id: rules
+      @bind self: e_rules
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: scrollbar.left
+      anchors.bottom: scrollbar.bottom
+      vertical-scrollbar: scrollbar
+      multiline: true
+      editable: false
+      text-wrap: true
+      margin-top: 6
+
+    VerticalScrollBar
+      id: scrollbar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0

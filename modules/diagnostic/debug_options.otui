@@ -1,0 +1,159 @@
+DebugOptionTitle < PhantomWidget
+  height: 1em
+  color: #f1d094
+  font-size: 0.9em
+  text-align: left
+
+DebugOptionCheckBox < CheckBox
+  height: 1.75em
+  font-size: 0.9em
+  text-align: left
+  color: #ebbd67
+
+DebugOptionFlag < DebugOptionCheckBox
+  @slot onCheckedChange: function(self, checked) updateCollisionFlags() end
+
+DebugModePanel < DiagnosticDeveloperPanel
+  id: debugModePanel
+  height: 2em
+  anchors.right: parent.right
+  !text: tr('Debug Mode')
+  font-size: 0.9em
+  text-align: left
+  text-padding-left: 2em
+  text-padding-right: 1em
+  @slot onOnState: function(self, on) toggleDebugMode(on) end
+
+  UIWidget.hover-hand
+    id: options
+    size: 1em 1em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 5sp
+    icon-color: #ddd
+    focusable: false
+    icon-source: @FontAwesome-blackglowed-1em-xf013
+    @slot onClick: toggleOptions()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1em-xf013
+      icon-color: #fff
+    @transition icon-color: 0.2s cubic ease-out
+
+OptionsPanel < DiagnosticOptionsPanel
+  id: debugOptionsPanel
+  width: 250sp
+  anchors.top: debugModePanel.bottom
+  anchors.left: debugModePanel.left
+  margin-top: -1px
+  margin-left: -250sp
+  padding: 10sp
+  visible: false
+  enabled: false
+  layout: verticalBox
+    align: top
+    fit-children: true
+  @slot onFocusChange: function(self, focused) if not focused then hideOptions() end end
+  @slot onMouseDown: function(self, mousePos) onOptionsMouseDown(self, mousePos) end
+
+  $!disabled:
+    visible: true
+    margin-left: 0
+  $disabled-in:
+    @transition visible: 0.25s cubic ease-out
+  @transition margin-left: 0.25s cubic ease-out
+
+  DebugOptionTitle
+    !text: tr('Collision Boxes')
+
+  DebugOptionFlag
+    id: creatures
+    !text: tr('Creatures')
+    @field flag: 1
+
+  DebugOptionFlag
+    id: items
+    !text: tr('Items')
+    @field flag: 2
+
+  DebugOptionFlag
+    id: pathfind
+    !text: tr('Path Find')
+    @field flag: 4
+
+  DebugOptionFlag
+    id: occlusion
+    !text: tr('Item Occlusion')
+    @bind self: e_optionFlagOcclusion
+    @field settingsId: 'debug-mode-occlusion'
+
+  DebugOptionTitle
+    !text: tr('Map Grid')
+    margin-top: 10sp
+
+  DebugOptionFlag
+    id: tiles
+    !text: tr('Tiles')
+    @field flag: 8
+
+  DebugOptionFlag
+    id: blocks
+    !text: tr('Blocks')
+    @field flag: 16
+
+  DebugOptionTitle
+    !text: tr('Interface')
+    margin-top: 10sp
+
+  DebugOptionFlag
+    id: widgets
+    !text: tr('Widgets')
+    @bind self: e_optionFlagWidgets
+    @field settingsId: 'debug-mode-widgets'
+
+  DebugOptionFlag
+    id: healthpercent
+    !text: tr('Show Health %')
+    @bind self: e_optionFlagHealthPercent
+    @field settingsId: 'debug-mode-health-percent'
+    @slot onCheckedChange: function(self, checked) pxg_set_enabled(checked) end
+
+  UIWidget
+    id: pxgZoomRow
+    layout: horizontalBox
+    height: 1.5em
+
+    Label
+      !text: tr('Zoom')
+      font-size: 0.9em
+      color: #ebbd67
+      text-auto-resize: true
+
+    UIWidget.hover-hand
+      id: pxgZoomOut
+      !text: tr('-')
+      size: 18 18
+      font-size: 0.9em
+      color: #ffffff
+      text-align: center
+      @slot onClick: pxg_zoom(-2)
+
+    UIWidget.hover-hand
+      id: pxgZoomIn
+      !text: tr('+')
+      size: 18 18
+      margin-left: 4sp
+      font-size: 0.9em
+      color: #ffffff
+      text-align: center
+      @slot onClick: pxg_zoom(2)
+
+  DebugOptionTitle
+    !text: tr('Stats')
+    margin-top: 10sp
+
+  DebugOptionFlag
+    id: clientdiag
+    !text: tr('Client Diagnostic Window')
+    @bind self: e_optionFlagClientDiag
+    @slot onCheckedChange: function(self, checked) if checked then showClient() else hideClient() end end

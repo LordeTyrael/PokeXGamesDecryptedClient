@@ -1,0 +1,172 @@
+// pallet 0   => primary color (middle brigth/dark)
+// pallet 1-4 => from brigther to darker
+
+//pallet-a-0: #2e4272
+//pallet-a-1: #547ad2
+//pallet-a-2: #547ad2
+//pallet-a-3: #3e5b9b
+//pallet-a-4: #0d121f
+
+pallet-a-0: #202531
+pallet-a-1: #7d8eb8
+pallet-a-2: #454f69
+pallet-a-3: #0e121c
+pallet-a-4: #030509
+// pallet-name-alpha
+pallet-a-3-heavy: #0e121ccc
+pallet-a-3-light: #0e121c4d
+pallet-a-4-heavier: #030509e6
+pallet-a-4-heavy: #030509cc
+pallet-a-4-light: #0305094d
+
+pallet-idle: #ccc
+pallet-hover: #fff
+pallet-pressed: #aaa
+pallet-focus: #fff
+pallet-unfocus: #888
+pallet-inactive: #aaa
+pallet-active: #ccc
+pallet-disabled: #666
+
+pallet-idle-light: #ccc4
+pallet-hover-light: #fff4
+pallet-pressed-light: #aaa4
+pallet-focus-light: #fff4
+pallet-unfocus-light: #8884
+pallet-inactive-light: #aaa4
+pallet-active-light: #ccc4
+pallet-disabled-light: #6664
+
+pallet-blue-idle: #427efa
+pallet-blue-focus: #427efa
+pallet-blue-hover: #6797fb
+pallet-blue-disabled: #3464c8
+pallet-blue-lighter: #94b6fc
+pallet-blue-pressed: #3464c8
+
+pallet-green-idle: #14ff8a
+pallet-green-hover: #78fab9
+pallet-green-pressed: #11e982
+pallet-green-disabled: #11e982
+
+pallet-red-idle: #ff4c4c
+pallet-red-hover: #ff8a8a
+pallet-red-pressed: #db4242
+pallet-red-disabled: #db4242
+
+pallet-orange-idle: #ffac38
+pallet-orange-hover: #f7b65c
+pallet-orange-pressed: #c77e18
+pallet-orange-disabled: #c77e18
+
+pallet-yellow-idle: #fed845
+pallet-yellow-hover: #fee37c
+pallet-yellow-pressed: #b19730
+
+pallet-gray-idle: #888
+pallet-gray-hover: #aaa
+pallet-gray-pressed: #666
+
+pallet-brown-idle: #9d4a02
+pallet-brown-hover: #d46200
+pallet-brown-pressed: #7a3a01
+
+pallet-purple-idle: #bc46ff
+pallet-purple-hover: #c86cfd
+pallet-purple-disabled: #ac1aff
+pallet-purple-pressed: #ac1aff
+
+pallet-pink-idle: #f703e2
+pallet-pink-hover: #d400c2
+pallet-pink-pressed: #9c018f
+
+success: #398439
+success-lighter: #4db34d
+success-darker: #295e29
+info: #5bc0de
+info-lighter: #95d6e9
+warning: #fbff43
+warning-lighter: #fcff7b
+warning-darker: #8a8c2b
+danger: #c12e2a
+danger-lighter: #da5c58
+danger-darker: #87201d
+
+notification-idle: #e50230
+notification-hover: #ec4d6e
+
+text-highlight-idle: #ff9
+text-highlight-hover: #ffc
+text-highlight-pressed: #cccc7a
+
+text-light-idle: #ccc
+text-light-hover: #fff
+text-light-pressed: #aaa
+text-light-focus: #fff
+text-light-inactive: #aaa
+text-light-active: #ccc
+text-light-disabled: #333
+text-light-placeholder: #666
+
+text-light-bg-idle: #191a1c
+text-light-bg-focus: #444
+
+text-dark-idle: #888
+text-dark-hover: #aaa
+text-dark-focus: #aaa
+
+button-idle: pallet-a-3
+button-hover: pallet-a-2
+button-pressed: pallet-a-2
+button-focus: #1f3670
+
+edit-idle: #eee
+edit-fg: pallet-a-4
+
+window-bg: pallet-a-0
+window-border: #4a4e54
+
+panel-bg: #161b26
+
+panel-image-idle: #ffffffd8
+panel-image-hover: #fffffff5
+panel-image-pressed: #ffffffbe
+panel-image-disabled: #fff6
+panel-image-inactive: #fff9
+
+table-header-text-idle: #ff9
+table-header-text-hover: #ffffcc
+table-header-text-pressed: #e6e66e
+table-header-text-disabled: #cccc66
+
+table-header-bg-idle: #1116
+table-header-bg-hover: #3336
+table-header-bg-pressed: #0004
+table-header-bg-disabled: #0008
+
+table-row-bg-primary: #2224
+table-row-bg-secondary: #3334
+table-row-bg-hover: #6663
+table-row-bg-darker: #0004
+
+textlist-row-bg-hover: #4444
+
+progress-red: #C91919bb
+
+rank-bronze: #9d4a02
+rank-silver: #aaa
+rank-gold: #be8c00
+rank-crystal: #0dc32b
+rank-general: #a57ef9
+rank-master: #B22CDE
+
+background-me-idle: #000c
+background-me-disabled: #0008
+
+menu-background-me: #111d
+menu-background-me-dark: #080808ee
+
+stream-store-bg: #7864d2
+stream-store-bg-fade: #7864d2f2
+stream-store-bg-hover: #A970FF
+stream-store-bg-pressed: #423678F2

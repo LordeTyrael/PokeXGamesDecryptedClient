@@ -1,0 +1,7 @@
+Module
+  name: game_computer
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [ computer, const ]
+  @onLoad: init()
+  @onUnload: terminate()

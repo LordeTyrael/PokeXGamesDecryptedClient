@@ -1,0 +1,104 @@
+ManageComboBox < ComboBox
+  width: 250sp
+  anchors.top: prev.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 5sp
+  text-padding-left: 10sp
+
+  $hidden:
+    margin-top: 0
+    height: 0
+
+ManageComboBoxPopupMenu < ComboBoxPopupMenu
+ManageComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+
+ActionListLabel < RemoveableTextListLabel
+  font-size: 1.1em
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removeAction(self) end)
+
+ManagePanel < TabBarPanel
+  id: manage
+  anchors.fill: parent
+  padding-top: 10sp
+  phantom: false
+
+  Panel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.horizontalCenter
+
+    ResizableLabel
+      !text: tr('New action')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      color: text-highlight-idle
+      font-size: 1.1em
+      font-style: rounded
+
+    ManageComboBox
+      id: actionComboBox
+
+    ManageComboBox
+      id: categories
+
+    ManageComboBox
+      id: marketCategories
+      visible: false
+
+    ManageComboBox
+      id: pokemonTiers
+      visible: false
+
+    LineEdit
+      id: value
+      width: 250sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+
+    BlueButton
+      id: addAction
+      !text: tr('Add Action')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      @slot onClick: addAction()
+
+  Panel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    anchors.right: parent.right
+
+    ResizableLabel
+      id: title
+      !text: tr('Current actions')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      color: text-highlight-idle
+      font-size: 1.1em
+      font-style: rounded
+
+    TextList
+      id: actionsPanel
+      width: 300sp
+      anchors.top: title.bottom
+      anchors.bottom: sendActions.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      margin-bottom: 5sp
+      vertical-scrollbar: actionsScrollBar
+
+    VerticalScrollBar
+      id: actionsScrollBar
+      anchors.top: actionsPanel.top
+      anchors.bottom: actionsPanel.bottom
+      anchors.left: actionsPanel.right
+      step: 20sp
+
+    BlueButton
+      id: sendActions
+      !text: tr('Update Actions')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      @slot onClick: sendActions()

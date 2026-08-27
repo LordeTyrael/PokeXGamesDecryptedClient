@@ -1,0 +1,74 @@
+CinematicsWindow < MainWindowHeadless
+  id: cinematicsWindow
+  !text: tr('Cinematic')
+  size: 500sp 470sp
+  visible: false
+  @slot onEnter: onClickPlay() return true
+  @slot onEscape: hide()
+
+  IconButton
+    id: prevButton
+    width: 20sp
+    anchors.verticalCenter: coverImage.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-30sp-xf104
+    icon-align: center
+    @slot onClick: prevPage()
+
+  IconButton
+    id: nextButton
+    width: 20sp
+    anchors.top: prev.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-30sp-xf105
+    icon-align: center
+    @slot onClick: nextPage()
+
+  UIWidget
+    id: coverImage
+    size: 400sp 200sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+
+    UIWidget
+      id: deniedImage
+      size: 200sp 167sp
+      anchors.centerIn: parent
+      image-source: images/denied
+
+  ResizableLabel
+    id: historySubtitle
+    text: History Subtitle
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+
+  Panel
+    height: 100sp
+    anchors.top: prev.bottom
+    anchors.left: coverImage.left
+    anchors.right: coverImage.right
+    margin-top: 10sp
+    padding: 15sp
+    padding-bottom: 10sp
+
+    ItalicLabel
+      id: synopsisText
+      anchors.fill: parent
+      text-wrap: true
+
+  BlueSmallButton
+    id: playButton
+    !text: tr('Play')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Close')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

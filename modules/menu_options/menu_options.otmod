@@ -1,0 +1,8 @@
+Module
+  name: menu_options
+  sandboxed: true
+  dependencies:
+    - uikit
+  scripts: [ const, menu_options ]
+  @onLoad: init()
+  @onUnload: terminate()

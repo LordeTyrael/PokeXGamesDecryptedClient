@@ -1,0 +1,318 @@
+GraphLabel < ResizableLabel
+  font-size: 0.9em
+  text: 0
+  text-align: left
+  color: alpha
+  $hover:
+    color: pallet-hover
+
+GraphChart < ChartProgressBar
+  percent: 1
+  opacity: 0.8
+  $hover:
+    opacity: 1
+  @transition opacity: 0.2s cubic ease-out
+
+PlayerGraph < UIWidget
+  height: 52sp
+  @forward-state hover
+
+  UIOutfit
+    id: outfit
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-top: 4sp
+    margin-left: 20sp
+    phantom: true
+
+  ResizableLabel
+    id: name
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 20sp
+    color: pallet-disabled
+    $hover:
+      color: pallet-hover
+    @transition color: 0.2s cubic ease-out
+
+  GraphChart
+    id: damageDealtBar
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-right: 60sp
+    image-color: #0085ff
+
+  GraphLabel
+    id: damageDealtLabel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.left
+
+  GraphChart
+    id: damageTakenBar
+    anchors.top: damageDealtBar.bottom
+    anchors.left: damageDealtBar.left
+    anchors.right: damageDealtBar.right
+    margin-top: 3sp
+    image-color: #ea0c00
+
+  GraphLabel
+    id: damageTakenLabel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.left
+
+DamageList < UIWidget
+  anchors.fill: parent
+
+  Label
+    !text: tr('Pokémon')
+    width: 80sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 185sp
+    text-padding-left: 2sp
+
+  PartyComboBox
+    id: selectPokemon
+    width: 180sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    enabled: false
+
+  UIOutfit
+    id: monsterPreview
+    size: 32sp 32sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: parent.right
+    margin-top: 2sp
+    margin-right: 34sp
+
+  UIScrollArea
+    id: selectedMonster
+    anchors.fill: parent
+    margin-top: 75sp
+
+    UIScrollArea
+      id: damageGraph
+      anchors.fill: parent
+      margin-right: 10sp
+      margin-bottom: 45sp
+      vertical-scrollbar: damageGraphScroll
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+
+    VerticalScrollBar
+      id: damageGraphScroll
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      step: 62sp
+      pixels-scroll: true
+
+    ResizableLabel
+      id: totalKilled
+      !text: tr('Total defeated: %s', 0)
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      @field baseText: 'Total defeated: %s'
+
+    ResizableLabel
+      id: totalDamage
+      !text: tr('Total damage: %s dealt (%s taken)', '0', '0')
+      anchors.left: prev.left
+      anchors.bottom: prev.top
+      @field baseText: 'Total damage: %s dealt (%s taken)'
+
+  SmallButton
+    id: resetDamageButton
+    !text: tr('Reset')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @slot onClick: resetStatisticDamage()
+
+LootStatisticsTableHeaderRow < TableHeaderRow
+  focusable: false
+  height: 20sp
+
+LootStatisticsTableHeaderColumn < TableHeaderColumn
+  background-color: alpha
+  text-offset: 2 0
+  color: white
+  enabled: true
+  phantom: true
+
+LootStatisticsTableRow < TableRow
+  focusable: false
+  color: white
+  background-color: table-row-bg-secondary
+
+  $alternate:
+    background-color: alpha
+
+LootStatisticsTableColumn < TableColumn
+  background-color: alpha
+  text-offset: 5sp 0sp
+  focusable: false
+
+LootDropStatistics < LootStatisticsTableRow
+  height: 28sp
+
+  LootStatisticsTableColumn
+    width: 180sp
+
+    UIItem
+      id: itemPreview
+      size: 24sp 24sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 2
+      virtual: true
+
+    Label
+      id: itemName
+      width: 156sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.bottom: parent.bottom
+      text-align: center
+
+  LootStatisticsTableColumn
+    id: itemCount
+    width: 140sp
+    text-align: center
+
+  LootStatisticsTableColumn
+    id: itemValue
+    width: 120sp
+    text-align: center
+    @field baseText: '%s'
+
+LootList < UIWidget
+  anchors.fill: parent
+
+  Label
+    !text: tr('Player')
+    width: 80sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 185sp
+    text-padding-left: 2sp
+
+  PartyComboBox
+    id: selectPlayer
+    width: 180sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    enabled: false
+
+  UIScrollArea
+    id: selectedPlayer
+    height: 194sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    vertical-scrollbar: selectedPlayerScroll
+    layout: anchor
+
+    LegacyTable
+      id: lootTable
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 14sp
+      margin-bottom: 24sp
+      focusable: false
+      image-source:
+      background-color: alpha
+      table-data: lootTableData
+      row-style: LootStatisticsTableRow
+      column-style: LootStatisticsTableColumn
+
+      LootStatisticsTableHeaderRow
+        height: 20sp
+
+        LootStatisticsTableHeaderColumn
+          id: lootStatisticsItemHeaderColumn
+          !text: tr('Item')
+          width: 180sp
+          text-padding-left: 20sp
+
+        LootStatisticsTableHeaderColumn
+          id: lootStatisticsCountHeaderColumn
+          !text: tr('Count')
+          width: 140sp
+
+        LootStatisticsTableHeaderColumn
+          id: lootStatisticsValueHeaderColumn
+          !text: tr('Value (dl)')
+          width: 120sp
+
+    TableData
+      id: lootTableData
+      !text: tr('Empty')
+      anchors.fill: lootTable
+      vertical-scrollbar: lootTableScrollBar
+      margin-top: 20
+      color: text-light-placeholder
+      font-style: italic
+
+      $on:
+        color: alpha
+      @slot onChildAdd: self:on()
+      @slot onChildRemove: self:setOn(self:getChildCount() ~= 0)
+
+    VisibleVerticalScrollBar
+      id: lootTableScrollBar
+      anchors.top: lootTableData.top
+      anchors.left: lootTableData.right
+      anchors.bottom: lootTableData.bottom
+      margin-left: 2
+      step: 28sp
+      visible: true
+      pixels-scroll: true
+
+    ResizableLabel
+      !text: tr('Total gain') .. ':'
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-left: 5sp
+      text-align: left
+
+    ResizableLabel
+      id: totalLootValue
+      text: 0
+      anchors.left: prev.right
+      anchors.bottom: parent.bottom
+      margin-left: 5sp
+      @field baseText: '%s dl (%s/h)'
+
+  VerticalScrollBar
+    id: selectedPlayerScroll
+    anchors.top: lootTableData.top
+    anchors.left: lootTableData.right
+    anchors.bottom: lootTableData.bottom
+    margin-left: 2sp
+    step: 28sp
+    visible: true
+    pixels-scroll: true
+
+  SmallButton
+    id: resetLootButton
+    !text: tr('Reset')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    $disabled:
+      width: 0
+    @slot onClick: resetStatisticLoot()
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: parent.left
+    anchors.right: prev.left
+    @field onNavCallback: function(...) changeLootStatisticsPage(...) end

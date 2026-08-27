@@ -1,0 +1,210 @@
+PixCopyButton < IconButton
+  !tooltip: tr("Copy")
+  size: 16sp 16sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: parent.right
+  icon-source: @FontAwesome-flat-16sp-xf0c5
+  icon-color: pallet-blue-idle
+  @slot onClick: copyPix(self)
+  $hover:
+    icon-color: pallet-blue-hover
+  $pressed:
+    icon-color: pallet-blue-pressed
+  $disabled:
+    icon-color: pallet-blue-disabled
+
+PixWindow < MainWindowHeadless
+  id: pixWindow
+  !text: tr('Donate with Pix')
+  size: 400sp 420sp
+  visible: false
+  @slot onEscape: onEscapePixWindow()
+  @slot onEnter: onEnterPixWindow() return true
+
+  UIWidget
+    @bind self: e_pixInformationLabel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    Label
+      id: bonus
+      size: 400sp 120sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      image-source: /assets/images_ui/diamond_bonus
+
+    ResizableLabel
+      id: nameLabel
+      !text: tr('Name')
+      anchors.bottom: next.top
+      anchors.left: next.left
+      margin-bottom: 2sp
+
+    LineEdit
+      id: nameEdit
+      @bind self: e_namePix
+      width: 300sp
+      anchors.top: bonus.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 25sp
+      text-hidden: false
+      $checked:
+        text-hidden: true
+      @forward-state checked
+
+      ToggleHandButton
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: 40sp
+        margin-right: 10sp
+        icon-align: center
+        icon-source: @FontAwesome-normal-28sp-xf06e
+        $checked:
+          icon-source: @FontAwesome-normal-28sp-xf070
+        @slot onClick: hideName(self)
+
+    ResizableLabel
+      id: cpfLabel
+      !text: tr('CPF')
+      anchors.bottom: next.top
+      anchors.left: next.left
+      margin-bottom: 2sp
+
+    LineEdit
+      id: cpfEdit
+      @bind self: e_cpfPix
+      width: 300sp
+      anchors.top: nameEdit.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 45sp
+      max-length: 11
+      text-hidden: false
+      $checked:
+        text-hidden: true
+      @forward-state checked
+
+      ToggleHandButton
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: 40sp
+        margin-right: 10sp
+        icon-align: center
+        icon-source: @FontAwesome-normal-28sp-xf06e
+        $checked:
+          icon-source: @FontAwesome-normal-28sp-xf070
+        @slot onClick: hideCpf(self)
+
+    ResizableLabel
+      id: amountLabel
+      !text: tr('Amount')
+      anchors.bottom: next.top
+      anchors.left: next.left
+      margin-bottom: 2sp
+
+    LineEdit
+      id: valueSlider
+      @bind self: e_pixAmount
+      width: 300sp
+      anchors.top: cpfEdit.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 45sp
+
+    BlueSmallButton
+      id: confirmButton
+      !text: tr('Ok')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.horizontalCenter
+      margin-bottom: 5sp
+      margin-right: 8sp
+      @slot onClick: generateQrCode()
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 8sp
+      @slot onClick: hidePixWindow()
+
+  UIWidget
+    @bind self: e_pixQRCodeWidget
+    visible: false
+    size: 256sp 256sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    Label
+      @bind self: e_pixMessageWidget
+      !text: tr("Use your bank\'s app to scan this QR Code.")
+      color: pallet-green-idle
+      visible: false
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.left: parent.left
+      text-vertical-auto-resize: true
+      text-wrap: true
+      text-align: center
+
+    Label
+      @bind self: e_pixQRCode
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: prev.bottom
+      margin-top: 10sp
+
+    Label
+      @bind self: e_pixLoad
+      size: 128sp 128sp
+      visible: false
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: parent.top
+      margin-top: 25sp
+      image-source: /assets/images_ui/loading
+
+    Panel
+      visible: false
+      @bind self: e_pixCopyPasteLabel
+      anchors.bottom: confirmButton.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      layout: anchor
+        fit-vertical-children: true
+      Label
+        !text: tr("Pix copy and paste QRCode")
+        color: text-dark-idle
+        anchors.bottom: next.top
+        anchors.horizontalCenter: parent.horizontalCenter
+      InputBoxLineEdit
+        @bind self: e_pixCopyPaste
+        height: 20sp
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-bottom: 10sp
+        margin-right: 26sp
+        color: text-dark-idle
+      PixCopyButton
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 10sp
+
+    BlueSmallButton
+      id: confirmButton
+      !text: tr('Ok')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.horizontalCenter
+      margin-right: 8sp
+      @slot onClick: hidePixWindow()
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 8sp
+      @slot onClick: hidePixWindow()

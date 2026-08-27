@@ -1,0 +1,66 @@
+CatchNotificationWindow < NotificationBaseWindow
+  height: 40sp
+  image-source: /assets/images_ui/panel
+  @slot onSetup: self:child('timer'):setMarginTop(0)
+
+  ImageFixed
+    id: icon
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 0
+
+    $changed:
+      margin-top: -1sp
+      margin-left: 2sp
+
+  Label
+    id: title
+    !text: tr('Catch Achievement')
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-right: 12sp
+    margin-left: 10sp
+    font-style: bold
+    text-vertical-auto-resize: true
+
+    $changed:
+      margin-top: 6sp
+      margin-left: 9sp
+
+  Label
+    id: description
+    height: 1.25em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    visible: true
+    color: text-light-inactive
+    font-auto-resize: true
+    font-style: italic
+    text-align: left
+
+    $changed:
+      visible: false
+
+  LabelHtml
+    id: exp
+    height: 1em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+
+    $changed:
+      anchors.top: title.bottom
+
+  ItalicLabel
+    id: timeLapsed
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 4sp
+    font-size: 0.8em
+    text-vertical-auto-resize: true

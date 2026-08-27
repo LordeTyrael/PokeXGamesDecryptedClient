@@ -1,0 +1,303 @@
+DailyRewardItem < UIWidget
+  !width: REWARDS_ITEM_SIZE
+  !height: REWARDS_ITEM_SIZE
+  padding: 1sp
+  tooltip-delay: 0
+  background-color: pallet-a-4-light
+  border-color: #3d3d3d
+  border-width: 1sp
+
+  $checked !on:
+    border-color: text-highlight-idle
+  $on:
+    background-color: pallet-a-4-heavy
+    border-color: pallet-blue-idle
+  $hover:
+    background-color: #3333
+  @forward-state on
+
+  UIItem
+    id: itemPreview
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    virtual: true
+    phantom: true
+    opacity: 0.4
+
+  Label.h6
+    id: vip
+    text: VIP
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 2sp
+    color: #fccb02
+    font-style: rounded
+    text-align: bottom
+    text-horizontal-auto-resize: true
+    text-padding-right: 16sp
+    rotation: -45
+
+  UIWidget
+    id: claimed
+    anchors.fill: parent
+    background-color: #0008
+    phantom: true
+
+  Label
+    id: dayLabel
+    size: 2em 2em
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 4sp
+    text-align: topRight
+    icon-source: @FontAwesome-blackrounded-18sp-xf00c
+    icon-align: topRight
+    icon-color: alpha
+    icon-offset-x: 2sp
+
+    $checked !changed:
+      color: alpha
+      icon-color: pallet-green-idle
+    $changed:
+      color: alpha
+      icon-source: @FontAwesome-blackrounded-18sp-xf00d
+      icon-color: pallet-red-idle
+    @field baseText: '%d'
+
+  ItemParticles
+    id: particle
+    anchors.centerIn: itemPreview
+    effect: nova_effect
+    visible: false
+    opacity: 0.75
+
+    $on:
+      visible: true
+
+LoginRewardWindow < MainWindowHeadless
+  id: loginRewardWindow
+  !width: REWARDS_WINDOW_WIDTH
+  padding-top: 20sp
+  !padding-left: REWARDS_WINDOW_PADDING
+  !padding-right: REWARDS_WINDOW_PADDING
+  visible: false
+  layout: verticalBox
+    fit-children: true
+  @slot onEnter: onEnter(self) return true
+  @slot onEscape: close() return true
+
+  UIWidget
+    id: banner
+    height: 131sp
+    margin-right: 1sp
+    image-source: images/default
+    border-width: 2sp
+    border-color: #333
+    phantom: true
+
+  Panel
+    id: rewardsPanel
+    margin-top: 10sp
+    layout: flow
+      align: topLeft
+      !spacing: REWARDS_ITEMS_SPACING .. ' 2sp'
+      fit-children: true
+
+  PanelBordered
+    id: extraRewardPanel
+    height: 60sp
+    margin-top: 5sp
+    padding: 4sp
+
+    UIItem
+      id: itemId
+      size: 32sp 32sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      margin-left: 5sp
+      virtual: true
+
+    LabelHtml
+      id: tip
+      @bind self: e_tipLabel
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-left: 5sp
+      margin-right: 5sp
+      page-vertical-auto-resize: true
+      @field baseText: tr("After claiming reward #%s, you'll get %s every day until the month ends.", '%s', '%s')
+
+  PanelBordered
+    id: bonusAvailablePanel
+    height: 60sp
+    margin-top: 5sp
+    padding: 4sp
+
+    Panel
+      id: greenAnimationPanel
+      anchors.fill: parent
+      margin: -4sp
+      image-source: /assets/images_ui/square_border_green_animated
+
+    LabelHtml
+      id: bonus
+      @bind self: e_bonusLabel
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      anchors.right: bonusButton.left
+      margin-left: 5sp
+      margin-right: 7sp
+      font-size: 0.9em
+      page-vertical-auto-resize: true
+      @field baseText: tr('All your monthly bonuses will be wiped when the current month ends.')
+      @field baseTextSingular: tr('This character has %s bonus available.')
+      @field baseTextPlural: tr('This character has %s bonuses available.')
+
+    GreenSmallButton
+      id: bonusButton
+      size: 99sp 28sp
+      !text: tr('Activate')
+      @bind self: e_activateBonusButton
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      margin-right: 5sp
+      enabled: false
+      @slot onClick: showActivateBonusWindow()
+
+  Panel
+    margin-top: 5sp
+    layout: anchor
+      fit-vertical-children: true
+
+    ItalicLabel
+      id: timeToNextGift
+      @bind self: e_timeToNextGift
+      anchors.centerIn: parent
+      visible: false
+      icon-source: @FontAwesome-normal-1em-xf071
+      icon-align: left
+      icon-color: alpha
+      text-align: center
+      text-auto-resize: true
+      text-padding-left: 0
+      @field baseText: tr('Next gift in %s', '%s')
+
+      $changed:
+        !text: tr('You need to be inside a protection zone to claim.')
+        color: pallet-red-idle
+        icon-color: #FBFF43
+        text-padding-left: 1.5em
+
+  Panel
+    margin-top: 10sp
+    layout: anchor
+      fit-vertical-children: true
+
+    BlueSmallButton
+      id: claimButton
+      !text: tr('Claim')
+      anchors.right: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-right: 7sp
+      enabled: false
+
+    SmallButton
+      !text: tr('Close')
+      anchors.left: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-left: 7sp
+      @slot onClick: close()
+
+AnimationWidget < AutoImage
+  image-source: /assets/images/icons/boost
+  free-position: true
+  phantom: true
+
+BonusItem < HandButton
+  minimum-width: 100sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  margin-left: 0
+  padding: 9
+  image-source: /assets/images_ui/panel-border
+  image-border: 9
+  image-color: alpha
+  focusable: true
+  phantom-children: true
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 10sp
+  $focus:
+    image-color: pallet-blue-focus
+
+  PlainItem
+    id: bonus
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  ItalicLabel
+    id: name
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    font-size: 0.8em
+    text-align: center
+    text-auto-resize: true
+
+ActivateBonusWindow < MainWindowHeadless
+  id: activateBonusWindow
+  !text: tr('Activate Bonus')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEnter: confirmBonus() return true
+  @slot onEscape: closeActivateBonusWindow() return true
+
+  Panel
+    id: bonusesPanel
+    @bind self: e_bonusesPanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-children: true
+
+  Label
+    id: bonusDescription
+    !text: tr('If you have an active experience booster, you won\'t be able to activate the experience bonus. Likewise, you can\'t use fortune or catcher totems for the duration of the loot and catch bonuses.')
+    maximum-width: 500sp
+    anchors.top: bonusesPanel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    font-size: 0.8em
+    text-wrap: true
+    text-align: center
+    text-vertical-auto-resize: true
+
+  Panel
+    anchors.top: bonusDescription.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 15sp
+    layout: anchor
+      fit-children: true
+
+    BlueSmallButton
+      id: activateButton
+      !text: tr('Activate')
+      anchors.right: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-right: 7sp
+      @slot onClick: confirmBonus()
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.left: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-left: 7sp
+      @slot onClick: closeActivateBonusWindow()

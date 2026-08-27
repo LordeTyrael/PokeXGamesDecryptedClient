@@ -1,0 +1,136 @@
+GeneralTableHeaderRow < LegacyTableHeaderRow
+  focusable: false
+
+GeneralTableHeaderColumn < LegacyTableHeaderColumn
+  $!first:
+    margin-left: 0
+
+TournamentTable < Table
+
+TournamentTableRow < LegacyTableRow
+  focusable: false
+  phantom: true
+
+TournamentTableColumn < LegacyTableColumn
+  focusable: false
+
+TournamentRow < TournamentTableRow
+  height: 28sp
+
+  TournamentTableColumn
+    id: rankId
+    width: 40sp
+    text-align: center
+
+    $on:
+      color: #3FC6D6FF
+
+  TournamentTableColumn
+    id: rankName
+    width: 225sp
+    text-align: center
+    icon-align: left
+
+    $on:
+      color: #3FC6D6FF
+
+  TournamentTableColumn
+    id: rankCount
+    width: 90sp
+    text-align: center
+
+    $on:
+      color: #3FC6D6FF
+
+TournamentRankWindow < MainWindow
+  size: 450sp 550sp
+  visible: false
+  @slot onEscape: self:hide()
+
+  SmallWindowHeader
+    !text: tr("Tournament Ranking")
+
+  WindowBody
+    ResizableLabel
+      !text: tr('Ranks')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 5sp
+
+    TextComboBox
+      id: ranks
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 10sp
+      @slot onOptionEdit: modules.game_duel.updateRanksComboBox()
+
+    ResizableLabel
+      !text: tr('Modes')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5sp
+
+    TextComboBox
+      id: modes
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 10sp
+      @slot onOptionEdit: modules.game_duel.updateRanksComboBox()
+
+    ResizableLabel
+      !text: tr('Names')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5sp
+
+    TextComboBox
+      id: names
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 10sp
+      @slot onOptionEdit: modules.game_duel.updateRanksComboBox()
+
+    LegacyTable
+      id: tournamentTable
+      anchors.top: names.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      margin-right: 10sp
+      padding: 1sp
+      focusable: false
+      table-data: tournamentTableData
+      row-style: TournamentTableRow
+      column-style: TournamentTableColumn
+
+      GeneralTableHeaderRow
+        GeneralTableHeaderColumn
+          !text: '#'
+          width: 40sp
+        GeneralTableHeaderColumn
+          !text: tr('Name')
+          width: 225sp
+        GeneralTableHeaderColumn
+          !text: tr('Count')
+          width: 90sp
+
+    LegacyTableData
+      id: tournamentTableData
+      anchors.fill: tournamentTable
+      vertical-scrollbar: tournamentScrollBar
+
+    VerticalScrollBar
+      id: tournamentScrollBar
+      anchors.top: tournamentTableData.top
+      anchors.right: parent.right
+      anchors.bottom: tournamentTableData.bottom
+      step: 28sp
+      visible: true
+      pixels-scroll: true

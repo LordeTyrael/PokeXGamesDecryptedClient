@@ -1,0 +1,7 @@
+Module
+  name: game_groupcooldown
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ groupcooldown ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,122 @@
+NavButton < TabButton
+  text-padding-bottom: 0
+
+PvPContentPanel < Panel
+  anchors.fill: parent
+  visible: false
+
+  $focus:
+    visible: true
+
+PvpManagementPanel < Panel
+  id: pvpManagementPanel
+  anchors.fill: parent
+  phantom: false
+  visible: false
+  background-color: alpha
+  @field onFocusBlurGameMap: true
+  @forward-state on
+  @slot onFocusChange: function(...) onManagementWindowFocusChange(...) end
+  @slot onKeyDown: function(...) return onKeyDown(...) end
+
+  $on:
+    background-color: #000000e6
+    visible: true
+  $on-in:
+    @transition visible: 1ms
+  $on-out:
+    @transition visible: 0.5s cubic ease-out
+  @transition background-color: 0.5s cubic ease-out
+
+  Panel
+    id: navPanel
+    @bind self: e_navPanel
+    height: 120sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -120sp
+    background-color: #000a
+    border-color: #000c
+    border-width-bottom: 1sp
+
+    $on:
+      margin-top: 0
+    @transition margin-top: 0.5s cubic ease-out
+
+    TextIconButton
+      id: backButton
+      !text: tr('Back')
+      height: 3em
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      margin-left: 2%
+      font-style: light
+      font-size: 2em
+      text-padding-left: 3em
+      text-horizontal-auto-resize: true
+      icon-source: @FontAwesome-normal-2.5em-xf053
+      icon-align: left
+      @slot onClick: hideManagement(nil, true)
+
+      $hover:
+        icon-source: @FontAwesome-glowed-2.5em-xf053
+
+    Panel
+      id: tabBar
+      @bind self: e_tabBar
+      anchors.top: parent.top
+      anchors.left: backButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 5%
+      auto-focus: none
+      layout: horizontalBox
+        spacing: 2em
+        fit-children: true
+      @slot onChildFocusChange: function(...) onChildFocusChange(...) end
+
+      NavButton
+        id: resets
+        @bind self: e_resetsTab
+        !text: tr('Resets')
+
+      NavButton
+        id: duel
+        !text: tr('Duel')
+
+      NavButton
+        id: ranking
+        !text: tr('Ranking')
+
+      NavButton
+        id: tournament
+        !text: tr('Tournament')
+        visible: false
+
+      NavButton
+        id: statistics
+        !text: tr('Statistics')
+        visible: false
+
+  Panel
+    id: contentPanel
+    @bind self: e_contentPanel
+    anchors.top: navPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    PvPContentPanel
+      id: resets
+
+    PvPContentPanel
+      id: duel
+
+    PvPContentPanel
+      id: ranking
+
+    PvPContentPanel
+      id: tournament
+
+    PvPContentPanel
+      id: statistics

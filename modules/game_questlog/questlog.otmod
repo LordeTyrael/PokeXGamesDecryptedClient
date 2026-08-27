@@ -1,0 +1,7 @@
+Module
+  name: game_questlog
+  sandboxed: true
+  dependencies: [ menu_game, game_topmenu, game_pokemon, game_minimap ]
+  scripts: [ const, questlog, tracker ]
+  @onLoad: init()
+  @onUnload: terminate()

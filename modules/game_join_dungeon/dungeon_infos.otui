@@ -1,0 +1,440 @@
+CategoryButton < HandButtonBase.sound-drop-02-click
+  size: 25sp 25sp
+  icon-source: @FontAwesome-normal-25sp-xe0b7
+  icon-align: center
+  opacity: 0.5
+
+  $checked:
+    opacity: 1
+
+EnergyWidget < UIWidget
+  size: 10sp 35sp
+  icon-align: left
+  icon-size: 16sp 18sp
+  icon-source: @FontAwesome-normal-16sp-xe0b7
+  icon-color: #3ecbff
+  phantom: true
+  opacity: 1
+
+  $checked:
+    opacity: 0.50
+
+DungeonListWidget < UIWidget.hover-hand.sound-select-02-click
+  height: 108sp
+  padding-left: 3sp
+  color: white
+  background-color: alpha
+  image-source: ""
+  @transition background-color: 0.2s cubic ease-out
+  @forward-state focus
+
+  $hover:
+    background-color: textlist-row-bg-hover
+  $focus:
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+
+  ImageFixed
+    id: image
+    width: 40%
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 4sp
+    margin-bottom: 4sp
+    image-color: white
+    post-effect: none
+    post-effect-level: 0.2
+    image-aspect-ratio: keep
+
+    $on:
+      image-color: #28282b
+      post-effect: blur
+
+  Label
+    id: title
+    anchors.top: image.top
+    anchors.bottom: favorite.top
+    anchors.left: image.right
+    anchors.right: parent.right
+    margin-bottom: 2sp
+    margin-left: 3sp
+    font-style: rounded
+    font-auto-resize: true
+    text-align: topLeft
+    text-wrap: true
+
+  Label
+    id: region
+    anchors.verticalCenter: favorite.verticalCenter
+    anchors.left: image.right
+    anchors.right: teleport.left
+    margin-left: 3sp
+    text-align: left
+    font-style: rounded
+    font-size: 0.75em
+    font-auto-resize: true
+    color: pallet-gray-hover
+
+  FavoriteButton
+    id: favorite
+    !tooltip: tr('Add to your favorites')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    margin-right: 10sp
+    icon-source: @FontAwesome-regular-22sp-xf005
+    opacity: 0.6
+    @slot onClick: DungeonInfos.toggleFavorite(self)
+
+    $focus:
+      opacity: 0.8
+    $checked:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-flat-22sp-xf005
+      icon-color: pallet-yellow-idle
+    $checked hover:
+      icon-color: pallet-yellow-hover
+    $!on !checked:
+      visible: true
+    $hover:
+      icon-color: pallet-yellow-hover
+      opacity: 1
+
+  IconButtonBase
+    id: teleport
+    !tooltip: tr('Teleport available')
+    anchors.verticalCenter: favorite.verticalCenter
+    anchors.right: favorite.left
+    margin-right: 5sp
+    icon-source: /assets/images_ui/game/location
+    icon-size: 24sp 24sp
+    opacity: 0.8
+    phantom: false
+    visible: true
+    enabled: false
+    @field baseTooltip: tr('Teleport to %s')
+    @slot onClick: DungeonInfos.onClickTeleport(self)
+
+    $focus !disabled:
+      opacity: 1
+    $disabled:
+      opacity: 0.5
+
+NavButton < TabButton
+  height: 100%
+  text-padding-bottom: 0
+
+ItemWidget < PlainItem
+  size: 32sp 32sp
+  focusable: false
+  virtual: true
+  @field baseTooltip: '%s\n%s'
+  @field hideLook: true
+
+  $changed:
+    *accelerated @animation color: 2s -1 alternate
+      - pallet-hover
+      - pallet-orange-idle
+
+DungeonInfosMainWindow < MainWindow
+  id: infosMainWindow
+  size: 800sp 520sp
+  visible: false
+  @slot onEscape: return DungeonInfos.onEscape()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Mystery Dungeons')
+
+  WindowBody
+    Panel
+      id: mainPanel
+      width: 36%
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+
+      Label
+        @bind self: e_categoryNameLabel
+        id: categoryNameLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-right: 50sp
+        font-auto-resize: true
+        text-align: center
+        font-style: baserounded
+        font-size: 1.4em
+        text-padding-left: 28sp
+
+      Panel
+        @bind self: e_categoriesPanel
+        id: categories
+        size: 50sp 25sp
+        anchors.verticalCenter: categoryNameLabel.verticalCenter
+        anchors.right: parent.right
+        layout: horizontalBox
+
+      ScrollablePanel
+        @bind self: e_dungeonsList
+        id: dungeonsPanel
+        anchors.top: categoryNameLabel.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 15sp
+        margin-bottom: 34sp
+        margin-right: 14sp
+        focusable: false
+        vertical-scrollbar: dungeonsPanelScrollBar
+        auto-focus: none
+        layout: verticalBox
+          align: top
+
+      VerticalScrollBar
+        id: dungeonsPanelScrollBar
+        anchors.top: dungeonsPanel.top
+        anchors.bottom: dungeonsPanel.bottom
+        anchors.left: dungeonsPanel.right
+        margin-left: 4sp
+        step: 8em
+        pixels-scroll: true
+
+      SearchEdit
+        @bind self: e_searchText
+        id: search
+        anchors.top: dungeonsPanel.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: dungeonsPanel.left
+        anchors.right: dungeonsPanel.right
+        margin-top: 4sp
+        max-length: 20
+        @slot onTextChange: DungeonInfos.onSearchTextChange(self:getText())
+
+    ImageFixed
+      @bind self: e_loadingImage
+      id: loading
+      size: 128sp 128sp
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: mainPanel.right
+      anchors.right: parent.right
+      margin-left: 10sp
+      image-source: /assets/images_ui/loading
+      image-size: 128sp 128sp
+      visible: false
+
+    Panel
+      @bind self: e_infosPanel
+      id: infosPanel
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: mainPanel.right
+      anchors.right: parent.right
+      margin-left: 10sp
+
+      Label
+        id: dungeonNameLabel
+        height: 30sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        color: pallet-yellow-hover
+        text-align: center
+        font-style: baserounded
+        font-size: 1.5em
+        font-auto-resize: true
+
+      ResizableLabel
+        id: playersAmountLabel
+        anchors.verticalCenter: playersAmount.verticalCenter
+        anchors.left: playersAmount.right
+        margin-left: 4sp
+        font-style: rounded
+        font-size: 0.8em
+
+      Label
+        @bind self: e_currentDifficultyName
+        id: currentDifficultyName
+        height: 30sp
+        anchors.top: dungeonNameLabel.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 13sp
+        icon-size: 40sp 40sp
+        icon-align: left
+        text-padding-left: 50sp
+        text-align: center
+        text-horizontal-auto-resize: true
+        font-style: rounded
+        font-size: 1.2em
+
+      IconButtonFlat
+        @bind self: e_previousDifficultyButtonInfos
+        id: previousDifficultyButton
+        size: 22sp 22sp
+        !tooltip: tr('Previous difficulty')
+        anchors.verticalCenter: currentDifficultyName.verticalCenter
+        anchors.left: parent.left
+        margin-left: 75sp
+        icon-source: @FontAwesome-flat-20sp-xf104
+        @slot onClick: DungeonInfos.changeDifficulty(-1)
+
+      IconButtonFlat
+        @bind self: e_nextDifficultyButtonInfos
+        id: nextDifficultyButton
+        size: 22sp 22sp
+        !tooltip: tr('Next difficulty')
+        anchors.verticalCenter: currentDifficultyName.verticalCenter
+        anchors.right: parent.right
+        margin-right: 75sp
+        icon-source: @FontAwesome-flat-20sp-xf105
+        @slot onClick: DungeonInfos.changeDifficulty(1)
+
+      UIWidget
+        id: playersAmount
+        size: 20sp 20sp
+        !tooltip: tr('Players Amount')
+        anchors.verticalCenter: nextDifficultyButton.verticalCenter
+        anchors.left: nextDifficultyButton.right
+        margin-left: 15sp
+        icon-source: @FontAwesome-normal-20sp-xf406
+        icon-color: #444
+
+      ImageFixed
+        id: dungeonImage
+        size: 45% 50%
+        anchors.top: currentDifficultyName.bottom
+        anchors.left: parent.left
+        margin-top: 15sp
+        image-aspect-ratio: keep
+
+      UITextEdit
+        id: scrollArea
+        anchors.top: dungeonImage.top
+        anchors.bottom: dungeonImage.bottom
+        anchors.left: dungeonImage.right
+        anchors.right: scrollBar.left
+        margin-left: 20sp
+        multiline: true
+        text-wrap: true
+        editable: false
+        cursor-visible: false
+        color: pallet-gray-hover
+        selection-background-color: #fff2
+        vertical-scrollbar: scrollBar
+
+      VerticalScrollBar
+        id: scrollBar
+        anchors.top: dungeonImage.top
+        anchors.bottom: dungeonImage.bottom
+        anchors.right: parent.right
+        margin-right: 5sp
+        step: 14
+        pixels-scroll: true
+
+      ResizableLabel
+        id: rewardsLabel
+        !text: tr('Rewards')
+        anchors.top: scrollArea.bottom
+        anchors.horizontalCenter: scrollArea.horizontalCenter
+        margin-top: 10sp
+        font-style: rounded
+
+      ScrollablePanel
+        @bind self: e_rewardsPanel
+        id: rewardsPanel
+        height: 66sp
+        anchors.bottom: parent.bottom
+        anchors.left: scrollArea.left
+        anchors.right: scrollArea.right
+        margin-bottom: 5sp
+        vertical-scrollbar: rewardsScroll
+        layout: flow
+          align: center
+          spacing: 4sp 2sp
+
+      VerticalScrollBar
+        id: rewardsScroll
+        anchors.top: rewardsPanel.top
+        anchors.bottom: rewardsPanel.bottom
+        anchors.left: rewardsPanel.right
+        margin-left: 2sp
+        step: 10sp
+        pixels-scroll: true
+
+      UIWidget
+        @bind self: e_weekDoneIcon
+        id: doneIcon
+        size: 20sp 20sp
+        !tooltip: tr('You have already completed this dungeon this week and will be able to do it again next week.')
+        anchors.verticalCenter: rewardsLabel.verticalCenter
+        anchors.left: rewardsLabel.right
+        margin-left: 5sp
+        icon-source: @FontAwesome-normal-18sp-xf071
+        icon-color: pallet-red-idle
+        visible: false
+
+      ResizableLabel
+        id: entranceCostLabel
+        !text: tr('Entrance Cost')
+        anchors.top: dungeonImage.bottom
+        anchors.horizontalCenter: dungeonImage.horizontalCenter
+        margin-top: 10sp
+        font-style: rounded
+
+        $changed:
+          !text: tr('Energy Required')
+
+      Label
+        id: energyCostLabel
+        width: 200sp
+        anchors.top: entranceCostLabel.bottom
+        anchors.horizontalCenter: entranceCostLabel.horizontalCenter
+        margin-top: 3sp
+        text-align: center
+        font-style: rounded
+        font-size: 0.8em
+        font-auto-resize: true
+
+      Panel
+        id: costItemPanel
+        size: 96sp 35sp
+        anchors.verticalCenter: rewardsPanel.verticalCenter
+        anchors.horizontalCenter: entranceCostLabel.horizontalCenter
+        layout: horizontalBox
+          align: center
+          spacing: 4sp
+
+      Panel
+        id: energyPanel
+        height: 35sp
+        anchors.verticalCenter: rewardsPanel.verticalCenter
+        anchors.horizontalCenter: entranceCostLabel.horizontalCenter
+        phantom: false
+        layout: horizontalBox
+          align: center
+          fit-children: true
+          spacing: 4sp
+
+      ProgressRect
+        id: progressRect
+        anchors.fill: energyPanel
+
+  UIWidget
+    id: iconExplanation
+    size: 24sp 24sp
+    !tooltip: tr('To access Dimensional Zone window you must be in the waiting room.')
+    anchors.top: windowHeader.top
+    anchors.right: parent.right
+    margin-top: 6sp
+    margin-right: 36sp
+    icon-source: @FontAwesome-regularblackrounded-26sp-xf05a
+    icon-color: pallet-idle
+    focusable: false
+    opacity: 0.8
+
+    $hover:
+      opacity: 1

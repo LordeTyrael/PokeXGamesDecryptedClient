@@ -1,0 +1,6 @@
+Module
+  name: billing
+  sandboxed: true
+  scripts: [ billing, product ]
+  @onLoad: init()
+  @onUnload: terminate()

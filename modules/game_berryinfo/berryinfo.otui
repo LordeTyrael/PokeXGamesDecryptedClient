@@ -1,0 +1,87 @@
+BerryInfoWindow < HeadlessWindow.visible-fade
+  id: berryInfo
+  size: 310sp 95sp
+  anchors.centerIn: parent
+  opacity: 0.8
+  focusable: false
+  draggable: false
+  on: false
+
+  $!on:
+    opacity: 0
+
+  @transition opacity: 500ms cubic ease-inout
+
+  Item
+    id: plant
+    size: 64sp 64sp
+    virtual: true
+    phantom: true
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4sp
+
+  ProgressRect
+    id: progressRect
+    margin: -1
+    percent: 100
+    background-color: #000000bb
+    anchors.fill: plant
+
+  Panel
+    id: panel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: plant.right
+    anchors.bottom: parent.bottom
+    margin-top: 4sp
+    margin-bottom: 4sp
+    margin-right: 4sp
+    margin-left: 8sp
+
+    Panel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      layout: anchor
+        fit-children: true
+
+      IconButton
+        id: clock
+        size: 22sp 22sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        icon-source: @FontAwesome-flat-20sp-xf017
+        icon-align: left
+
+      Label
+        id: name
+        text: -
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: clock.right
+        margin-left: 5sp
+        text-auto-resize: true
+
+    Label
+      id: message
+      text-wrap: true
+      text-align: center
+      text-vertical-auto-resize: true
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6sp
+
+    UIWidget
+      id: growIcon
+      size: 22sp 22sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      icon-source: @FontAwesome-flat-20sp-xf102
+      icon-align: left
+      margin-left: 5sp
+
+  TimeoutCircle
+    id: berryTimeout
+    @bind self: e_timeoutCircle
+    anchors.top: parent.top
+    anchors.right: parent.right

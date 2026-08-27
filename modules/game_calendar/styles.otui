@@ -1,0 +1,217 @@
+CalendarBackButton < TextPaginationButton
+  !text: tr("Back")
+  margin-top: 16sp
+  icon-source: @FontAwesome-normal-1.6em-xf053
+  icon-align: left
+  font-style: light
+  font-size: 1.2em
+  text-auto-resize: true
+  text-padding-left: 25sp
+  @slot onClick: toggleCalendar()
+
+CalendarHeader < UIWidget
+  id: header
+  height: 24sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+  Label.h5
+    id: month
+    size: 120sp 30sp
+    anchors.centerIn: parent
+    text-align: center
+    text-padding-left: 10sp
+    text-padding-right: 10sp
+    font-auto-resize: true
+
+  PaginationButton
+    id: prevButton
+    size: 34sp 34sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: prev.left
+    enabled: true
+    icon-source: @FontAwesome-normal-34sp-xf104
+    $hover !disabled:
+      icon-source: @FontAwesome-glowed-34sp-xf104
+
+  PaginationButton
+    id: nextButton
+    size: 34sp 34sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: month.right
+    enabled: true
+    icon-source: @FontAwesome-normal-34sp-xf105
+    $hover !disabled:
+      icon-source: @FontAwesome-glowed-34sp-xf105
+
+  Label
+    id: year
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    text-auto-resize: true
+    margin-right: 10sp
+
+  TextResetButton
+    id: todayButton
+    !text: tr('Today')
+    anchors.left: nextButton.right
+    anchors.verticalCenter: nextButton.verticalCenter
+    margin-left: 10sp
+    icon-source: @FontAwesome-normal-14sp-xf0e2
+    icon-align: left
+    text-auto-resize: true
+    text-padding-left: 20sp
+    enabled: false
+
+    $hover:
+      icon-source: @FontAwesome-glowed-14sp-xf0e2
+    $disabled:
+      color: alpha
+      icon-color: alpha
+    @slot onClick: self:getParent():getParent():gotoCurrentDate()
+
+CalendarWeekDay < UIWidget
+  width: 55sp
+  text-align: center
+  color: text-highlight-idle
+  background-color: pallet-a-4-light
+  border-color: #222f
+  border-width: 1
+  $alternate:
+    background-color: pallet-a-3-light
+
+CalendarWeekDays < Panel
+  id: weekDays
+  height: 50sp
+  anchors.top: prev.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 10sp
+  layout: horizontalBox
+    fit-children: true
+
+CalendarDaysPanel < Panel
+  id: daysPanel
+  height: 300sp
+  anchors.top: prev.bottom
+  anchors.left: prev.left
+  anchors.right: prev.right
+  layout: grid
+    default-size: 55sp 50sp
+    num-columns: 7
+    num-rows: 6
+
+CalendarDayWidget < UIWidget.hover-hand.sound-drop-02-click
+  padding-bottom: 2sp
+  phantom: true
+  background-color: pallet-a-3-light
+  border-width: 1sp
+  border-color: #222
+  @slot onSetup: |
+    local index = self:getIndex()
+    if index < 8 then
+      if index % 2 == 0 then
+        self:mergeStyle(OTMLNode.fromTable({ ['background-color'] = 'pallet-a-4-light' }))
+      end
+    else
+      local newColor = colortostring(self:getParent():getChildByIndex(index-7):getBackgroundColor())
+      self:mergeStyle(OTMLNode.fromTable({ ['background-color'] = newColor }))
+    end
+  @forward-state checked
+  @forward-state hover
+
+  $checked:
+    background-color: #3334
+  $hover:
+    border-color: pallet-blue-hover
+
+  Panel
+    id: bookmark
+    size: 1em 1em
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 1sp 4sp
+    icon-align: topLeft
+    icon-color: alpha
+    icon-source: @FontAwesome-flat-1em-xf02e
+
+    $checked:
+      icon-color: text-highlight-idle
+    $hover checked:
+      icon-color: text-highlight-hover
+
+  ResizableLabel
+    id: number
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 4sp
+    color: text-light-idle
+    @slot onTextChange: function(self, text) self:getParent():setPhantom(text:len() == 0) end
+
+    $checked:
+      color: text-highlight-idle
+    $hover:
+      color: text-light-hover
+    $hover checked:
+      color: text-highlight-hover
+
+  IconButton
+    id: dailyEvents
+    size: 14sp 14sp
+    icon-size: 14sp 14sp
+    visible: false
+    anchors.right: prev.left
+    anchors.verticalCenter: prev.verticalCenter
+    margin-right: 2.5sp
+    icon-color: white
+    icon-source: @FontAwesome-flat-14sp-xf57d
+    !tooltip: tr("Daily Events")
+    $hover:
+      icon-color: text-light-hover
+
+  ScrollablePanel
+    id: dayMarksPanel
+    height: 28sp
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    vertical-scrollbar: scrollBar
+    layout: anchor
+
+  VerticalScrollBar
+    id: scrollBar
+    step: 14sp
+    anchors.left: prev.left
+    anchors.right: prev.right
+    anchors.bottom: prev.bottom
+    phantom: true
+    opacity: 0
+
+CalendarDayMarkup < UIWidget.hover-hand.sound-drop-02-click
+  width: 14sp
+  !height: math.max(dpunittopixels('14sp'), 12)
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-left: 6sp
+  margin-right: 6sp
+  padding: 1sp 0sp 2sp 0sp
+  tooltip-delay: 0
+
+  UIWidget
+    id: overlay
+    anchors.fill: parent
+    phantom: true
+    !background-border-radius-top: math.max(math.floor(dpunittopixels('14sp') - 2) / 2, 6)
+    !background-border-radius-right: math.max(math.floor(dpunittopixels('14sp') - 2) / 2, 6)
+    !background-border-radius-bottom: math.max(math.floor(dpunittopixels('14sp') - 2) / 2, 6)
+    !background-border-radius-left: math.max(math.floor(dpunittopixels('14sp') - 2) / 2, 6)
+    icon-color: white
+    icon-width: 11sp
+    !icon-height: math.max(dpunittopixels('11sp'), 9)
+    @field baseIcon: '@FontAwesome-blackrounded-11sp-%s'
+
+Calendar < UICalendar
+  CalendarHeader
+  CalendarWeekDays
+  CalendarDaysPanel

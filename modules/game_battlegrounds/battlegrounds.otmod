@@ -1,0 +1,7 @@
+Module
+  name: game_battlegrounds
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ battlegrounds ]
+  @onLoad: init()
+  @onUnload: terminate()

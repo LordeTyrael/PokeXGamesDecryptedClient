@@ -1,0 +1,138 @@
+PokemonFrame < Panel
+  image-source: themes/default/frame
+  size: 96sp 105sp
+
+  Panel
+    id: background
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 82sp 74sp
+    margin-left: 7sp
+    margin-top: 7sp
+
+  Panel
+    id: pokemon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 64sp 64sp
+    margin-left: 16sp
+    margin-top: 12sp
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: background.bottom
+    anchors.bottom: parent.bottom
+    margin: 2sp 3sp 0 3sp
+    font-size: 0.9em
+    font-auto-resize: true
+    text-wrap: true
+    text-align: center
+    color: #666666
+
+PokemonAlbumButton < UIButton
+  image-color: #aaaaaa
+  icon-color: #aaaaaa
+  $hover:
+    image-color: white
+    icon-color: white
+
+PokeAlbumWindow < MainWindow
+  size: 700sp 430sp
+  image-source: themes/default/album
+  padding: 0
+  visible: false
+  draggable: false
+  @field onFocusBlurGameMap: true
+  @slot onEscape: close()
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: pageRight.right
+    margin-top: 10sp
+    @slot onClick: close()
+
+  Panel
+    id: pageLeft
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 298sp 325sp
+    margin-top: 45sp
+    margin-left: 30sp
+    layout: grid
+      default-size: 96sp 105sp
+      cell-spacing: 5sp 5sp
+      num-columns: 3
+      num-rows: 3
+
+  Panel
+    id: pageRight
+    anchors.top: parent.top
+    anchors.right: parent.right
+    size: 298sp 325sp
+    margin-top: 45sp
+    margin-right: 30sp
+    layout: grid
+      default-size: 96sp 105sp
+      cell-spacing: 5sp 5sp
+      num-columns: 3
+      num-rows: 3
+
+  IconButton
+    id: backButton
+    anchors.bottom: parent.bottom
+    anchors.left: pageLeft.left
+    icon-source: @FontAwesome-flat-32sp-xf053
+    icon-color: #000
+    margin-bottom: 28sp
+    margin-left: -5sp
+    @slot onClick: prevPage()
+
+    $hover:
+      icon-color: #666
+
+  Label
+    id: pageLeftNumber
+    anchors.bottom: prev.bottom
+    anchors.horizontalCenter: pageLeft.horizontalCenter
+    size: 50sp 25sp
+    text-align: center
+    color: #361d0a
+    text: 1
+    //font: exo-12px-ultra-bold-italic
+
+  Label
+    id: pageRightNumber
+    anchors.bottom: prev.bottom
+    anchors.horizontalCenter: pageRight.horizontalCenter
+    size: 50sp 25sp
+    text-align: center
+    color: #361d0a
+    text: 2
+    //font: exo-12px-ultra-bold-italic
+
+  IconButton
+    id: nextButton
+    anchors.bottom: prev.bottom
+    anchors.right: pageRight.right
+    icon-source: @FontAwesome-flat-32sp-xf054
+    icon-color: #000
+    margin-right: -5sp
+    @slot onClick: nextPage()
+
+    $hover:
+      icon-color: #666
+
+  Label
+    id: count
+    anchors.bottom: pageRight.bottom
+    anchors.right: pageRight.right
+    text: 1/250
+    margin-bottom: 30sp
+    margin-right: 10sp
+    color: #361d0a
+    //font: exo-16px-ultra-bold-italic
+    text-auto-resize: true
+    text-align: center

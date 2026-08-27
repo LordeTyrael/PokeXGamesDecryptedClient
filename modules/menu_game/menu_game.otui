@@ -1,0 +1,148 @@
+GameSidePanel < MDIDock
+  width: 206sp
+  padding: 0sp 1sp 6sp 1sp
+  background-color: alpha
+  layout: verticalBox
+    align: top
+  @slot onChangeChange: _updateMDIOpacity(self)
+
+  $on:
+    background-color: #ff00004d
+  $disabled:
+    width: 0
+  @transition background-color: 300ms
+
+MenuGame < UIWidget
+  id: gameRootPanel
+  anchors.fill: parent
+  visible: false
+  @slot onGeometryChange: _onRootPanelGeometryChange(self)
+  @slot onChildFocusChange: _onRootPanelChildFocusChange(self)
+
+  FillRect
+    id: fillTop
+    anchors.bottom: gameMapPanel.top
+    margin-bottom: 1
+
+  FillRect
+    id: fillBottom
+    anchors.top: gameMapPanel.bottom
+    margin-top: 1
+
+  FillRect
+    id: fillLeft
+    anchors.right: gameMapPanel.left
+    margin-right: 1
+
+  FillRect
+    id: fillRight
+    anchors.left: gameMapPanel.right
+    margin-left: 1
+
+  FillRect
+    id: gameBottomPanel
+    anchors.top: splitter.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: gameLeftPanel.right
+    anchors.right: gameRightPanel.left
+    visible: false
+    focusable: true
+    image-source: /assets/images_ui/gamemappanel
+    image-border: 2
+
+  UIGameMap
+    id: gameMapPanel
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-border: 2
+    clipping: true
+    //focusable: false
+    map-stretch: true
+    on: true
+    *shader post-effect: blur
+    *shader post-effect-level: 1
+    *!shader @slot onOnState: function(self, on) self:child('screenOverlay'):setOn(on) end
+
+    $on:
+      *shader post-effect-level: 0
+    *shader @transition post-effect-level: 0.5s cubic ease-out
+
+    Panel
+      id: screenOverlay
+      anchors.fill: parent
+      focusable: false
+      background-color: #0006
+      on: true
+      *shader visible: false
+
+      $on:
+        background-color: alpha
+      @transition background-color: 0.5s cubic ease-out
+
+  UIWidget
+    id: connectionRedScreen
+    anchors.fill: gameMapPanel
+    icon-source: /assets/images/icons/neterror
+    icon-size: 128sp 128sp
+    background-color: #55000088
+    visible: false
+    phantom: true
+    focusable: false
+    opacity: 1e-12
+
+    $!hidden:
+      opacity: 1
+      @animation opacity: 1s -1 alternate 0.1s 2
+        - 1e-12
+        - 1
+
+  UIWidget
+    id: gameImageOverlay
+    anchors.fill: gameMapPanel
+    visible: false
+    phantom: true
+    focusable: false
+    opacity: 1e-12
+
+    $!hidden:
+      opacity: 1
+
+  UISplitter
+    id: splitter
+    height: 3sp
+    anchors.left: gameLeftPanel.right
+    anchors.right: gameRightPanel.left
+    anchors.bottom: parent.bottom
+    background-color: white
+    cursor: sizens
+    relative-margin: bottom
+    margin-bottom: 155sp
+    margin-left: 1
+    margin-right: 1
+    @field canUpdateMargin: function(self, newMargin) return math.clamp(newMargin, dpunittopixels('190sp'), self:getParent():getHeight() - dpunittopixels('300sp')) end
+
+    $!on:
+      background-color: alpha
+      cursor: none
+
+  GameSidePanel
+    id: gameLeftPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    focusable: false
+
+  GameSidePanel
+    id: gameRightPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    focusable: false
+
+  UIWidget
+    id: mouseGrabber
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 0 0
+    focusable: false
+    visible: false

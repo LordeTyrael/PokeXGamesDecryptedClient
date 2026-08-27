@@ -1,0 +1,7 @@
+Module
+  name: game_duel
+  sandboxed: true
+  scripts: [ const, duel, tournament, pvp_management, pokemon_select ]
+  dependencies: [ menu_game, uikit ]
+  @onLoad: init()
+  @onUnload: terminate()

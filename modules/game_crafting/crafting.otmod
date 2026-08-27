@@ -1,0 +1,7 @@
+Module
+  name: game_crafting
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, crafting ]
+  @onLoad: init()
+  @onUnload: terminate()

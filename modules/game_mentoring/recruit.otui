@@ -1,0 +1,39 @@
+RecruitWindow < MainWindowHeadless
+  !text: tr('Recruit Student')
+  size: 300sp 200sp
+  visible: false
+  @slot onEnter: |
+    sendRecruitSpecialStudent()
+    closeRecruitWindow()
+    return true
+  @slot onEscape: closeRecruitWindow()
+  layout: anchor
+    fit-children: true
+
+  MentoringStudentPanel
+    id: student
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: 240sp
+
+  Label
+    !text: tr('Do you want to recruit this student?')
+    text-auto-resize: true
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+
+  BlueSmallButton
+    !text: tr('Yes')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 5sp
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('No')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

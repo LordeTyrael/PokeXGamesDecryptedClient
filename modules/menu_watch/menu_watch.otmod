@@ -1,0 +1,6 @@
+Module
+  name: menu_watch
+  sandboxed: true
+  scripts: [ const, menu_watch, menu_watch_streams ]
+  @onLoad: init()
+  @onUnload: terminate()

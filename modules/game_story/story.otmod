@@ -1,0 +1,12 @@
+Module
+  name: game_story
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts:
+    - story
+    - stories/chapter01/chapter01
+    - stories/chapter02/chapter02
+    - stories/chapter03/chapter03
+    - stories/chapter04/chapter04
+  @onLoad: init()
+  @onUnload: terminate()

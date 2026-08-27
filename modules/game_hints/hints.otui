@@ -1,0 +1,22 @@
+BlackScreen < UIWidget
+  id: blackScreen
+  anchors.fill: parent
+  focusable: false
+  phantom: true
+  background-color: alpha
+
+HintArrow < UIWidget
+  height: 64sp
+  auto-resize-ratio: 1
+  free-position: true
+  focusable: false
+  phantom: true
+  icon-source: @FontAwesome-rounded-64sp-xf062
+  icon-color: pallet-blue-idle
+  @field baseIcon: '@FontAwesome-rounded-%s-xf062'
+  @animation icon-offset-y: 1s -1 alternate
+    - 0sp
+    - 32sp
+  *accelerated @animation icon-color: 1s -1 alternate
+    - pallet-blue-disabled
+    - pallet-blue-hover

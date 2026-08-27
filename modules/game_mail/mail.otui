@@ -1,0 +1,479 @@
+AttachmentReward < Panel
+  id: attachmentReward
+  width: 55sp
+  image-source: images/attachmentBG
+  phantom: false
+  image-aspect-ratio: keep
+  @forward-state on
+  @forward-state checked
+
+  $on !changed:
+    image-source: images/grayAttachmentBG
+  $on changed:
+    image-source: images/grayAttachmentUniqueBG
+  $!on changed:
+    image-source: images/attachmentUniqueBG
+
+  PlainItem
+    id: item
+    anchors.centerIn: parent
+    margin-top: 4sp
+    opacity: 1
+    phantom: true
+    visible: true
+    @field hideLook: true
+
+    $on:
+      opacity: 0.75
+      item-color: #9999
+    $changed:
+      margin-top: -1sp
+    $checked:
+      visible: false
+
+  ImageFixed
+    id: image
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    margin-top: 4sp
+    opacity: 1
+    phantom: true
+    visible: false
+
+    $on:
+      opacity: 0.75
+      image-color: #9999
+    $checked:
+      visible: true
+
+  UIWidget
+    id: checkIcon
+    size: 22sp 22sp
+    anchors.centerIn: parent
+    margin-top: 5sp
+    icon-size: 22sp 22sp
+    icon-source: @FontAwesome-normal-22-xf00c
+    icon-color: pallet-gray-hover
+    visible: false
+    phantom: true
+
+    $on:
+      visible: true
+
+  Label
+    id: bonusDuration
+    anchors.top: item.bottom
+    anchors.right: item.right
+    anchors.left: item.left
+    margin-top: -1sp
+    font-size: 0.6em
+    font-auto-resize: true
+    text-align: center
+    visible: false
+
+    $changed:
+      visible: true
+
+MailPlaceholder < Panel
+  height: 3.75em
+  layout: anchor
+  @slot onFirstDraw: onMailFirstDraw(self)
+
+Mail < Panel.hover-hand.hover-on.sound-click-01
+  phantom: false
+  padding: 2sp 2sp
+  image-source:
+  border-width: 1sp
+  border-color: alpha
+  opacity: 1
+  layout: anchor
+    fit-vertical-children: true
+
+  @forward-state changed
+
+  $focus:
+    border-color: pallet-blue-focus
+  $changed:
+    image-source: images/unreadFade
+  $on:
+    border-color: pallet-blue-hover
+
+  UIWidget
+    id: newIcon
+    size: 35sp 20sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 5sp 0 0 5sp
+    image-source: images/newBG
+    image-aspect-ratio: keep
+    image-color: alpha
+    text-align: center
+    text-offset: 2sp 2sp
+    font-size: 0.6em
+    font-style: italic
+    phantom: true
+    text:
+
+    $changed:
+      !text: tr('NEW')
+      image-color: white
+
+  Label
+    id: dateLabel
+    anchors.top: newIcon.bottom
+    anchors.left: newIcon.left
+    anchors.right: newIcon.right
+    margin-top: 10sp
+    font-style: rounded
+    font-auto-resize: true
+    font-size: 0.7em
+    text-align: center
+
+  Label
+    id: titleLabel
+    anchors.left: newIcon.right
+    anchors.right: parent.right
+    anchors.verticalCenter: newIcon.verticalCenter
+    margin-left: 8sp
+    margin-right: 2sp
+    font-size: 1.12em
+    text-align: left
+    text-vertical-auto-resize: true
+    text-initial-resize: false
+
+    $changed:
+      font-style: bold
+
+  Label
+    id: senderLabel
+    anchors.left: dateLabel.right
+    anchors.right: titleLabel.horizontalCenter
+    anchors.verticalCenter: dateLabel.verticalCenter
+    margin-left: 8sp
+    margin-right: 2sp
+    font-style: bold
+    font-size: 0.7em
+    font-auto-resize: true
+    text-align: left
+    color: pallet-blue-idle
+
+  Label
+    id: leftDaysLabel
+    anchors.left: titleLabel.horizontalCenter
+    anchors.verticalCenter: dateLabel.verticalCenter
+    anchors.right: next.left
+    margin-left: 5sp
+    margin-right: 5sp
+    font-style: bold
+    font-size: 0.7em
+    font-auto-resize: true
+    text-align: left
+    color: white
+    @field baseText: tr('%d days left')
+    @field baseTextExpiresSoon: tr('Expires soon')
+
+    $checked:
+      color: pallet-red-idle
+
+  UIWidget.hover-hand.hover-parent-on
+    id: exclusiveIcon
+    size: 16sp 16sp
+    anchors.right: next.left
+    anchors.verticalCenter: dateLabel.verticalCenter
+    margin-right: 4sp
+    icon-size: 16sp 16sp
+    icon-source: @FontAwesome-blackrounded-16-xf007
+    icon-color: pallet-idle
+    !tooltip: tr('This mail is exclusive to this character')
+
+    $hidden:
+      width: 0
+
+  UIWidget.hover-hand.hover-parent-on
+    id: attachmentsIcon
+    size: 16sp 16sp
+    anchors.right: parent.right
+    anchors.verticalCenter: dateLabel.verticalCenter
+    margin-right: 4sp
+    icon-size: 16sp 16sp
+    icon-source: @FontAwesome-blackrounded-16-xf0c6
+    icon-color: pallet-idle
+    !tooltip: tr('Mail contains attachments')
+
+    $hidden:
+      width: 0
+
+MailWindow < MainWindow
+  id: mainWindow
+  focusable: true
+  size: 960sp 600sp
+  visible: false
+  @slot onEscape: close()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Mailbox')
+
+  WindowBody
+    id: windowBody
+
+    ResizableLabel
+      id: inboxLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20sp
+      font-size: 1.25em
+      color: table-header-text-idle
+      !text: tr('Inbox')
+
+    UIWidget
+      id: infoIcon
+      size: 32sp 32sp
+      anchors.left: inboxLabel.right
+      anchors.verticalCenter: inboxLabel.verticalCenter
+      margin-left: 10sp
+      icon-align: center
+      icon-source: @FontAwesome-blackrounded-1.5em-xf05a
+      icon-color: pallet-idle
+      !tooltip: tr('- By default, all messages you receive in your mailbox are linked to your account and can be accessed by all your characters. However, if a message is specifically addressed to a particular character, it will be marked with an icon to indicate this.\n- You can only claim attachments once for each account.')
+
+      $hover:
+        icon-color: pallet-hover
+
+    ScrollablePanel.h6
+      id: mailsPanel
+      @bind self: e_mailsPanel
+      size: 330sp 365sp
+      anchors.top: inboxLabel.bottom
+      anchors.left: inboxLabel.left
+      margin-top: 20sp
+      vertical-scrollbar: mailsPanelScrollBar
+      clipping: true
+      auto-focus: none
+      layout: verticalBox
+        align: top
+        spacing: 1sp
+      @slot onChildFocusChange: onChangeMail(self:getFocusedChild())
+
+    VerticalScrollBar
+      id: mailsPanelScrollBar
+      @bind self: e_mailsScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.left: prev.right
+      margin-left: 3sp
+      step: 20sp
+      pixels-scroll: true
+
+    ToggleHandButton.button-transition-icon-color.button-transition-color
+      id: cleanAllButton
+      @bind self: e_cleanAllButton
+      anchors.top: prev.bottom
+      anchors.right: mailsPanel.horizontalCenter
+      margin-top: 25sp
+      margin-right: 15sp
+      icon-align: left
+      icon-source: @FontAwesome-blackglowed-16sp-xf2ed
+      text-align: left
+      text-padding-left: 25sp
+      text-auto-resize: true
+      font-size: 1.12em
+      !text: tr('Delete Read')
+      @forward-state hover
+      @slot onClick: deleteMails(true)
+
+    ToggleHandButton
+      id: claimAllButton
+      @bind self: e_claimAllButton
+      anchors.verticalCenter: cleanAllButton.verticalCenter
+      anchors.left: mailsPanel.horizontalCenter
+      margin-left: 15sp
+      icon-align: left
+      icon-source: @FontAwesome-blackglowed-16sp-xf32d
+      icon-color: pallet-green-idle
+      text-align: center
+      text-padding-left: 25sp
+      text-auto-resize: true
+      text-align: left
+      color: pallet-green-idle
+      font-size: 1.12em
+      !text: tr('Claim All')
+      @slot onClick: claimRewards(true)
+      @forward-state hover
+
+      $hover:
+        icon-color: pallet-green-hover
+        color: pallet-green-hover
+      $pressed:
+        color: pallet-green-pressed
+        icon-color: pallet-green-pressed
+      $disabled:
+        icon-color: pallet-disabled
+        color: pallet-disabled
+
+    Panel
+      id: mailInformationPanel
+      @bind self: e_mailInformationPanel
+      anchors.top: parent.top
+      anchors.left: mailsPanelScrollBar.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 5sp
+      margin-left: 10sp
+
+      IconButton
+        id: mailInformationDeleteIcon
+        size: 16sp 16sp
+        anchors.right: parent.right
+        anchors.top: parent.top
+        margin-top: 18sp
+        margin-right: 4sp
+        icon-size: 16sp 16sp
+        icon-source: @FontAwesome-blackrounded-16sp-xf2ed
+        !tooltip: tr('Delete mail')
+        @slot onClick: deleteMails()
+
+      UIWidget
+        id: mailInformationExclusiveIcon
+        size: 16sp 16sp
+        anchors.right: prev.left
+        anchors.verticalCenter: prev.verticalCenter
+        margin-right: 4sp
+        icon-size: 16sp 16sp
+        icon-source: @FontAwesome-blackrounded-16-xf007
+        icon-color: pallet-idle
+        !tooltip: tr('This mail is exclusive to this character')
+
+        $hidden:
+          width: 0
+
+      Label
+        id: mailTitleInformationLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: prev.left
+        margin: 15sp 5sp 0 5sp
+        font-size: 1.25em
+        font-style: bold
+        font-auto-resize: true
+
+      ResizableLabel
+        id: mailDateInformationLabel
+        anchors.top: prev.bottom
+        anchors.right: mailInformationDeleteIcon.right
+        margin-top: 8sp
+        font-size: 0.87em
+
+      Label
+        id: mailSenderInformationLabel
+        anchors.top: prev.top
+        anchors.left: mailTitleInformationLabel.left
+        anchors.right: prev.left
+        margin-right: 5sp
+        font-size: 0.87em
+        font-style: bold
+        font-auto-resize: true
+        color: pallet-blue-idle
+
+      ScrollablePanel
+        id: mailDescriptionInformationPanel
+        @bind self: e_mailDescription
+        anchors.top: prev.bottom
+        anchors.bottom: attachmentsLabel.top
+        anchors.left: prev.left
+        anchors.right: mailDateInformationLabel.right
+        margin: 18sp 5sp 10sp 0
+        vertical-scrollbar: descriptionPanelScrollBar
+
+        Html
+          id: mailDescriptionLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          font-size: 0.9em
+          text-align: left
+          page-vertical-auto-resize: true
+
+      VerticalScrollBar
+        id: descriptionPanelScrollBar
+        @bind self: e_mailDescriptionScrollBar
+        anchors.top: prev.top
+        anchors.bottom: prev.bottom
+        anchors.left: prev.right
+        margin-top: 2sp
+        step: 20sp
+        pixels-scroll: true
+
+      Label
+        id: attachmentsLabel
+        @bind self: e_attachmentsLabelLabel
+        anchors.bottom: next.top
+        anchors.left: parent.left
+        margin-bottom: 10sp
+        margin-left: 5sp
+        font-size: 1.25em
+        font-style: bold
+        !text: tr('Attachments')
+
+      ScrollablePanel
+        id: attachmentsPanel
+        @bind self: e_attachmentsPanel
+        height: 70sp
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 0 5sp 60sp 8sp
+        horizontal-scrollbar: attachmentsPanelScrollBar
+        layout: horizontalBox
+          spacing: 8sp
+          align: left
+        @forward-state on
+
+        $hidden:
+          height: 0
+          margin-bottom: 10sp
+
+      HorizontalScrollBar
+        id: attachmentsPanelScrollBar
+        anchors.top: prev.bottom
+        anchors.left: prev.left
+        anchors.right: prev.right
+        step: 20sp
+        pixels-scroll: true
+
+      ToggleHandButton
+        id: claimButton
+        anchors.top: prev.bottom
+        anchors.right: parent.right
+        margin-right: 20sp
+        icon-align: left
+        icon-source: @FontAwesome-blackglowed-26sp-xf32d
+        icon-size: 26sp 26sp
+        icon-color: pallet-green-idle
+        text-align: center
+        text-padding-left: 35sp
+        text-auto-resize: true
+        text-align: left
+        color: pallet-green-idle
+        font-size: 1.83em
+        !text: tr('Claim')
+        @forward-state hover
+        @slot onClick: claimRewards()
+
+        $hover:
+          icon-color: pallet-green-hover
+          color: pallet-green-hover
+        $pressed:
+          color: pallet-green-pressed
+          icon-color: pallet-green-pressed
+        $disabled:
+          icon-color: text-light-inactive
+          color: text-light-inactive
+
+    Panel
+      id: clearPanel
+      @bind self: e_mailClearInformationPanel
+      anchors.fill: mailInformationPanel
+      text-align: center
+      font-size: 1.3em
+      !text: tr('No message selected.')

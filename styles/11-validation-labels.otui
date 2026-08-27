@@ -1,0 +1,112 @@
+ValidationLabel < UILabel
+  color: #f33
+  font-size: 0.8em
+  font-family: Lato
+  font-style: normal
+  height:  24sp
+  opacity: 0
+  @custom-state valid true
+  $!valid:
+    opacity: 1
+  @transition opacity: 0.6s cubic ease-out
+
+LineEditValidable < LineEdit
+  validation-label: next
+  image-color: white
+  @custom-state valid
+  @forward-state changed
+  @forward-state valid
+  $!valid:
+    image-color: #fff
+
+  UIWidget
+    id: validationState1
+    font-family: FontAwesome
+    font-size: 1.15em
+    text-align: center
+    focusable: false
+    phantom: true
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 6sp
+    size: 28sp 28sp
+    width: 32sp
+    @custom-state valid
+    opacity: 0
+    $changed valid:
+      text: 
+      color: #393
+      opacity: 1
+    @transition opacity: 0.6s cubic
+
+  UIWidget
+    id: validationState2
+    font-family: FontAwesome
+    font-size: 1.15em
+    text-align: center
+    focusable: false
+    phantom: true
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 6sp
+    size: 28sp 28sp
+    width: 32sp
+    @custom-state valid
+    opacity: 0
+    $changed !valid:
+      text: 
+      color: #f33
+      opacity: 1
+    @transition opacity: 0.6s cubic
+
+LineEditValidableME < LineEditME
+  validation-label: next
+  @custom-state valid
+  @forward-state changed
+  @forward-state valid
+
+  UIWidget
+    id: validationState1
+    font-family: FontAwesome
+    font-size: 1.15em
+    text-align: center
+    focusable: false
+    phantom: true
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 6sp
+    size: 28sp 28sp
+    width: 32sp
+    @custom-state valid
+    opacity: 0
+    $changed valid:
+      text: 
+      color: #393
+      opacity: 1
+    @transition opacity: 0.6s cubic
+
+  UIWidget
+    id: validationState2
+    font-family: FontAwesome
+    font-size: 1.15em
+    text-align: center
+    focusable: false
+    phantom: true
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 6sp
+    size: 28sp 28sp
+    width: 32sp
+    @custom-state valid
+    opacity: 0
+    $changed !valid:
+      text: 
+      color: #f33
+      opacity: 1
+    @transition opacity: 0.6s cubic
+
+ValidationLabelME < ValidationLabel
+  font-style: rounded
+  font-size: 1em
+  text-wrap: true
+  text-vertical-auto-resize: true

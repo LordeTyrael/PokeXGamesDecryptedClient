@@ -1,0 +1,6 @@
+Module
+  name: menu_gamewatch
+  sandboxed: true
+  scripts: [ menu_gamewatch ]
+  @onLoad: init()
+  @onUnload: terminate()

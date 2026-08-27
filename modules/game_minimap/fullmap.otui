@@ -1,0 +1,644 @@
+.on-show
+  visible: false
+
+  $on:
+    visible: true
+
+.side-option-icon
+  size: 32sp 32sp
+  icon-size: 32sp 32sp
+  icon-color: pallet-unfocus
+
+  $on:
+    anchors.verticalCenter: parent.verticalCenter
+
+.tab-content-button
+  .hover-parent-on
+  size: 32sp 32sp
+  anchors.verticalCenter: parent.verticalCenter
+  visible: true
+  icon-size: 24sp 24sp
+
+DiscoverCategoryFilterButton < HandButton
+  size: 70sp 50sp
+  padding-top: 10sp
+  @custom-state quests
+  @custom-state periodic
+  @custom-state tasks
+  @forward-state quests
+  @forward-state periodic
+  @forward-state tasks
+  @forward-state hover
+  @forward-state pressed
+  @forward-state checked
+  @slot onClick: modules.game_questlog.toggleCategoryButton(self:getId())
+
+  $checked:
+    padding-top: 0
+  @transition padding-top: 200ms
+
+  UIWidget
+    id: fade
+    size: 60sp 60sp
+    anchors.centerIn: image
+    margin-top: 5sp
+    image-source: /assets/images_ui/game/discover_categories_button_fade
+    phantom: true
+    opacity: 0
+
+    $hover !checked:
+      opacity: 1
+    @transition opacity: 200ms
+
+  ImageFixed
+    id: image
+    size: 46sp 46sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/circle
+    image-color: pallet-disabled
+
+    $checked:
+      image-color: pallet-hover
+    $hover:
+      image-color: pallet-hover
+    $pressed:
+      image-color: pallet-pressed
+    @transition image-color: 200ms
+
+  UIWidget
+    id: icon
+    size: 26sp 26sp
+    anchors.centerIn: image
+    margin-bottom: 1sp
+    margin-left: 0
+    icon-color: black
+    image-color: black
+    phantom: true
+    @custom-state quests
+    @custom-state periodic
+    @custom-state tasks
+
+    $quests:
+      margin-bottom: 0
+      icon-source: @FontAwesome-flat-26sp-xf02d
+    $periodic:
+      margin-left: 3sp
+      icon-source: @FontAwesome-flat-26sp-xe0d2
+    $tasks:
+      icon-source:
+      image-source: /assets/images_ui/game/discover_task_button
+
+  Label
+    id: text
+    height: 14sp
+    anchors.top: image.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1sp
+    text-align: center
+    font-auto-resize: true
+    opacity: 0
+    @custom-state quests
+    @custom-state periodic
+    @custom-state tasks
+
+    $hover:
+      opacity: 1
+    $checked:
+      opacity: 1
+    $quests:
+      !text: tr('quests'):utf8upper()
+    $periodic:
+      !text: tr('periodic'):utf8upper()
+    $tasks:
+      !text: tr('tasks'):utf8upper()
+    @transition opacity: 200ms
+
+  UIWidget
+    id: checkedMark
+    size: 55sp 3sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 3sp
+    background-color: pallet-blue-focus
+    opacity: 0
+    phantom: true
+
+    $checked:
+      opacity: 1
+
+DiscoverPanel < Panel
+  IconButton
+    id: leaveDiscover
+    size: 32sp 32sp
+    anchors.verticalCenter: regionsComboBox.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-26sp-xf053
+    icon-color: pallet-unfocus
+    @slot onClick: e_navOptions:child('locations'):focus()
+
+  TextScrollComboBox
+    id: regionsComboBox
+    width: 150sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 10sp
+    @slot onOptionEdit: function(_, _, data) modules.game_questlog.onRegionEdit(data, true) end
+
+  SearchEdit
+    id: searchEdit
+    anchors.verticalCenter: regionsComboBox.verticalCenter
+    anchors.right: regionsComboBox.left
+    anchors.left: leaveDiscover.right
+    margin-right: 5sp
+    margin-left: 5sp
+    @slot onTextEdit: function(_, text) modules.game_questlog.onSearchTextEdit(text, true) end
+
+  SmallCheckBox
+    id: limitByLevelBox
+    !text: tr('Limit to current level')
+    anchors.right: regionsComboBox.right
+    anchors.top: regionsComboBox.bottom
+    margin-top: 5sp
+    text-padding-left: 20sp
+    font-size: 0.8em
+    checked: true
+    @slot onClickCheck: modules.game_questlog.toggleLimitByLevel(self:isChecked())
+
+  IconButton
+    id: favoriteButton
+    !text: tr('Show favorites')
+    height: 15sp
+    anchors.verticalCenter: limitByLevelBox.verticalCenter
+    anchors.right: limitByLevelBox.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-regularrounded-14sp-xf005
+    icon-align: left
+    icon-color: pallet-unfocus
+    text-horizontal-auto-resize: true
+    text-offset-x: 20sp
+    font-size: 0.8em
+    text-align: left
+    color: pallet-idle
+    @slot onClick: modules.game_questlog.toggleFavorites()
+
+    $hover:
+      color: pallet-hover
+      icon-color: pallet-yellow-hover
+    $pressed:
+      color: pallet-pressed
+      icon-color: pallet-yellow-pressed
+    $checked:
+      icon-source: @FontAwesome-rounded-14sp-xf005
+      icon-color: pallet-yellow-idle
+      !text: tr('Show all')
+
+  IconButton
+    id: showCompleteButton
+    !text: tr('Show completed')
+    height: 15sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    icon-source: @FontAwesome-flat-14sp-xf070
+    icon-align: left
+    text-horizontal-auto-resize: true
+    text-offset-x: 25sp
+    text-align: left
+    font-size: 0.8em
+    color: pallet-idle
+    @slot onClick: modules.game_questlog.toggleShowComplete()
+
+    $hover:
+      color: pallet-hover
+    $pressed:
+      color: pallet-pressed
+    $checked:
+      icon-source: @FontAwesome-flat-14sp-xf06e
+      !text: tr('Hide completed')
+
+  IconButton
+    id: showExplorationButton
+    !text: tr('Show exploration')
+    height: 15sp
+    anchors.right: regionsComboBox.right
+    anchors.bottom: parent.bottom
+    icon-source: @FontAwesome-flat-14sp-xf070
+    icon-align: left
+    text-horizontal-auto-resize: true
+    text-offset-x: 25sp
+    text-align: left
+    font-size: 0.8em
+    color: pallet-idle
+    checked: true
+    @slot onClick: modules.game_questlog.toggleShowExploration()
+
+    $hover:
+      color: pallet-hover
+    $pressed:
+      color: pallet-pressed
+    $checked:
+      icon-source: @FontAwesome-flat-14sp-xf06e
+      !text: tr('Hide exploration')
+
+SidePanelTab < IconButton.side-option-icon
+  focusable: true
+  @slot onClick: self:focus() e_fullMapSidePanel:on()
+
+  $disabled:
+    icon-color: #222
+  $focus on:
+    icon-color: pallet-focus
+
+SidePanelNav < Panel
+  height: 160sp
+  auto-focus: none
+  @slot onChildFocusChange: function(...) onTabChange(...) end
+  @forward-state on
+
+  $on:
+    height: 48sp
+    layout: anchor
+  $!on:
+    layout: flow
+      align: topLeft
+      spacing: 10sp 10sp
+
+  VisiblePaginationButton.side-option-icon.on-show
+    id: minimize
+    !tooltip: tr('Hide')
+    icon-source: @FontAwesome-flat-26sp-xf053
+    icon-size: 26sp 26sp
+    @slot onClick: e_fullMapSidePanel:off()
+
+    $on:
+      anchors.left: parent.left
+
+  SidePanelTab
+    id: locations
+    !tooltip: tr('Places')
+    margin-left: 0
+    icon-source: @FontAwesome-flat-32sp-xf015
+    @field contentWidget: 'locationsTabContent'
+
+    $on:
+      anchors.left: prev.right
+      margin-left: 10sp
+
+  SidePanelTab
+    id: partyMembers
+    !tooltip: tr('Party Members')
+    margin-left: 0
+    icon-source: @FontAwesome-flat-34sp-xf0c0
+    icon-size: 34sp 34sp
+    @field contentWidget: 'partyTabContent'
+
+    $on:
+      anchors.left: prev.right
+      margin-left: 15sp
+
+  SidePanelTab
+    id: discover
+    !tooltip: tr('Missions')
+    margin-left: 0
+    icon-source: @FontAwesome-flat-28sp-xf5db
+    icon-size: 28sp 28sp
+    @field contentWidget: 'discoverTabContent'
+
+    $on:
+      anchors.left: prev.right
+      margin-left: 15sp
+
+  IconButton
+    id: searchCoordinates
+    size: 32sp 32sp
+    !tooltip: tr('Search Coordinate')
+    margin-left: 0
+    icon-source: @FontAwesome-flat-34sp-xf5a0
+    icon-size: 32sp 32sp
+    icon-color: pallet-gray-idle
+    @slot onClick: onClickSearchCoordinate()
+
+    $on:
+      anchors.top: filter.top
+      anchors.right: filter.left
+      margin-right: 5sp
+
+  IconButton.side-option-icon.on-show
+    id: filter
+    !tooltip: tr('Filter')
+    margin-right: 0
+    icon-source: @FontAwesome-flat-24sp-xf0b0
+    icon-size: 24sp 24sp
+    @slot onClick: onClickFilter(self)
+
+    $on:
+      anchors.right: parent.right
+      margin-right: 10sp
+
+SidePanelTabContent < ScrollablePanel.h6
+  visible: false
+  color: text-light-placeholder
+  font-style: italic
+  layout: verticalBox
+    align: top
+
+PartyTabContent < SidePanelTabContent
+  !text: tr('No members found')
+  @slot onChildAdd: self:check()
+  @slot onChildRemove: self:setChecked(self:getChildCount() ~= 0)
+
+  $checked:
+    !text: ''
+
+TabContentLabel < Label.hover-parent-on
+  phantom: false
+  font-style: bold
+  text-align: left
+
+TabContentPanel < PressableRowPanel
+  height: 40sp
+  padding-left: 10sp
+  padding-right: 5sp
+
+TabContentLocation < TabContentPanel
+  @slot onClick: onClickLocation(self)
+
+  FavoriteButton.tab-content-button
+    id: favorite
+    !tooltip: tr('Add to your favorites')
+    anchors.right: parent.right
+    icon-source: @FontAwesome-regular-24sp-xf005
+    @slot onClick: toggleFavorite(self)
+
+    $checked:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-flat-24sp-xf005
+      icon-color: pallet-yellow-idle
+    $checked hover:
+      icon-color: pallet-yellow-hover
+    $!on !checked:
+      visible: false
+
+  IconButtonBase.tab-content-button.sound-button-05-click
+    id: teleport
+    anchors.right: prev.left
+    margin-right: 5sp
+    enabled: false
+    phantom: false
+    visible: false
+    icon-source: /assets/images_ui/game/location
+    icon-size: 32sp 32sp
+    @field baseTooltip: tr('Teleport to %s')
+    @slot onClick: onClickTeleport(self)
+
+    $disabled:
+      phantom: true
+      icon-color: #222
+    $on checked:
+      visible: true
+
+  TabContentLabel.sound-drop-03-click.hover-hand
+    id: name
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    anchors.right: prev.left
+    @slot onClick: emit(self:getParent(), 'onClick')
+
+TabContentPartyMember < TabContentPanel
+  height: 60sp
+
+  UIOutfit
+    id: outfit
+    size: 48sp 48sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    phantom: true
+
+  TabContentLabel
+    id: name
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: parent.verticalCenter
+    margin-left: 10sp
+    font-auto-resize: true
+    phantom: true
+
+  LabelHtml
+    id: distance
+    !markdown: ''
+    anchors.top: parent.verticalCenter
+    anchors.left: prev.left
+    anchors.right: prev.right
+    page-auto-resize: true
+
+SearchCoordinateDialog < MainWindowHeadless
+  !text:  tr('Search Coordinate')
+  size: 350sp 235sp
+  visible: false
+  @slot onEscape: _closeSearchCoordinate()
+  @slot onEnter: onSearchCoordinate() return true
+
+  UIWidget
+    id: invalidCoordIcon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 18sp 18sp
+    icon-source: @FontAwesome-normal-18sp-xf071
+    icon-color: pallet-red-idle
+    margin-top: 5sp
+    visible: true
+
+    $changed:
+      icon-source: @FontAwesome-normal-18sp-xf00c
+      icon-color: pallet-green-idle
+
+  ResizableLabel
+    id: invalidCoordText
+    anchors.top: invalidCoordIcon.top
+    anchors.left: invalidCoordIcon.right
+    margin-left: 4sp
+    !text: tr('Invalid coordinate')
+    color: pallet-red-idle
+    visible: true
+
+    $changed:
+      !text: tr('Valid coordinate: %d, %d, %d')
+      color: pallet-green-idle
+
+  LineEdit
+    id: coordinateInput
+    !placeholder: tr('Coordinate (x, y, z)') .. '...'
+    height: 48sp
+    anchors.top: invalidCoordIcon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4sp
+    max-length: 35
+    @slot onTextChange: function(self, text) onSearchTextChange(self, text) end
+
+  CheckBox
+    id: createFlag
+    !text: tr('Create flag in location')
+    anchors.top: coordinateInput.bottom
+    anchors.left: parent.left
+    margin-top: 5sp
+    @slot onCheckedChange: function(self, checked) setCreateFlagInSearch(checked) end
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: onSearchCoordinate()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: _closeSearchCoordinate()
+
+FullMapWindow < UIWidget
+  id: fullMapWindow
+  anchors.fill: parent
+  margin: 100sp 200sp
+  padding: 15sp
+  visible: false
+  @field onFocusBlurGameMap: true
+  @slot onHoverChange: trackWindowMouse()
+
+  UIWidget
+    id: body
+    @bind self: e_fullMapBody
+    anchors.fill: parent
+    padding: 15sp
+    clipping: true
+    phantom: true
+
+    UIWidget
+      id: border
+      anchors.fill: parent
+      image-source: /assets/images_ui/square_black_border
+      image-border: 5
+      phantom: true
+
+    LeftSidePanel
+      id: sidePanel
+      @bind self: e_fullMapSidePanel
+      size: 70sp 222sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      margin-left: 1
+      padding: 32sp 8sp
+      phantom: false
+      @custom-state discover
+      @forward-state on
+      @forward-state discover
+
+      $on:
+        size: 345sp 70%
+      $on discover:
+        size: 410sp 70%
+
+      SidePanelNav
+        id: options
+        @bind self: e_navOptions
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-left: 8sp
+        visible: true
+        @custom-state discover
+
+        $on:
+          margin-left: 0
+        $on discover:
+          visible: false
+
+      SidePanelTabContent
+        id: locationsTabContent
+        @bind self: e_locationsTabContent
+        anchors.top: options.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: searchEditLocations.top
+        margin-left: 5sp
+        margin-right: 14sp
+        margin-bottom: 10sp
+        vertical-scrollbar: locationsTabContentScrollBar
+
+      VerticalScrollBar
+        id: locationsTabContentScrollBar
+        @bind self: e_locationsTabContentScrollBar
+        anchors.top: prev.top
+        anchors.right: parent.right
+        anchors.bottom: prev.bottom
+        step: 80sp
+
+      PartyTabContent
+        id: partyTabContent
+        @bind self: e_partyTabContent
+        anchors.fill: locationsTabContent
+        vertical-scrollbar: partyTabContentScrollBar
+
+      VerticalScrollBar
+        id: partyTabContentScrollBar
+        @bind self: e_partyTabContentScrollBar
+        anchors.fill: locationsTabContentScrollBar
+        step: 60sp
+
+      SearchEdit
+        id: searchEditLocations
+        @bind self: e_searchEditLocations
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 0 5sp 2sp 5sp
+        visible: false
+        @slot onTextChange: onTextChange(self:getText())
+        @custom-state discover
+
+        $on:
+          visible: true
+        $on discover:
+          visible: false
+
+      DiscoverPanel
+        id: discoverTabContent
+        @bind self: e_discoverTabContent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        auto-focus: none
+        visible: false
+        @slot onVisibilityChange: function(_, visible) toggleDiscover(visible) end
+
+    BottomSidePanel
+      id: discoverCategoriesPanel
+      @bind self: e_discoverCategoriesPanel
+      size: 310sp 90sp
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: parent.top
+      margin-top: 1sp
+      padding-top: 10sp
+      padding-bottom: 10sp
+      image-repeated: false
+
+      visible: false
+      layout: horizontalBox
+        spacing: 10sp
+
+      DiscoverCategoryFilterButton
+        id: quests
+        @custom-state quests true
+
+      DiscoverCategoryFilterButton
+        id: tasks
+        @custom-state tasks true
+
+      DiscoverCategoryFilterButton
+        id: periodic
+        @custom-state periodic true

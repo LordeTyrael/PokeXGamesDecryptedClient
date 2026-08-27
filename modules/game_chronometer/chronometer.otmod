@@ -1,0 +1,7 @@
+Module
+  name: game_chronometer
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, chronometer ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,282 @@
+LockButton < UIWidget.sound-drop-03-click
+  size: 18sp 18sp
+  !tooltip: tr('This configuration is locked')
+  anchors.left: prev.left
+  anchors.bottom: prev.top
+  margin-bottom: 3sp
+  margin-left: 2sp
+  icon-source: @FontAwesome-blackrounded-1em-xf023
+  icon-color: #835f00
+  tooltip-delay: 0
+  cursor: none
+
+  $!on:
+    margin-left: 4sp
+    icon-source: @FontAwesome-blackrounded-1em-xf3c1
+    icon-color: #BC8900
+  $!on !checked:
+    !tooltip: tr('Only the leader can lock this')
+  $!on checked:
+    !tooltip: tr('If you lock this option, you won\'t be able to change it anymore')
+  $!on checked hover:
+    cursor: hand
+    icon-color: #d0ac4c
+  @transition icon-color: 0.2s cubic ease-out
+
+MinimapMember < UIOutfit
+  size: 16 16
+  anchors.fill: none
+  show-displacement: true
+
+  UIWidget
+    id: arrow
+    anchors.fill: parent
+    phantom: true
+    visible: false
+    icon-source: @FontAwesome-blackrounded-16-xf0d8
+    icon-color: pallet-green-idle
+    icon-offset-y: 0
+    rotation: 0
+
+    $changed:
+      icon-color: pallet-red-idle
+      icon-offset-y: -1
+      rotation: 180
+
+MemberPopup < HeadlessWindow
+  anchors.fill: none
+  visible: true
+  opacity: 0.9
+  padding-left: 20sp
+  padding-right: 20sp
+  layout: anchor
+    fit-children: true
+
+  Panel
+    id: infoPanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    padding-right: 5sp
+    layout: anchor
+      fit-children: true
+
+    Panel
+      id: textPanel
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 1sp
+      layout: anchor
+        fit-children: true
+
+      ResizableLabel
+        id: clanName
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+
+      ResizableLabel
+        id: level
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        @field baseText: 'Level %d'
+
+      ResizableLabel
+        id: invite
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        !text: tr("This invite is pending")
+
+    ImageFixed
+      id: clanIcon
+      size: 40sp 40sp
+      anchors.top: parent.top
+      anchors.right: textPanel.left
+      margin-right: 5sp
+      image-source: /assets/images/clans/trainer
+
+  UIWidget
+    id: pokemons
+    size: 140sp 90sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    layout: flow
+      spacing: 6sp 4sp
+
+AlertIcon < UIWidget
+  size: 15sp 15sp
+  phantom: true
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  icon-source: @FontAwesome-blackrounded-15sp-xf06a
+  icon-color: danger-lighter
+
+PartyIconButton < IconButtonBase.hover-parent-on
+  width: 16sp
+  icon-align: center
+
+InvitePartyWidget < Label.hover-on
+  height: 34sp
+  phantom: false
+  icon-source: /assets/images/clans/trainer
+  icon-align: left
+  icon-offset-x: 5sp
+  icon-size: 20sp 20sp
+  text-align: left
+  text-offset-x: 30sp
+  background-color: textlist-row-bg-hover
+
+  $!hover !on:
+    background-color: alpha
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.2s cubic ease-out
+
+  PartyIconButton.sound-button-02-click
+    id: reject
+    !tooltip: tr('Reject invitation')
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    icon-color: alpha
+
+    $on:
+      icon-color: danger
+    $hover:
+      icon-color: danger-lighter
+    @slot onClick: onRejectInvite(self:getParent())
+
+  PartyIconButton.sound-click-03
+    id: accept
+    !tooltip: tr('Accept invitation')
+    anchors.top: parent.top
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-16sp-xf00c
+    icon-color: alpha
+
+    $on:
+      icon-color: #1FF68B
+    $hover:
+      icon-color: #78f9b9
+    @slot onClick: onAcceptInvite(self:getParent())
+
+Action < PartyIconButton
+  $!hover !on:
+    icon-color: alpha
+  @slot onHoverChange: function(self, hovered) self:getParent():getParent():setOn(hovered) end
+
+RemoveAction < Action.sound-button-02-click
+  icon-source: @FontAwesome-blackrounded-16sp-xf05e
+  icon-color: danger
+  $hover:
+    icon-color: danger-lighter
+
+PassLeaderAction < Action.sound-drop-02-click
+  icon-source: @FontAwesome-blackrounded-16sp-xf521
+  icon-color: #855800
+  $hover:
+    icon-color: #a98a4c
+
+TrackPositionAction < PartyIconButton.sound-drop-02-click
+  id: trackPositionAction
+  icon-source: @FontAwesome-blackrounded-16sp-xf3c5
+  icon-color: pallet-blue-idle
+  $hover:
+    icon-color: pallet-blue-hover
+  $checked:
+    icon-source: @FontAwesome-glowed-16sp-xf3c5
+  $!hover !on !checked:
+    icon-color: alpha
+  @slot onHoverChange: function(self, hovered) self:getParent():getParent():setOn(hovered) end
+
+RefuseIntentAction < PartyIconButton.sound-button-02-click
+  id: refuseIntent
+  icon-source: @FontAwesome-flat-16sp-xf00d
+  icon-color: alpha
+
+  $on:
+    icon-color: danger
+  $hover:
+    icon-color: danger-lighter
+
+AcceptIntentAction < PartyIconButton.sound-button-02-click
+  id: accept
+  icon-source: @FontAwesome-flat-16sp-xf00c
+  icon-color: alpha
+
+  $on:
+    icon-color: #1FF68B
+  $hover:
+    icon-color: #78f9b9
+
+Condition < Action
+  $hover:
+    cursor: none
+
+MemberWidget < UIWidget.hover-on
+  height: 34sp
+  phantom: false
+  font-family: Lato
+  text-align: left
+  text-padding-left: 30sp
+  icon-source: @FontAwesome-blackrounded-13sp-xf128
+  icon-align: left
+  icon-color: alpha
+  icon-offset-x: 5sp
+  background-color: textlist-row-bg-hover
+  @forward-state checked
+
+  $checked:
+    text-padding-left: 50sp
+  $changed:
+    icon-source: @FontAwesome-blackrounded-13sp-xf111
+    icon-offset-x: 3sp
+  $!hover !on:
+    background-color: alpha
+  @transition background-color: 0.2s cubic ease-out
+
+  Panel
+    id: actions
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    layout: horizontalBox
+      fit-children: true
+      spacing: 10sp
+    @forward-state on
+
+  Panel
+    id: conditions
+    anchors.top: parent.top
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    layout: horizontalBox
+      fit-children: true
+      spacing: 10sp
+    @forward-state on
+
+  UIWidget
+    id: informationHoverArea
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: conditions.left
+    anchors.bottom: parent.bottom
+
+  UIWidget.hover-parent-on
+    id: leaderFlag
+    !tooltip: tr('This member is the leader')
+    size: 15sp 15sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 27sp
+    margin-bottom: 1
+    icon-source: @FontAwesome-blackrounded-16sp-xf521
+    icon-color: #BF7E00
+    visible: false
+
+    $checked:
+      visible: true

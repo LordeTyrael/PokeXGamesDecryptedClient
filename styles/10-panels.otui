@@ -1,0 +1,346 @@
+@undef Panel
+@undef ScrollablePanel
+@undef Image
+@undef TranslationFlatPanel
+Panel < UIWidget
+  phantom: true
+  auto-focus: first
+  font-size: 1.1em
+  font-family: Lato
+  font-style: normal
+
+PanelBordered < Panel
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #00000044
+
+RowPanel < UIWidget.hover-on
+  background-color: alpha
+  @forward-state on
+
+  $on:
+    background-color: textlist-row-bg-hover
+
+PressableRowPanel < RowPanel.hover-hand.sound-drop-03-click
+
+ScrollablePanel < UIScrollArea
+  auto-focus: first
+  font-size: 1.1em
+  font-family: Lato
+  font-style: normal
+
+ScrollablePanelBordered < ScrollablePanel
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #00000044
+
+SidePanel < Panel
+  // keep padding without sp, based on the image-border
+  padding: 40
+  image-color: panel-image-idle
+  image-repeated: true
+
+TopSidePanel < SidePanel
+  image-source: /assets/images_ui/trapeze
+  image-border: 5 44 44 44
+
+BottomSidePanel < SidePanel
+  image-source: /assets/images_ui/trapeze_flipped
+  image-border: 44 44 5 44
+
+LeftSidePanel < SidePanel
+  image-source: /assets/images_ui/trapeze_vertical
+  image-border: 44 44 44 5
+
+RightSidePanel < SidePanel
+  image-source: /assets/images_ui/trapeze_vertical_mirrored
+  image-border: 44 5 44 44
+
+FillRect < Panel
+  anchors.fill: parent
+  focusable: false
+  padding: 1
+  image-source: /assets/images_ui/gamesidepanel
+  image-border: 2
+  icon-align: bottom
+  !icon-width: dpunittopixels('205sp') - 2
+  icon-height: 481sp
+  icon-fixed-ratio: false
+  icon-color: alpha
+
+  $on:
+    icon-color: white
+
+Image < UIWidget
+  phantom: true
+  focusable: false
+  image-auto-resize: true
+  font-size: 1.1em
+
+ImageFixed < UIWidget
+  phantom: true
+  focusable: false
+  fixed-size: true
+  font-size: 1.1em
+
+HeadBlue < UIWidget
+  phantom: true
+  focusable: false
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  height: 14sp
+  image-source: /assets/images_ui/gheadblue
+
+BorderBlue < UIWidget
+  phantom: true
+  focusable: false
+  anchors.left: parent.left
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-left: 1sp
+  margin-top: 1sp
+  margin-bottom: 1sp
+  width: 7sp
+  image-source: /assets/images_ui/button_square_blue
+
+PanelFlat < Panel
+  size: 500sp 500sp
+  font-size: 1.8em
+  text-align: topLeft
+  text-padding: 20sp
+  $disabled:
+    image-color: #10192388
+
+ScrollablePanelFlat < ScrollablePanel
+  size: 500sp 500sp
+  image-source: /assets/images_ui/gwindow
+  image-clip: 0 14 677 609
+  image-color: black
+  font-size: 1.8em
+  text-align: topLeft
+  text-padding: 20sp
+  $disabled:
+    image-color: #10192388
+
+ScrollableHeadPanel < ScrollablePanel
+  size: 500sp 500sp
+  image-source: /assets/images_ui/gwindow
+  image-border-top: 15
+  image-border-left: 1
+  image-border-right: 1
+  image-border-bottom: 1
+  padding-top: 14
+  font-size: 1.8em
+  text-align: topLeft
+  text-padding: 20sp
+  $disabled:
+    image-color: #10192388
+
+TransitionableMenu < Panel.on-fade
+  anchors.fill: parent
+  focusable: true
+  auto-focus: first
+  $!on:
+    focusable: false
+  @forward-state on
+
+HeadPanel < Panel
+  image-source: /assets/images_ui/gwindow
+  image-border-top: 14
+  padding-top: 14
+
+ThinHeadPanel < HeadPanel
+  image-clip: 0 7 677 706
+  image-border-top: 7
+  padding-top: 7
+
+HeadlessPanel < Panel
+  image-source: /assets/images_ui/gwindow
+  image-clip: 0 14 677 609
+
+FlatPanel < Panel
+  // keep padding without sp, based on the image-border
+  padding: 19
+  image-source: /assets/images_ui/panel
+  image-border-top: 12
+  image-border-left: 15
+  image-border-right: 15
+  image-border-bottom: 19
+  image-color: #cccccce6
+
+TranslationFlatPanel < FlatPanel
+  image-source: /assets/images_ui/gamesidepanel
+
+FlatHeadPanel < FlatPanel
+  icon-source: /assets/images_ui/header_horizontal
+  icon-align: topLeft
+  icon-offset: 49sp -10sp
+  icon-size: 276sp 28sp
+
+ScrollableFlatPanel < FlatPanel
+  __class: UIScrollArea
+
+AvatarCircle < UIWidget.phantom
+  !width:(dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2) + math.round(dpunittopixels('4sp')) * 4
+  !height: (dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2) + math.round(dpunittopixels('4sp')) * 4
+  image-source: /assets/images_ui/circle
+  image-color: #427efa
+
+  UIWidget
+    anchors.centerIn: parent
+    !width: (dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2) + math.round(dpunittopixels('4sp')) * 2
+    !height: (dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2) + math.round(dpunittopixels('4sp')) * 2
+    image-source: /assets/images_ui/circle
+    image-color: #121212
+
+  UIWidget
+    anchors.centerIn: prev
+    !width: dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2
+    !height: dpunittopixels('64sp') + math.round(dpunittopixels('3sp')) * 2
+    image-source: /assets/images_ui/circle
+    image-color: #15212B
+
+  ImageFixed
+    id: avatar
+    anchors.centerIn: prev
+    size: 64sp 64sp
+
+RelativeCircle < UIWidget.phantom
+  image-source: /assets/images_ui/circle
+  @slot onGeometryChange: |
+    function(self, oldRect, newRect)
+      if newRect.width ~= newRect.height then
+        self:setWidth(newRect.height)
+      end
+    end
+
+RelativeAvatarCircle < RelativeCircle
+  image-color: #427EFA
+
+  RelativeCircle
+    id: bgPrimary
+    anchors.fill: parent
+    margin: 4.7%
+    image-color: #121212
+
+  RelativeCircle
+    id: bgSecondary
+    anchors.fill: parent
+    margin: 9.4%
+    image-color: #15212B
+
+  UIWidget.phantom
+    id: image
+    anchors.fill: parent
+    margin: 12.4%
+
+PokeImage < ImageFixed
+  size: 32sp 32sp
+
+PokePanel < Panel
+  size: 40sp 40sp
+  phantom: false
+  background-color: #4444
+  background-border-radius: 10sp
+  @forward-state checked
+  @forward-state hover
+
+  $checked:
+    background-color: #6664
+
+  Panel
+    anchors.fill: parent
+    margin: 2sp
+    background-color: #0004
+    background-border-radius: 8sp
+
+  PokeImage
+    id: pokeImage
+    anchors.centerIn: parent
+    image-color: pallet-idle
+    rotation: 0
+    opacity: 1
+
+    $checked:
+      opacity: 0.4
+      rotation: -30
+    $hover:
+      image-color: pallet-hover
+    @transition image-color: 0.2s cubic ease-out
+
+FlatPokePanelBase < Panel
+  auto-resize-ratio: 1
+  image-source: /assets/images_ui/pokeball_flat
+  image-color: #10101055
+
+  $checked:
+    image-color: #101010da
+
+FlatPokePanel < FlatPokePanelBase
+  size: 96sp 96sp
+
+  PokeImage
+    id: pokeImage
+    size: 64sp 64sp
+    anchors.centerIn: parent
+
+RelativeFlatPokePanel < FlatPokePanelBase
+  PokeImage
+    id: pokeImage
+    size: 70% 70%
+    maximum-size: 64 64
+    anchors.centerIn: parent
+
+PageNavButton < VisiblePaginationButton
+  enabled: false
+  auto-resize-ratio: 1
+  @slot onClick: self:getParent().onNavCallback(self:getId():gsub("Page", ""))
+  @slot onSetup: |
+    if self.unicode then
+      self:setIconSource(string.format('@FontAwesome-normal-%d-%s', self:getHeight(), self.unicode))
+    end
+
+PageNavPanel < Panel
+  height: 1.8em
+  layout: anchor
+
+  ResizableLabel
+    id: page
+    !text: tr('Page: %d / %d', 1, 1)
+    anchors.centerIn: parent
+    text-align: center
+    @field baseText: tr('Page: %d / %d')
+    @slot onSetup: self:setFontSize(self:getParent():getHeight() * 0.55)
+
+  PageNavButton
+    id: prevPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: page.left
+    margin-right: 5sp
+    @field unicode: 'xf104'
+
+  PageNavButton
+    id: firstPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: prev.left
+    @field unicode: 'xf100'
+
+  PageNavButton
+    id: nextPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: page.right
+    margin-left: 5sp
+    @field unicode: 'xf105'
+
+  PageNavButton
+    id: lastPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    @field unicode: 'xf101'

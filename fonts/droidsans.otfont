@@ -1,0 +1,17 @@
+Font
+  family: Droid Sans
+  styles:
+    normal:
+      file: droidsans_regular.ttf
+    bold:
+      file: droidsans_bold.ttf
+    mono:
+      file: droidsans_mono.ttf
+    italic:
+      file: droidserif_italic.ttf
+    italic-bold:
+      file: droidserif_italicbold.ttf
+    rounded:
+      file: droidsans_bold.ttf
+      outline-width: 0.12
+      outline-color: #000

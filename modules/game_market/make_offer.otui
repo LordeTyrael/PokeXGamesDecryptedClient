@@ -1,0 +1,52 @@
+MakeOfferWindow < MainWindowHeadless
+  !text: tr('Make Offer')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEnter: requestMakeOffer() return true
+  @slot onEscape: requestCancelMakeOffer()
+
+  UIItem
+    id: item
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    focusable: false
+    virtual: true
+
+  ItalicLabel
+    id: name
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    text-wrap: true
+
+  Panel
+    id: items
+    width: 324sp
+    anchors.top: name.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    margin-bottom: 10sp
+    phantom: false
+    layout: flow
+      align: topLeft
+      spacing: 2sp 2sp
+      fit-children: true
+
+    @repeat 18 OfferItem
+
+  BlueSmallButton
+    !text: tr('Make Offer')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: requestMakeOffer()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: requestCancelMakeOffer()

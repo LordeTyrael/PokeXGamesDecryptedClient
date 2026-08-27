@@ -1,0 +1,40 @@
+CountWindow < MainWindowThin
+  id: countWindow
+  !text: tr('Move Stackable Item')
+  size: 420sp 170sp
+  padding-top: 50sp
+
+  PlainItem
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 28sp
+    margin-left: 12sp
+    focusable: false
+    phantom: true
+    virtual: true
+
+  CountSlider
+    id: countSlider
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: item.verticalCenter
+    margin-right: 6sp
+    margin-bottom: -17sp
+    @field onValueChangeCallback: function(self, value) self:getSiblingWidget('item'):setItemCount(value) end
+
+  BlueSmallButton
+    id: buttonOk
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    focusable: false
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    focusable: false

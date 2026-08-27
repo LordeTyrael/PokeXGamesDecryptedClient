@@ -1,0 +1,104 @@
+CreatePartyWindow < MainWindowThin
+  size: 400sp 340sp
+  visible: false
+  padding-top: 30sp
+  @slot onEscape: hide()
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Pokémon Party')
+
+    Image
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 20sp
+      icon-source: @FontAwesome-flat-32sp-xf0c0
+      icon-color: #FFC34A
+
+  WindowBody
+    id: windowBody
+
+    BlueSmallButton
+      id: createButton
+      !text: tr('Create Private Party')
+      font-auto-resize: true
+      size: 155sp 45sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 5sp
+      @slot onClick: onClickCreateButton(self)
+
+    BlueSmallButton
+      id: publicButton
+      !text: tr('Open Public Parties')
+      font-auto-resize: true
+      size: 155sp 45sp
+      anchors.top: prev.top
+      anchors.right: parent.right
+      margin-right: 0sp
+      @slot onClick: function() hide() openTeamFinderWindow() end
+      $on:
+        anchors.top: parent.top
+        margin-right: 90sp
+
+    ResizableLabel.h5
+      !text: tr('Invites')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      text-align: center
+      margin-top: 20sp
+
+    HorizontalSeparator
+      width: 80%
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+
+    TextList
+      id: inviteList
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      margin-right: 12sp
+      padding: 2sp
+      vertical-scrollbar: inviteListScroll
+      @slot onChildAdd: self:getSiblingWidget('noInvitesPanel'):check()
+      @slot onChildRemove: self:getSiblingWidget('noInvitesPanel'):setChecked(self:getChildCount() ~= 0)
+
+    Panel
+      id: noInvitesPanel
+      @bind self: e_noInvitesPanel
+      anchors.fill: prev
+      margin-left: 12sp
+      opacity: 1
+      $checked:
+        opacity: 0
+      @transition opacity: 0.2s
+
+      ResizableLabel
+        id: noInvitesLabel
+        !text: tr('No invites')
+        anchors.centerIn: parent
+        margin-right: 30sp
+        color: pallet-disabled
+        text-align: center
+
+      ImageFixed
+        id: noInvitesImage
+        size: 60sp 78sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 5sp
+        image-source: images/no_invites
+        image-color: pallet-disabled
+
+    VerticalScrollBar
+      id: inviteListScroll
+      anchors.top: inviteList.top
+      anchors.right: parent.right
+      anchors.bottom: inviteList.bottom
+      step: 24sp
+      pixels-scroll: false

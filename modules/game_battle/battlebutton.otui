@@ -1,0 +1,6 @@
+BattleButton < CreatureButton.hover-hand
+  icon-size: 16sp 16sp
+  icon-align: topRight
+
+  $on:
+    icon-source: /assets/images_ui/pokeball

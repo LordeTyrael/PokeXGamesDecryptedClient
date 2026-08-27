@@ -1,0 +1,116 @@
+ManagerTabBar < TabBarVertical
+  width: 150sp
+  anchors.left: parent.left
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-top: 20sp
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+
+ManagerTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+ManagerTabBarButton < CategoryTabBarButton
+  margin-top: 5sp
+  text-align: left
+  $!first:
+    margin-top: 10sp
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+    font-size: 1.5em
+
+PublicProfileInfo < UIWidget
+  size: 48sp 48sp
+  icon-size: 48sp 48sp
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    font-style: baserounded
+    font-size: 0.8em
+    text-align: right
+
+ProfilePublicWindow < MainWindow
+  id: profileGameWindow
+  size: 860sp 645sp
+  visible: false
+  @slot onEscape: hidePublicProfile()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Profile')
+    font-style: rounded
+
+  WindowBody
+    ManagerTabBar
+      @bind self: e_tabBar
+      id: optionsTabBar
+      width: 170sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      content-widget: optionsTabContent
+      margin-top: 15sp
+      margin-bottom: 5sp
+
+      ManagerTabBarButton
+        @bind self: e_profileTabBar
+        id: profileTabBarPanel
+        !text: tr('Profile')
+
+      ManagerTabBarButton
+        id: achievementsTabBarPanel
+        @bind self: e_achievementsTabBar
+        !text: tr('Achievements')
+        @slot onFocusChange: function(self, focused) if focused then Achievements.onOpenProfile() end end
+
+      ManagerTabBarButton
+        @bind self: e_pokelogTabBar
+        id: pokelogTabBarPanel
+        text: Pokélog
+        @slot onFocusChange: function(self, focused) if focused then Pokelog.requestCategories(true) end end
+
+      ManagerTabBarButton
+        id: pokelogTrackerTabBarButton
+        !text: tr('Pokélog Tracker')
+        text-padding-right: 25sp
+        font-auto-resize: true
+        focusable: false
+        on: true
+        @slot onClick: Pokelog.showTracker()
+
+      ManagerTabBarButton
+        @bind self: e_bonusTabBar
+        id: bonusTabBarPanel
+        !text: tr('Bonus')
+        @slot onFocusChange: function(self, focused) if focused then Bonus.requestShop() end end
+
+    Panel
+      id: optionsTabContent
+      @bind self: e_tabContent
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: optionsTabBar.right
+      anchors.right: parent.right
+      margin-left: 10sp
+
+      ManagerTabBarPanel
+        id: profileTabBarPanel
+        ProfilePanel
+
+      ManagerTabBarPanel
+        id: achievementsTabBarPanel
+        AchievementsPanel
+
+      ManagerTabBarPanel
+        id: pokelogTabBarPanel
+        PokelogPanel
+
+      ManagerTabBarPanel
+        id: bonusTabBarPanel
+        BonusPanel

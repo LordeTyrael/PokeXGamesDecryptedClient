@@ -1,0 +1,187 @@
+QuestPanel < Panel
+  layout: verticalBox
+    spacing: 2sp
+    fit-children: true
+
+QuestTrackerTitle < Label
+  font-size: 1.2em
+  font-style: rounded
+  text-wrap: true
+  text-vertical-auto-resize: true
+  text-padding-right: 30sp
+  color: pallet-yellow-idle
+
+  ToggleIconButton
+    id: minimize
+    size: 23sp 23sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 5sp
+    image-source: images/minimize_button
+    icon-source: @FontAwesome-blackrounded-18sp-xf0d7
+    icon-offset: 0 1sp
+    rotation: 0
+    @transition rotation: 200ms
+    @slot onClick: _toggleMinimizeQuestPanel(self)
+
+    $on:
+      rotation: 90
+
+QuestTrackerDescription < Label
+  font-style: rounded
+  text-wrap: true
+  text-vertical-auto-resize: true
+  maximum-height: -1
+
+  $hidden:
+    maximum-height: 0
+
+QuestTrackerGoals < Panel
+  maximum-height: -1
+  phantom-children: true
+  layout: flow
+    spacing: 5sp 5sp
+    align: topLeft
+    fit-children: true
+
+  $checked:
+    maximum-height: 0
+  $hidden:
+    maximum-height: 0
+
+QuestTrackerTextGoal < Label
+  height: 60sp
+  color: pallet-yellow-idle
+  font-size: 1.2em
+  font-style: rounded
+  font-auto-resize: true
+  text-align: left
+  text-padding-left: 45sp
+  @forward-state checked
+
+  $checked:
+    color: pallet-green-idle
+
+  QuestTrackerGoal
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+QuestTrackerGoal < Panel
+  id: trackerGoal
+  size: 40sp 40sp
+  background-color: #6668
+  background-border-radius: 10sp
+  @forward-state checked
+
+  Panel
+    id: backgroundRect
+    anchors.fill: parent
+    margin: 2sp
+    background-color: #0008
+    background-border-radius: 8sp
+
+  PlainItem
+    id: item
+    anchors.centerIn: parent
+    icon-source: @FontAwesome-blackrounded-1em-xf00c
+    icon-align: bottomRight
+    icon-color: alpha
+    visible: false
+
+    $checked:
+      icon-color: pallet-green-idle
+
+  UIWidget
+    id: elementIcon
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    icon-size: 32sp 32sp
+    visible: false
+
+  UIOutfit
+    id: creature
+    height: 32sp
+    minimum-width: 32sp
+    anchors.centerIn: parent
+    text-offset: 10sp 40sp
+    font-style: rounded
+    font-size: 0.8em
+    text-horizontal-auto-resize: true
+    icon-source: @FontAwesome-blackrounded-1em-xf00c
+    icon-align: bottomRight
+    icon-color: alpha
+    visible: false
+
+    $checked:
+      icon-color: pallet-green-idle
+
+  UIWidget
+    id: pokeballIcon
+    size: 16sp 16sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    icon-source: /assets/images_ui/pokeball
+    icon-size: 16sp 16sp
+    icon-color: white
+    visible: false
+
+    $checked:
+      icon-color: alpha
+
+QuestTrackerTimeout < Panel
+  width: 200sp
+  margin-top: 5sp
+  font-size: 0.6em
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state checked
+
+  Label
+    id: timeTitle
+    !text: tr('Time left')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    color: pallet-yellow-idle
+    font-size: 1.2em
+    font-style: rounded
+    text-align: left
+    text-vertical-auto-resize: true
+    text-wrap: true
+
+    $changed:
+      !text: tr('Time elapsed')
+
+  Panel
+    id: backgroundRectIn
+    size: 120sp 40sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    background-color: #6668
+    background-border-radius: 8sp
+
+  Panel
+    id: backgroundRect
+    size: 118sp 38sp
+    anchors.centerIn: backgroundRectIn
+    background-color: #0008
+    background-border-radius: 8sp
+
+  ResizableLabel.h4
+    id: timerText
+    anchors.centerIn: backgroundRectIn
+    text-align: center
+
+QuestTrackerPanel < Panel
+  id: questTrackerPanel
+  width: 300sp
+  anchors.top: topMenu.bottom
+  anchors.right: gameRightPanel.left
+  margin-top: 5sp
+  margin-right: 5sp
+  padding-left: 5sp
+  padding-right: 5sp
+  layout: verticalBox
+    spacing: 2sp
+    fit-children: true
+  @field desiredWidth: dpunittopixels('300sp')

@@ -1,0 +1,7 @@
+Module
+  name: game_brotherhood
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ brotherhood ]
+  @onLoad: init()
+  @onUnload: terminate()

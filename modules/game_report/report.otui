@@ -1,0 +1,207 @@
+ReasonsIconButton < IconButton.hover-parent-on
+  size: 20sp 20sp
+  icon-color: pallet-idle
+
+  $!on:
+    icon-color: alpha
+  $hover:
+    icon-color: pallet-hover
+  $disabled:
+    margin-right: 0
+    width: 0
+  @transition icon-color: 0.2s cubic ease-out
+
+ReasonsListLabel < Label.hover-on
+  height: 2em
+  background-color: #ffffff22
+  text-align: left
+  text-offset: 2sp 0sp
+  color: #ffffff
+  phantom: false
+  @transition background-color: 0.2s cubic ease-out
+
+  $!hover !on:
+    background-color: alpha
+
+  ReasonsIconButton
+    id: remove
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf2ed
+    !tooltip: tr('Remove Category')
+    @slot onClick: removeCategory(self:getParent())
+
+  ReasonsIconButton
+    id: edit
+    anchors.top: prev.top
+    anchors.right: prev.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf303
+    !tooltip: tr('Edit Category')
+    @slot onClick: editCategory(self:getParent())
+
+  ReasonsIconButton
+    id: add
+    anchors.top: prev.top
+    anchors.right: prev.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf067
+    !tooltip: tr('Add Sub-Category')
+    @slot onClick: editCategory(self:getParent(), true)
+
+ReasonsWindow < MainWindowHeadless
+  id: editReasonsWindow
+  width: 450sp
+  !text: tr('Edit Reason Categories')
+  anchors.centerIn: parent
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+
+  @slot onEnter: hideCategoriesWindow(true) return true
+  @slot onEscape: hideCategoriesWindow(true)
+
+  TextList
+    id: reasonsList
+    height: 500sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-right: 10sp
+    vertical-scrollbar: reasonsListScrollBar
+
+  VisibleVerticalScrollBar
+    id: reasonsListScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 14sp
+    pixels-scroll: true
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 15sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+ReportWindow < MainWindow
+  id: reportWindow
+  anchors.centerIn: parent
+  size: 630sp 610sp
+  visible: false
+  @slot onEnter: return true
+  @slot onEscape: hideReportWindow()
+
+  WindowHeader
+    !text: tr('Player Support')
+
+  WindowBody
+    Label
+      id: reasonLabel
+      !text: tr('Reason')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 2sp
+      text-auto-resize: true
+
+    IconButton
+      id: editButton
+      size: 45sp 45sp
+      anchors.top: reasonLabel.bottom
+      anchors.right: parent.right
+      margin-top: 10sp
+      icon-source: @FontAwesome-flat-24sp-xf303
+      visible: false
+      !tooltip: tr('Edit Categories')
+      @slot onClick: showCategoriesWindow()
+
+      $hidden:
+        height: 0
+        width: 0
+
+    TextComboBox
+      id: reasonComboBox
+      anchors.top: editButton.top
+      anchors.left: parent.left
+      anchors.right: editButton.left
+      mouse-scroll: false
+
+    Label
+      id: detailsLabel
+      anchors.top: prev.bottom
+      anchors.left: reasonLabel.left
+      margin-top: 20sp
+      text-auto-resize: true
+      !text: tr('Details')
+
+    ScrollablePanel
+      id: detailsPanel
+      height: 200sp
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      vertical-scrollbar: detailsPanelScrollBar
+      image-source: /assets/images_ui/glineedit
+      image-border: 3
+      image-repeated: true
+      image-color: white
+      border-width: 1
+      border-color: black
+      text-align: left
+      focusable: false
+
+      Html
+        id: detailsText
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 5sp 5sp 5sp 5sp
+        text-align: left
+        page-vertical-auto-resize: true
+        phantom: true
+
+    VerticalScrollBar
+      id: detailsPanelScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.left: prev.right
+      margin-top: 2sp
+      step: 20sp
+      pixels-scroll: true
+
+    Label
+      id: reportDescriptionLabel
+      anchors.top: detailsPanel.bottom
+      anchors.left: reasonLabel.left
+      margin-top: 20sp
+      text-auto-resize: true
+      !text: tr('Report Description')
+
+    TextEdit
+      id: reportDescription
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: next.top
+      margin-top: 10sp
+      margin-bottom: 20sp
+      enabled: false
+      max-length: 200
+
+    SquareButton
+      id: contactButton
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Report')
+      @slot onClick: sendReport()
+
+    SquareButton
+      id: rulesButton
+      anchors.bottom: parent.bottom
+      anchors.right: contactButton.left
+      margin-right: 10sp
+      !text: tr('Game Rules')
+      @slot onClick: g_platform.openUrl('https://support.pokexgames.com/#/rules')

@@ -1,0 +1,206 @@
+
+DemoWidget < Panel
+  anchors.fill: parent
+  padding: 20sp
+  background-color: #050505
+  Window
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 300sp 770sp
+    draggable: false
+    WindowHeader
+      text: Window
+    WindowBody
+      Panel
+        anchors.fill: parent
+        layout: verticalBox
+          spacing: 5sp
+          align: topLeft
+        Panel
+          layout: flow
+            fit-children: true
+            spacing: 2sp 2sp
+          Button
+            text: Default
+          Button
+            text: Disabled
+            enabled: false
+          PrimaryButton
+            text: Primary
+          SuccessButton
+            text: Success
+          InfoButton
+            text: Info
+          WarningButton
+            text: Warning
+          DangerButton
+            text: Danger
+        CheckBox
+          text: Check box
+          checked: true
+        CheckBox
+          text: Disabled check box
+          enabled: false
+          checked: true
+        LineEdit
+          text: Text edit
+        LineEdit
+          text: Disabled text edit
+          enabled: false
+        TabBarHorizontal
+          TabBarButton
+            text: Tab1
+          TabBarButton
+            text: Tab2
+        TabBarVertical
+          TabBarButton
+            text: Tab1
+          TabBarButton
+            text: Tab2
+        ComboBox
+          options: [Combo Option 1, Combo Option 2]
+        PanelFlat
+          layout: verticalBox
+            align: topLeft
+            fit-children: true
+          width: 280sp
+          Label.h1
+            text: Heading 1
+          Label.h2
+            text: Heading 2
+          Label.h3
+            text: Heading 3
+          Label.h4
+            text: Heading 4
+          Label.h5
+            text: Heading 5
+          Label
+            text: Default label
+          Label
+            text: Bold label
+            font-style: bold
+          Label.h6
+            text: Heading 6
+        Panel
+          height: 80sp
+          layout: horizontalBox
+          VerticalScrollBar
+            maximum: 0
+            minimum: 0
+          VerticalScrollBar
+            maximum: 10
+            minimum: 0
+          VerticalScrollBar
+            maximum: 10000
+            minimum: 0
+            step: 100
+          VerticalSeparator
+          Panel
+            width: 230sp
+            layout: verticalBox
+            HorizontalScrollBar
+              maximum: 0
+              minimum: 0
+            HorizontalScrollBar
+              maximum: 100
+              minimum: 0
+            HorizontalScrollBar
+              maximum: 10000
+              minimum: 0
+              step: 100
+            HorizontalSeparator
+            HorizontalSlider
+              maximum: 100
+              minimum: 0
+              show-value: %d%%
+              value: 70
+            HorizontalSlider
+              maximum: 1000
+              minimum: 0
+              show-value: %d
+  Window
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 600sp 760sp
+    margin-left: 320sp
+    padding: 10sp
+    draggable: false
+    Panel
+      anchors.fill: parent
+      layout: verticalBox
+        spacing: 5sp
+        align: topLeft
+      ProgressBar
+        text: 30%
+        percent: 30
+      ProgressBar
+        text: 0%
+        percent: 0
+      ProgressBar
+        text: 100%
+        percent: 100
+      Panel
+        height: 300sp
+        ScrollablePanelFlat
+          anchors.fill: parent
+          anchors.right: next.left
+          vertical-scrollbar: scrollbar
+          Html
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            page-vertical-auto-resize: true
+            !markdown: g_resources.readFileContents('post.md')
+        VerticalScrollBar
+          id: scrollbar
+          anchors.right: parent.right
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          step: 53sp
+      TextList
+        height: 88sp
+        auto-focus: first
+        TextListLabel
+          text: Text List 1
+        TextListLabel
+          text: Text List 2
+        TextListLabel
+          text: Text List 3
+        TextListLabel
+          text: Text List 4
+  MDIDock
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 200sp 200sp
+    margin-left: 940sp
+    layout: verticalBox
+      align: top
+    background-color: window-bg
+    background-border-radius: 4sp
+    padding: 2sp
+    MDIWindow
+      savable: false
+      MDIWindowHeader
+        icon-source: @FontAwesome-flat-16sp-xf290
+        text: Bag
+      MDIWindowBody
+        Label.h2
+          anchors.top: parent.top
+          anchors.left: parent.left
+          text-auto-resize: true
+          text: |-
+            Hello
+            World
+            !
+  MessageBox
+    anchors.centerIn:
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 940sp
+    margin-top: 240sp
+    text: Sample message box!
+    icon-source: @FontAwesome-flat-24sp-xf071
+    MessageBoxButton
+      text: Ok
+    MessageBoxButton
+      text: Cancel

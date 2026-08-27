@@ -1,0 +1,1148 @@
+NPCButtonPlaceholder < HandButton
+  size: 45sp 45sp
+  z-index: 5
+  focusable: true
+  visible: false
+  @slot onFirstDraw: onNPCButtonFirstDraw(self)
+  @slot onClick: onClickNpcButton(self)
+
+NPCButton < HandButton
+  size: 45sp 45sp
+  z-index: 5
+  image-source: /assets/images_ui/circle
+  opacity: 0.7
+  focusable: true
+
+  $hover:
+    opacity: 1
+  $focus:
+    opacity: 1
+  @transition opacity: 200ms
+
+  Panel
+    id: middleCircle
+    size: 41sp 41sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/circle
+    image-color: black
+
+  UIOutfit
+    id: outfit
+    size: 25sp 25sp
+    anchors.centerIn: parent
+    margin-right: 1sp
+    phantom: true
+
+  UIWidget
+    id: topArrow
+    size: 16sp 10sp
+    anchors.bottom: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: -2sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf0d8
+    icon-color: pallet-green-idle
+    phantom: true
+    visible: false
+
+  UIWidget
+    id: bottomArrow
+    size: 16sp 10sp
+    anchors.top: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -2sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf0d7
+    icon-color: pallet-green-idle
+    phantom: true
+    visible: false
+
+DiscoverQuestline < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+  ResizableLabel
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 17sp
+    font-size: 0.9em
+    font-style: bold
+
+  ResizableLabel
+    id: completed
+    !text: tr('completed'):utf8upper()
+    anchors.bottom: title.bottom
+    anchors.left: title.right
+    margin-left: 8sp
+    margin-bottom: 1sp
+    font-size: 0.6em
+    color: pallet-green-idle
+    visible: false
+
+  Label
+    id: description
+    anchors.top: title.bottom
+    anchors.left: title.left
+    anchors.right: parent.right
+    margin: 4sp 5sp 0 10sp
+    font-size: 0.8em
+    text-wrap: true
+    text-vertical-auto-resize: true
+
+DiscoverQuestlog < Panel
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state changed
+
+  HandButton
+    id: header
+    height: 25sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    @slot onClick: toggleQuestlog(self:getParent())
+    @forward-state changed
+
+    UIWidget
+      id: toggleButton
+      size: 18sp 18sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: -4sp
+      icon-source: @FontAwesome-flat-12sp-xf054
+      phantom: true
+
+      $changed:
+        icon-source: @FontAwesome-flat-12sp-xf078
+
+    ResizableLabel
+      id: text
+      anchors.left: toggleButton.right
+      anchors.verticalCenter: toggleButton.verticalCenter
+      margin-left: 3sp
+      font-size: 1.1em
+      font-style: bold
+
+    ResizableLabel
+      id: completeText
+      !text: tr('completed'):utf8upper()
+      anchors.left: text.right
+      anchors.bottom: text.bottom
+      margin-left: 8sp
+      color: pallet-green-idle
+      font-size: 0.6em
+
+    Switch
+      id: tracker
+      anchors.left: text.right
+      anchors.verticalCenter: text.verticalCenter
+      margin-top: 2sp
+      margin-left: 8sp
+      @slot onClick: function(self, checked) onCheckTracker(self:getParent():getParent(), self:isChecked()) end
+
+  Panel
+    id: container
+    anchors.top: header.bottom
+    anchors.left: header.left
+    anchors.right: header.right
+    margin-top: 4sp
+    auto-focus: none
+    phantom: false
+    visible: false
+    layout: verticalBox
+      fit-children: true
+      spacing: 2sp
+
+    $changed:
+      visible: true
+
+DiscoverExtraReward < Panel
+  size: 113sp 58sp
+  padding: 12sp 5sp 5sp 5sp
+  image-source: images/background_rewards
+
+  $checked:
+    image-source: images/background_rewards_complete
+
+  Panel
+    id: container
+    anchors.fill: parent
+    layout: horizontalBox
+      align: center
+      spacing: 8sp
+
+    ImageFixed
+      id: image
+      width: 18sp
+      image-aspect-ratio: keep
+
+    Label
+      id: text
+      maximum-width: 72sp
+      font-size: 0.75em
+      text-padding-top: 1sp
+      text-padding-bottom: 1sp
+      text-align: center
+      text-wrap: true
+      phantom: false
+
+DiscoverExpReward < Panel
+  size: 113sp 58sp
+  padding: 12sp 5sp 5sp 5sp
+  image-source: images/background_rewards
+
+  $checked:
+    image-source: images/background_rewards_complete
+
+  Panel
+    id: container
+    anchors.fill: parent
+    layout: horizontalBox
+      align: center
+      spacing: 6sp
+
+    ImageFixed
+      id: image
+      width: 28sp
+      image-aspect-ratio: keep
+
+    Label
+      id: text
+      maximum-width: 65sp
+      text-align: center
+      text-wrap: true
+      text-padding-top: 1sp
+      text-padding-bottom: 1sp
+      font-size: 0.75em
+      phantom: false
+
+      $changed:
+        font-auto-resize: true
+
+DiscoverMoneyReward < Panel
+  size: 113sp 58sp
+  padding: 12sp 5sp 5sp 5sp
+  image-source: images/background_rewards
+
+  $checked:
+    image-source: images/background_rewards_complete
+
+  Panel
+    id: container
+    anchors.fill: parent
+    layout: horizontalBox
+      align: center
+      spacing: 8sp
+
+    PlainItem
+      id: item
+      width: 28sp
+      margin-bottom: 12sp
+      item-id: 9290
+      item-count: 25
+      item-show-count: false
+      phantom: true
+
+    Label
+      id: text
+      maximum-width: 65sp
+      font-size: 0.75em
+      text-padding-top: 1sp
+      text-padding-bottom: 1sp
+      text-align: center
+      text-wrap: true
+      phantom: false
+
+      $changed:
+        font-auto-resize: true
+
+DiscoverReward < Panel
+  size: 53sp 58sp
+  image-source: /assets/images_ui/game/reward
+
+  $checked:
+    image-source: /assets/images_ui/game/reward_green
+  $changed:
+    image-source: /assets/images_ui/game/reward_unique
+  $checked changed:
+    image-source: /assets/images_ui/game/reward_unique_green
+
+  PlainItem
+    id: item
+    anchors.centerIn: parent
+    margin-top: 4sp
+    margin-left: 1sp
+    visible: false
+    @field forceLook: true
+
+  UIOutfit
+    id: outfit
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    margin-top: 4sp
+    margin-left: 1sp
+    visible: false
+
+  UIWidget
+    id: infoIcon
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 11sp
+    margin-right: 4sp
+    icon-source: @FontAwesome-regular-12sp-xf05a
+    visible: false
+
+  ImageFixed
+    id: image
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    margin-top: 4sp
+    margin-left: 1sp
+    phantom: false
+    visible: false
+
+DiscoverCategoryFilterButton < HandButton
+  size: 70sp 50sp
+  @custom-state quests
+  @custom-state periodic
+  @custom-state tasks
+  @forward-state quests
+  @forward-state periodic
+  @forward-state tasks
+  @forward-state hover
+  @forward-state pressed
+  @forward-state checked
+  @slot onClick: toggleCategoryButton(self:getId())
+
+  UIWidget
+    id: fade
+    size: 60sp 60sp
+    anchors.centerIn: image
+    margin-top: 5sp
+    image-source: /assets/images_ui/game/discover_categories_button_fade
+    phantom: true
+    opacity: 0
+
+    $hover !checked:
+      opacity: 1
+    @transition opacity: 200ms
+
+  ImageFixed
+    id: image
+    size: 46sp 46sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/circle
+    image-color: pallet-disabled
+
+    $checked:
+      image-color: pallet-hover
+    $hover:
+      image-color: pallet-hover
+    $pressed:
+      image-color: pallet-pressed
+    @transition image-color: 200ms
+
+  UIWidget
+    id: icon
+    size: 26sp 26sp
+    anchors.centerIn: image
+    margin-bottom: 1sp
+    margin-left: 0
+    icon-color: black
+    image-color: black
+    phantom: true
+    @custom-state quests
+    @custom-state periodic
+    @custom-state tasks
+
+    $quests:
+      margin-bottom: 0
+      icon-source: @FontAwesome-flat-26sp-xf02d
+    $periodic:
+      margin-left: 3sp
+      icon-source: @FontAwesome-flat-26sp-xe0d2
+    $tasks:
+      icon-source:
+      image-source: /assets/images_ui/game/discover_task_button
+
+  Label
+    id: text
+    height: 14sp
+    anchors.top: image.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1sp
+    text-align: center
+    font-auto-resize: true
+    opacity: 0
+    @custom-state quests
+    @custom-state periodic
+    @custom-state tasks
+
+    $hover:
+      opacity: 1
+    $checked:
+      opacity: 1
+    $quests:
+      !text: tr('quests'):utf8upper()
+    $periodic:
+      !text: tr('periodic'):utf8upper()
+    $tasks:
+      !text: tr('tasks'):utf8upper()
+    @transition opacity: 200ms
+
+  UIWidget
+    id: checkedMark
+    size: 55sp 3sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 3sp
+    background-color: pallet-blue-focus
+    opacity: 0
+    phantom: true
+
+    $checked:
+      opacity: 1
+
+DiscoverCategory < HandButton
+  width: 365sp
+  layout: anchor
+    fit-vertical-children: true
+
+  HandButton
+    id: header
+    height: 30sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    @slot onClick: toggleCategory(self:getParent())
+
+    UIWidget
+      id: toggleButton
+      size: 18sp 18sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2sp
+      icon-color: black
+      icon-source: @FontAwesome-flat-12sp-xf054
+      phantom: true
+
+      $checked:
+        icon-source: @FontAwesome-flat-12sp-xf078
+
+    ResizableLabel
+      id: text
+      anchors.left: toggleButton.right
+      anchors.verticalCenter: toggleButton.verticalCenter
+      margin-left: 2sp
+      font-size: 0.9em
+      font-style: bold
+      color: black
+
+    HandButton
+      id: infoIcon
+      size: 14sp 14sp
+      anchors.verticalCenter: text.verticalCenter
+      anchors.left: text.right
+      margin-left: 8sp
+      icon-source: @FontAwesome-regular-14sp-xf05a
+      opacity: 0.3
+      @slot onClick: toggleCategory(self:getParent():getParent())
+
+      $hover:
+        opacity: 1
+
+    ResizableLabel
+      id: completedPercent
+      anchors.right: parent.right
+      anchors.verticalCenter: text.verticalCenter
+      margin-right: 5sp
+      font-size: 0.8em
+      visible: false
+      @field baseText: '%s%%'
+
+  Panel
+    id: container
+    anchors.top: header.bottom
+    anchors.left: header.left
+    anchors.right: header.right
+    margin-top: 4sp
+    margin-left: 3sp
+    auto-focus: none
+    visible: false
+    layout: verticalBox
+      fit-children: true
+      spacing: 2sp
+    @slot onChildFocusChange: function(...) onChildFocusChangeCategoryContainerPanel(...) end
+
+DiscoverWidget < HandButton
+  Panel
+    id: background
+    size: 330sp 35sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    opacity: 0.2
+
+    $focus:
+      opacity: 1
+
+  Panel
+    id: info
+    size: 328sp 33sp
+    anchors.centerIn: background
+    background-color: #191919
+    @forward-state focus
+    @forward-state on
+    @forward-state changed
+    @forward-state checked
+
+    Label
+      id: title
+      maximum-width: 305sp
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-left: 12sp
+      text-horizontal-auto-resize: true
+      font-size: 1.2em
+      font-style: bold
+      text-align: left
+      opacity: 0.7
+
+      $focus:
+        opacity: 1
+      $changed:
+        maximum-width: 225sp
+
+    Label
+      id: status
+      !text: tr('in progress'):utf8upper()
+      anchors.verticalCenter: title.verticalCenter
+      anchors.left: title.right
+      anchors.right: favoriteButton.left
+      margin: 2sp 5sp 0 5sp
+      font-size: 0.6em
+      font-auto-resize: true
+      text-align: left
+      color: pallet-yellow-idle
+      visible: false
+      @custom-state pendingTask
+
+      $changed:
+        visible: true
+      $checked:
+        !text: tr('completed'):utf8upper()
+        color: pallet-green-idle
+      $pendingTask:
+        !text: tr('pending task'):utf8upper()
+        color: pallet-blue-hover
+
+    FavoriteButton.hover-parent-on
+      id: favoriteButton
+      !tooltip: tr('Add to your favorites')
+      size: 16sp 16sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      margin-right: 5sp
+      icon-source: @FontAwesome-regularblackrounded-16sp-xf005
+      icon-color: pallet-yellow-idle
+      opacity: 0
+      @slot onClick: setFavorited(self)
+
+      $checked:
+        !tooltip: tr('Remove from your favorites')
+        icon-source: @FontAwesome-blackrounded-16sp-xf005
+        opacity: 1
+      $on:
+        opacity: 1
+      $hover:
+        icon-color: pallet-yellow-hover
+      @transition opacity: 0.2s cubic ease-out
+
+  ImageFixed
+    id: fade
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: info.right
+    anchors.right: parent.right
+    visible: false
+
+    $focus:
+      visible: true
+
+JourneyDiscoverWidget < HandButton
+  Panel
+    id: background
+    size: 330sp 60sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-color: pallet-yellow-idle
+    opacity: 0.2
+
+    $focus:
+      opacity: 1
+
+  Panel
+    id: info
+    size: 323sp 58sp
+    anchors.centerIn: background
+    margin-left: 2sp
+    background-color: #191919
+    @forward-state focus
+    @forward-state on
+    @forward-state checked
+    @forward-state changed
+
+    Label
+      id: title
+      height: 35sp
+      anchors.top: parent.top
+      anchors.right: banner.left
+      anchors.left: parent.left
+      margin: 2sp 5sp 0 12sp
+      font-size: 1.2em
+      font-style: bold
+      text-align: left
+      opacity: 0.7
+
+      $focus:
+        opacity: 1
+
+    UIWidget
+      id: npcStarter
+      anchors.top: parent.verticalCenter
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin: 10sp 0 10sp 10sp
+      icon-source: @FontAwesome-flat-16sp-xf3c5
+      icon-align: left
+      icon-color: pallet-gray-idle
+      text-padding-right: 5sp
+      text-offset-x: 18sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      font-size: 0.75em
+      color: pallet-gray-idle
+      opacity: 0.3
+      phantom: true
+
+      $focus:
+        opacity: 1
+
+    Label
+      id: status
+      !text: tr('in progress'):utf8upper()
+      anchors.verticalCenter: npcStarter.verticalCenter
+      anchors.left: npcStarter.right
+      anchors.right: banner.left
+      margin: 2sp 5sp 1sp 5sp
+      text-vertical-auto-resize: true
+      font-auto-resize: true
+      font-size: 0.65em
+      text-align: left
+      color: pallet-yellow-idle
+      visible: false
+      @custom-state pendingTask
+
+      $changed:
+        visible: true
+      $checked:
+        !text: tr('completed'):utf8upper()
+        color: pallet-green-idle
+      $pendingTask:
+        !text: tr('pending task'):utf8upper()
+        color: pallet-blue-hover
+
+    ImageFixed
+      id: banner
+      size: 70sp 54sp
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 2sp
+      image-aspect-ratio: keep
+      phantom: true
+
+    Label
+      id: new
+      !text: tr('new'):utf8upper()
+      size: 30sp 12sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      font-auto-resize: true
+      text-align: center
+      background-color: pallet-blue-idle
+      text-initial-resize: false
+      visible: false
+
+      $hidden:
+        size: 0 0
+
+    FavoriteButton.hover-parent-on
+      id: favoriteButton
+      !tooltip: tr('Add to your favorites')
+      size: 16sp 16sp
+      anchors.top: new.bottom
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 5sp
+      icon-source: @FontAwesome-regularblackrounded-16sp-xf005
+      icon-color: pallet-yellow-idle
+      opacity: 0
+      @slot onClick: setFavorited(self)
+
+      $checked:
+        !tooltip: tr('Remove from your favorites')
+        icon-source: @FontAwesome-blackrounded-16sp-xf005
+        opacity: 1
+      $on:
+        opacity: 1
+      $hover:
+        icon-color: pallet-yellow-hover
+      @transition opacity: 0.2s cubic ease-out
+
+  ImageFixed
+    id: fade
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: info.right
+    anchors.right: parent.right
+    image-source: images/categories/journey_fade
+    visible: false
+
+    $focus:
+      visible: true
+
+DiscoverPlaceholder < HandButton.hover-on
+  size: 365sp 37sp
+  focusable: true
+  @custom-state journey
+  @forward-state focus
+  @forward-state on
+  @forward-state changed
+  @forward-state checked
+  @slot onFirstDraw: onDiscoverFirstDraw(self)
+
+  $journey:
+    size: 365sp 62sp
+
+DiscoverWindow < MainWindow
+  id: discoverWindow
+  size: 950sp 650sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Missions')
+
+  WindowBody
+    @bind self: e_discoverBody
+    id: windowBody
+    auto-focus: none
+
+    SearchEdit
+      @bind self: e_searchEdit
+      id: searchEdit
+      width: 365sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 5sp
+      @slot onTextEdit: function(_, text) onSearchTextEdit(text) end
+
+    SmallCheckBox
+      @bind self: e_limitByLevelBox
+      id: limitByLevelBox
+      !text: tr('Limit to current level')
+      anchors.right: searchEdit.right
+      anchors.top: searchEdit.bottom
+      margin-top: 5sp
+      text-padding-left: 20sp
+      font-size: 0.8em
+      checked: true
+      @slot onClickCheck: toggleLimitByLevel()
+
+    IconButton
+      @bind self: e_favoriteButton
+      id: favoriteButton
+      !text: tr('Show favorites')
+      height: 15sp
+      anchors.verticalCenter: limitByLevelBox.verticalCenter
+      anchors.right: limitByLevelBox.left
+      margin-right: 10sp
+      icon-source: @FontAwesome-regularrounded-14sp-xf005
+      icon-align: left
+      icon-color: pallet-unfocus
+      text-horizontal-auto-resize: true
+      text-offset-x: 20sp
+      font-size: 0.8em
+      text-align: left
+      color: pallet-idle
+      @slot onClick: toggleFavorites()
+
+      $hover:
+        color: pallet-hover
+        icon-color: pallet-yellow-hover
+      $pressed:
+        color: pallet-pressed
+        icon-color: pallet-yellow-pressed
+      $checked:
+        icon-source: @FontAwesome-rounded-14sp-xf005
+        icon-color: pallet-yellow-idle
+        !text: tr('Show all')
+
+    ScrollablePanel.h6
+      @bind self: e_discoverContainer
+      id: discoverContainer
+      width: 365sp
+      anchors.top: limitByLevelBox.bottom
+      anchors.bottom: showCompleteButton.top
+      anchors.left: parent.left
+      margin: 12sp 1sp 10sp 1sp
+      vertical-scrollbar: discoverPanelScrollBar
+      auto-focus: none
+      layout: verticalBox
+        align: top
+        spacing: 4sp
+
+    VerticalScrollBar
+      id: discoverPanelScrollBar
+      @bind self: e_discoverScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.left: prev.right
+      margin-left: 3sp
+      step: 20sp
+      pixels-scroll: true
+
+    IconButton
+      @bind self: e_showCompleteButton
+      id: showCompleteButton
+      !text: tr('Show completed')
+      height: 15sp
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-left: 5sp
+      icon-source: @FontAwesome-flat-14sp-xf070
+      icon-align: left
+      text-horizontal-auto-resize: true
+      text-offset-x: 25sp
+      text-align: left
+      font-size: 0.8em
+      color: pallet-idle
+      @slot onClick: toggleShowComplete()
+
+      $hover:
+        color: pallet-hover
+      $pressed:
+        color: pallet-pressed
+      $checked:
+        icon-source: @FontAwesome-flat-14sp-xf06e
+        !text: tr('Hide completed')
+
+    IconButton
+      @bind self: e_showExplorationButton
+      id: showExplorationButton
+      !text: tr('Show exploration')
+      height: 15sp
+      anchors.right: searchEdit.right
+      anchors.bottom: parent.bottom
+      icon-source: @FontAwesome-flat-14sp-xf070
+      icon-align: left
+      text-horizontal-auto-resize: true
+      text-offset-x: 25sp
+      text-align: left
+      font-size: 0.8em
+      color: pallet-idle
+      checked: true
+      @slot onClick: toggleShowExploration()
+
+      $hover:
+        color: pallet-hover
+      $pressed:
+        color: pallet-pressed
+      $checked:
+        icon-source: @FontAwesome-flat-14sp-xf06e
+        !text: tr('Hide exploration')
+
+    IconButton
+      id: mapButton
+      !tooltip: tr('See missions on map')
+      size: 44sp 44sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 5sp
+      icon-source: @FontAwesome-flat-17sp-xf279
+      image-source: /assets/images_ui/glineedit
+      image-border: 3
+      image-repeated: true
+      image-color: white
+      image-clip: 0 0 62 62
+      @slot onClick: |
+        modules.game_minimap.showFullMap()
+        modules.game_minimap.focusDiscoverTab()
+
+    TextScrollComboBox
+      @bind self: e_regionsComboBox
+      id: regionsComboBox
+      width: 150sp
+      anchors.verticalCenter: mapButton.verticalCenter
+      anchors.right: mapButton.left
+      margin-right: 5sp
+      @slot onOptionEdit: function(_, _, data) onRegionEdit(data) end
+
+    Panel
+      @bind self: e_categoryButtonsPanel
+      id: categoryButtonsPanel
+      height: 70sp
+      anchors.top: parent.top
+      anchors.left: searchEdit.right
+      anchors.right: regionsComboBox.left
+      margin: 5sp 5sp 0 28sp
+      layout: horizontalBox
+        spacing: 15sp
+
+      DiscoverCategoryFilterButton
+        id: quests
+        @custom-state quests true
+        @field categories: { 'journey', 'guide', 'side' }
+
+      DiscoverCategoryFilterButton
+        id: tasks
+        @custom-state tasks true
+        @field categories: { 'periodic', 'adventure', 'task' }
+
+      DiscoverCategoryFilterButton
+        id: periodic
+        @custom-state periodic true
+        @field categories: { 'periodic' }
+
+    Panel
+      @bind self: e_discoverInfo
+      id: discoverInfo
+      anchors.top: categoryButtonsPanel.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: categoryButtonsPanel.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-left: -7sp
+      padding-left: 7sp
+      image-source:
+      visible: false
+      @forward-state changed
+
+      $checked:
+        image-source: images/complete_fade
+
+      Label
+        id: discoverTitle
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        font-size: 1.3em
+        font-style: bold
+        text-vertical-auto-resize: true
+        text-wrap: true
+        text-align: left
+
+      ScrollablePanel
+        id: discoverContent
+        anchors.top: discoverTitle.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: rewardsPanel.top
+        margin: 10sp 13sp 5sp 0
+        padding-bottom: 5sp
+        vertical-scrollbar: discoverContentScrollBar
+        layout: verticalBox
+          spacing: 15sp
+          align: top
+        
+        $changed:
+          anchors.bottom: parent.bottom
+
+        Panel
+          id: npcPanel
+          layout: anchor
+            fit-vertical-children: true
+          @forward-state on
+
+          Panel
+            id: outfitPanel
+            size: 70sp 70sp
+            anchors.top: parent.top
+            anchors.left: parent.left
+            image-source: /assets/images_ui/circle
+            margin-left: 2sp
+
+            Panel
+              id: background
+              size: 66sp 66sp
+              anchors.centerIn: parent
+              image-source: /assets/images_ui/circle
+              image-color: black
+
+            UIOutfit
+              id: outfit
+              size: 40sp 40sp
+              anchors.centerIn: background
+              margin-right: 2sp
+
+          Label
+            id: name
+            height: 25sp
+            anchors.top: outfitPanel.top
+            anchors.left: outfitPanel.right
+            anchors.verticalCenter: none
+            margin-top: 6sp
+            margin-left: 15sp
+            text-horizontal-auto-resize: true
+            font-size: 1.2em
+            font-style: bold
+
+            $on:
+              anchors.verticalCenter: outfitPanel.verticalCenter
+              anchors.top: none
+              margin-top: 0sp
+
+          IconButton
+            id: location
+            !tooltip: tr('View location')
+            size: 16sp 16sp
+            anchors.verticalCenter: name.verticalCenter
+            anchors.left: name.right
+            margin-left: 5sp
+            icon-source: @FontAwesome-flat-14sp-xf3c5
+            @slot onClick: showFocusedDiscoverLocation()
+
+          ResizableLabel
+            id: requirementsLabel
+            !text: tr('Requirements') .. ':'
+            anchors.top: name.bottom
+            anchors.left: name.left
+            margin-top: 2sp
+            font-size: 0.9em
+            color: pallet-gray-idle
+            visible: true
+
+            $on:
+              visible: false
+
+          Html
+            id: requirementsHtml
+            anchors.top: requirementsLabel.bottom
+            anchors.left: requirementsLabel.left
+            anchors.right: parent.right
+            margin-left: 1sp
+            margin-right: 5sp
+            page-vertical-auto-resize: true
+            text-wrap: true
+            font-size: 0.8em
+            visible: true
+            @slot onElementClick: function(...) return onElementClickRequirementsLabel(...) end
+
+            $on:
+              visible: false
+
+        Panel
+          id: descriptionPanel
+          layout: anchor
+            fit-vertical-children: true
+          @forward-state changed
+
+          ResizableLabel
+            id: title
+            !text: tr('Description')
+            anchors.top: parent.top
+            anchors.left: parent.left
+            font-size: 1.1em
+            font-style: bold
+
+          IconButton
+            id: location
+            !tooltip: tr('View location')
+            size: 16sp 16sp
+            anchors.verticalCenter: title.verticalCenter
+            anchors.left: title.right
+            margin-left: 10sp
+            icon-source: @FontAwesome-flat-14sp-xf3c5
+            visible: false
+            @slot onClick: showFocusedDiscoverLocation()
+
+            $changed:
+              visible: true
+
+          Html
+            id: html
+            anchors.top: title.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            margin-top: 5sp
+            page-vertical-auto-resize: true
+            text-wrap: true
+            font-size: 0.8em
+
+        Panel
+          id: questlogPanel
+          layout: verticalBox
+            align: top
+            spacing: 5sp
+            fit-children: true
+
+      VerticalScrollBar
+        id: discoverContentScrollBar
+        anchors.top: discoverContent.top
+        anchors.bottom: discoverContent.bottom
+        anchors.right: parent.right
+        step: 30
+
+      Panel
+        id: rewardsPanel
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        padding-bottom: 5sp
+        layout: anchor
+          fit-vertical-children: true
+
+        ResizableLabel
+          id: title
+          !text: tr('Reward')
+          height: 30sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          font-size: 1.1em
+          font-style: bold
+
+          $checked:
+            !text: tr('Rewards')
+
+        ScrollablePanel
+          id: container
+          height: 90sp
+          anchors.top: title.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 7sp
+          margin-right: 13sp
+          vertical-scrollbar: containerScrollBar
+          layout: flow
+            spacing: 7sp 10sp
+            align: topLeft
+          @forward-state checked
+
+        VerticalScrollBar
+          id: containerScrollBar
+          anchors.top: container.top
+          anchors.bottom: container.bottom
+          anchors.right: parent.right
+          step: 30
+
+    ResizableLabel
+      @bind self: e_discoverLabel
+      id: discoverLabel
+      !text: tr('Select a mission.')
+      anchors.centerIn: discoverInfo
+      margin-bottom: 20sp
+      font-style: italic
+      font-size: 1.1em

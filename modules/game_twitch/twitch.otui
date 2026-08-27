@@ -1,0 +1,90 @@
+WarningMessageLabel < Label
+  height: 45sp
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  margin-top: 5sp
+  text-align: left
+  text-horizontal-auto-resize: true
+
+WarningTextTitle < TextEdit
+  width: 330sp
+  anchors.top: prev.top
+  anchors.right: parent.right
+  anchors.bottom: prev.bottom
+  @slot onKeyDown: return true
+
+TwitchWindow < MainWindow
+  width: 500sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: hideWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Twitch')
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    layout: anchor
+      fit-vertical-children: true
+
+    WarningMessageLabel
+      !text: tr('Server')
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    ComboBox
+      id: server
+      width: 330sp
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      icon-source: @FontAwesome-blackglowed-24sp-xf0ac
+
+      $hover:
+        icon-source: @FontAwesome-glowed-24sp-xf0ac
+
+    WarningMessageLabel
+      !text: tr('Message PT')
+
+    WarningTextTitle
+      id: textTitlePt
+
+    WarningMessageLabel
+      !text: tr('Message EN')
+
+    WarningTextTitle
+      id: textTitleEn
+
+    WarningMessageLabel
+      !text: tr('Message ES')
+
+    WarningTextTitle
+      id: textTitleEs
+
+    WarningMessageLabel
+      !text: tr('Message PL')
+
+    WarningTextTitle
+      id: textTitlePl
+
+    WarningMessageLabel
+      !text: tr('Twitch User')
+
+    WarningTextTitle
+      id: twitchURL
+
+    SquareButton
+      !text: tr('Send')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 10sp
+      @slot onClick: send()
+
+    RedSquareButton
+      !text: tr('Clear')
+      anchors.top: prev.top
+      anchors.right: parent.right
+      @slot onClick: sendClear()

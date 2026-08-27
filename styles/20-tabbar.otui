@@ -1,0 +1,69 @@
+TabButtonBase < HandButtonBase.h4.sound-drop-02-click
+  focusable: true
+  font-style: light
+  text-align: center
+  text-horizontal-auto-resize: true
+  text-padding-bottom: 6sp
+  color: text-light-inactive
+  border-color: alpha
+  border-width-bottom: 2sp
+
+  $hover:
+    color: text-light-hover
+  $disabled:
+    color: text-light-disabled
+  @transition color: 0.2s cubic ease-out
+  @transition font-size: 0.2s cubic ease-out
+
+TabButton < TabButtonBase
+  $focus:
+    .h3
+    font-style: normal
+    color: text-light-hover
+    border-color: text-light-hover
+
+TabBarButton < HandButtonBase.h4.sound-drop-02-click
+  focusable: true
+  size: 80sp 30sp
+  font-size: 1em
+  icon-color: white
+  text-padding: 5sp
+  color: #bbb
+
+  $hover !focus !dragging:
+    color: white
+
+  $disabled:
+    icon-color: #888888
+
+  $focus:
+    color: #eff9ff
+
+  $on !focus:
+    color: #F55E5E
+
+
+RadioTabButton < TabButtonBase
+  $checked:
+    .h3
+    font-style: normal
+    color: text-light-hover
+    border-color: text-light-hover
+
+TabSolidButton < HandButtonBase.sound-click-01.button-transition-color.button-transition-image-color
+  size: 222sp 63sp
+  focusable: true
+  image-source: /assets/images_ui/tabbar_blue_border
+  font-size: 1.1em
+  $focus:
+    image-source: /assets/images_ui/tabbar_blue
+
+TabBar < UITabBar
+
+.tab-content
+  visible: false
+  $focus:
+    visible: true
+
+TabContent < Panel.tab-content
+TabBarContent < TabContent

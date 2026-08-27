@@ -1,0 +1,97 @@
+.h1
+  font-size: 2.5em
+.h2
+  font-size: 2em
+.h3
+  font-size: 1.75em
+.h4
+  font-size: 1.5em
+.h5
+  font-size: 1.25em
+.h6
+  font-size: 0.8em
+
+.frame-flat
+  padding: 25
+  image-source: /assets/images_ui/panel
+  image-border: 15px
+  image-color: #0006
+
+.frame-edit
+  background-color: #fff
+  border-width: 1
+  border-color: #bbb
+  color: #333
+  size: 2.5em 2.5em
+  font-style: flat
+  text-padding: 0.5em
+
+.hover-on
+  on: false
+  $hover:
+    on: true
+  @forward-state on
+  @field hoverOn: true
+
+.hover-parent-on
+  @slot onHoverChange: |
+    function(self, hovered)
+      local parent = self
+      local nextParent = self:getParent()
+
+      while nextParent and not parent.hoverOn do
+        parent = nextParent
+        nextParent = parent:getParent()
+      end
+
+      parent:setOn(hovered)
+    end
+
+.hover-icon-color
+  icon-color: pallet-idle
+  $hover:
+    icon-color: pallet-hover
+  @transition icon-color: 0.2s cubic ease-out
+
+.phantom
+  focusable: false
+  phantom: true
+
+.resize-widget-to-fit
+  @slot onGeometryChange: |
+    function(self, oldRect, newRect)
+      if self.maxWidth then
+        local parentWidth = self:getParent():getWidth()
+        local newWidth = math.min(parentWidth, self.maxWidth)
+        if newRect.width ~= newWidth then
+          local callback = self.onGeometryChange
+          self.onGeometryChange = nil
+          self:setWidth(newWidth)
+          self.onGeometryChange = callback
+        end
+      end
+
+      if self.maxHeight then
+        local parentHeight = self:getParent():getHeight()
+        local newHeight = math.min(parentHeight, self.maxHeight)
+        if newRect.height ~= newHeight then
+          local callback = self.onGeometryChange
+          self.onGeometryChange = nil
+          self:setHeight(newHeight)
+          self.onGeometryChange = callback
+        end
+
+        if self.relativeMarginBottom then
+          if newHeight < parentHeight then
+            local delta = parentHeight - newHeight
+            self:setMarginBottom(delta * self.relativeMarginBottom)
+          else
+            self:setMarginBottom(0)
+          end
+        end
+      end
+
+      if self.onGeometryChangeCallback then
+        self.onGeometryChangeCallback(self, oldRect, self:getRect())
+      end
+    end

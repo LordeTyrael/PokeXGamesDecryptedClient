@@ -1,0 +1,213 @@
+PlayerBadges < Panel
+  id: badges
+  layout: flow
+    align: center
+    spacing: 5sp 5sp
+    fit-children: true
+
+  @repeat 8 BadgeBox
+
+GeneralProfilePanel < TabBarPanel
+
+  ScrollablePanel
+    id: scrollablePanel
+    anchors.fill: parent
+    anchors.right: next.left
+    vertical-scrollbar: panelScrollBar
+    margin-right: 12sp
+
+    ProfileInformationListItem
+      id: level
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Level'))
+
+    ProfileInformation
+      id: experience
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Experience'))
+
+    ProfileInformation
+      id: profession
+      maximum-height: -1
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Profession'))
+
+      $hidden:
+        maximum-height: 0
+        margin-top: 0
+
+    ProfileInformation
+      id: infoId6
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Fishing'))
+
+    ProfileInformation
+      id: weeklyImprovedExperience
+      maximum-height: -1
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Weekly Improved Experience'))
+
+      $hidden:
+        maximum-height: 0
+        margin-top: 0
+
+    ProfileInformationListItem
+      id: cooldown
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Cooldown Reduction'))
+
+    ProfileInformationListItem
+      id: stamina
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Stamina'))
+
+    ProfileInformationListItem
+      id: maxHealth
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Max Health'))
+
+    ProfileInformationListItem
+      id: coins
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Casino Coins'))
+
+    ProfileInformationListItem
+      id: capacity
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: |
+        local name = self:rchild('name')
+        name:setText(tr('Capacity'))
+        name:setTooltip(tr('You can have up to 1000 slots occupied by items in your inventory.'))
+
+    ProfileInformationListItem
+      id: speed
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Speed'))
+
+    ProfileInformationListItem
+      id: extraMaxLevel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: self:rchild('name'):setText(tr('Extra Max Level'))
+
+    ProfileSeparator
+
+    Label.h3
+      !text: tr('Catches')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      text-align: center
+
+    ProfileInformationList
+      id: info
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+
+      ProfileInformationListItem
+        id: catchesKanto
+        @slot onSetup: self:rchild('name'):setText(tr('Kanto Catches'))
+
+      ProfileInformationListItem
+        id: catchesJohto
+        @slot onSetup: self:rchild('name'):setText(tr('Johto Catches'))
+
+      ProfileInformationListItem
+        id: catchesHoenn
+        @slot onSetup: self:rchild('name'):setText(tr('Hoenn Catches'))
+
+      ProfileInformationListItem
+        id: catchesSinnoh
+        @slot onSetup: self:rchild('name'):setText(tr('Sinnoh Catches'))
+
+      ProfileInformationListItem
+        id: catchesUnova
+        @slot onSetup: self:rchild('name'):setText(tr('Unova Catches'))
+
+      ProfileInformationListItem
+        id: catchesKalos
+        @slot onSetup: self:rchild('name'):setText(tr('Kalos Catches'))
+
+      ProfileInformationListItem
+        id: catchesAlola
+        @slot onSetup: self:rchild('name'):setText(tr('Alola Catches'))
+
+      ProfileInformationListItem
+        id: catchesGalar
+        @slot onSetup: self:rchild('name'):setText(tr('Galar Catches'))
+
+      ProfileInformationListItem
+        id: catchesPaldea
+        @slot onSetup: self:rchild('name'):setText(tr('Paldea Catches'))
+
+      ProfileInformationListItem
+        id: catches
+        @slot onSetup: self:rchild('name'):setText(tr('Total Caught'))
+
+    ProfileSeparator
+
+    Label.h3
+      !text: tr('Duel')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      text-align: center
+
+    ProfileInformationList
+      id: info
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+
+      ProfileInformationListItem
+        id: infoId0
+        @slot onSetup: self:rchild('name'):setText(tr('Wins'))
+
+      ProfileInformationListItem
+        id: infoId1
+        @slot onSetup: self:rchild('name'):setText(tr('Losses'))
+
+      ProfileInformationListItem
+        id: infoId2
+        @slot onSetup: self:rchild('name'):setText(tr('Official Wins'))
+
+      ProfileInformationListItem
+        id: infoId3
+        @slot onSetup: self:rchild('name'):setText(tr('Official Losses'))
+
+      ProfileInformationListItem
+        id: officialDuels
+        @slot onSetup: self:rchild('name'):setText(tr('Official Duels'))
+
+      ProfileInformationListItem
+        id: infoId5
+        @slot onSetup: self:rchild('name'):setText(tr('PvP Score'))
+
+  VerticalScrollBar
+    id: panelScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 28sp
+    pixels-scroll: true

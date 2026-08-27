@@ -1,0 +1,7 @@
+Module
+  name: game_confirmation
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, antibot, minigame_mastermind, confirmation, minigame_music ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,7 @@
+Module
+  name: game_poll
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_notification ]
+  scripts: [ poll ]
+  @onLoad: init()
+  @onUnload: terminate()

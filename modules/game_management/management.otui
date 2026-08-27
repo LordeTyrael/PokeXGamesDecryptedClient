@@ -1,0 +1,343 @@
+CommandsTable < UITable
+  layout: verticalBox
+    align: top
+
+CommandsTableData < UIScrollArea
+  margin-top: 30sp
+  auto-focus: first
+  layout: verticalBox
+    align: top
+
+CommandsTableRow < UITableRow
+  layout: horizontalBox
+    align: left
+  height: 90sp
+  text-wrap: true
+  focusable: true
+  background-color: table-row-bg-secondary
+
+  $alternate:
+    background-color: alpha
+
+  $focus:
+    background-color: #ffffff22
+    color: white
+
+CommandsTableColumn < UIButton
+  focusable: false
+  color: #b7b7b7
+  text-align: center
+  text-wrap: true
+  font-size: 0.9em
+
+CommandsTableHeaderRow < Label
+  layout: horizontalBox
+    align: left
+  focusable: true
+  height: 30sp
+
+CommandsTableHeaderColumn < UITableHeaderColumn
+  color: table-header-text-idle
+  height: 30sp
+
+AchievementsTable < UITable
+  layout: verticalBox
+    align: top
+
+AchievementsTableData < UIScrollArea
+  margin-top: 30sp
+  auto-focus: first
+  layout: verticalBox
+    align: top
+
+AchievementsTableRow < UITableRow
+  layout: horizontalBox
+    align: left
+  height: 50sp
+  text-wrap: true
+  focusable: true
+  background-color: table-row-bg-secondary
+
+  $alternate:
+    background-color: alpha
+
+  $focus:
+    background-color: #ffffff22
+    color: white
+
+AchievementsTableColumn < UIButton
+  focusable: false
+  color: #b7b7b7
+  text-align: center
+  text-wrap: true
+  font-size: 0.9em
+
+AchievementsTableHeaderRow < Label
+  layout: horizontalBox
+    align: left
+  focusable: true
+  height: 30sp
+
+AchievementsTableHeaderColumn < UITableHeaderColumn
+  color: table-header-text-idle
+  height: 30sp
+
+ManagementTabBar < TabBarVertical
+  width: 150sp
+  anchors.left: parent.left
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-top: 20sp
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+
+ManagementTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+ManagementTabBarButton < CategoryTabBarButton
+  margin-top: 5sp
+  text-align: left
+  font-size: 1em
+  $!first:
+    margin-top: 10sp
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+    font-size: 1.2em
+
+BlockedPokemonsListLabel < RemoveableTextListLabel
+  font-size: 1.1em
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removeAction(self) end)
+
+ManagementWindow < MainWindow
+  id: pokeballsWindow
+  focusable: true
+  size: 900sp 580sp
+  visible: false
+  @slot onEscape: close()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Management Window')
+
+  WindowBody
+    id: windowBody
+
+    ManagementTabBar
+      id: tabBar
+      content-widget: tabBarContent
+
+      ManagementTabBarButton
+        id: commandsTabBarPanel
+        !text: tr('Commands')
+
+      ManagementTabBarButton
+        id: blockBoostTabBarPanel
+        !text: tr('Block Boost')
+
+      ManagementTabBarButton
+        id: animationsTabBarPanel
+        !text: tr('Animations')
+
+      ManagementTabBarButton
+        id: achievementsRegisters
+        !text: tr('Achievements')
+        visible: false
+
+      ManagementTabBarButton
+        id: botAnalyzerTabBarPanel
+        !text: tr('Bot Analyzer')
+        visible: false
+
+    Panel
+      id: tabBarContent
+      anchors.top: tabBar.top
+      anchors.bottom: tabBar.bottom
+      anchors.left: tabBar.right
+      anchors.right: parent.right
+      margin-left: 10sp
+      margin-bottom: 10sp
+
+      ManagementTabBarPanel
+        id: commandsTabBarPanel
+
+        PanelBordered
+          id: borderedPanel
+          anchors.fill: parent
+          margin-right: 15sp
+          margin-bottom: 70sp
+          focusable: false
+
+        VerticalScrollBar
+          id: commandsTableScrollBar
+          anchors.top: borderedPanel.top
+          anchors.left: borderedPanel.right
+          anchors.bottom: borderedPanel.bottom
+          margin-top: 30sp
+          step: 20sp
+          pixels-scroll: true
+
+        CommandsTable
+          id: commandsTable
+          @bind self: e_commandsTable
+          anchors.top: borderedPanel.top
+          anchors.left: borderedPanel.left
+          anchors.right: prev.left
+          anchors.bottom: prev.bottom
+          focusable: false
+
+        CommandsTableData
+          id: commandsTableContainer
+          @bind self: e_commandsTableContainer
+          anchors.fill: commandsTable
+          vertical-scrollbar: commandsTableScrollBar
+          focusable: false
+
+        SearchEdit
+          id: searchEdit
+          @bind self: e_searchEdit
+          !placeholder: tr('Search') .. '...'
+          anchors.top: borderedPanel.bottom
+          anchors.left: parent.left
+          margin-top: 20sp
+          @slot onTextChange: onSearchTextChange(self:getText())
+
+        PageNavPanel
+          id: pageNavPanel
+          @bind self: e_pageNavPanel
+          height: 2em
+          anchors.verticalCenter: searchEdit.verticalCenter
+          anchors.left: searchEdit.right
+          anchors.right: parent.right
+          focusable: false
+          @field onNavCallback: function(...) _onChangeWindowPage(...) end
+
+      ManagementTabBarPanel
+        id: blockBoostTabBarPanel
+
+        Panel
+          id: borderedPanel
+          anchors.fill: parent
+          margin-right: 15sp
+
+          ResizableLabel
+            id: title
+            !text: tr('Pokémon blocked to boost')
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: table-header-text-idle
+            font-size: 1.1em
+            font-style: rounded
+
+          TextList
+            id: actionsPanel
+            width: 300sp
+            anchors.top: title.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: value.top
+            margin-bottom: 10sp
+            vertical-scrollbar: actionsScrollBar
+
+          VerticalScrollBar
+            id: actionsScrollBar
+            anchors.top: actionsPanel.top
+            anchors.bottom: actionsPanel.bottom
+            anchors.left: actionsPanel.right
+            step: 20sp
+
+          LineEdit
+            id: value
+            width: 300sp
+            anchors.bottom: next.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-bottom: 10sp
+
+          BlueSmallButton
+            id: addPokemon
+            !text: tr('Add Pokémon')
+            anchors.bottom: parent.bottom
+            anchors.right: parent.horizontalCenter
+            margin-right: 10sp
+            margin-bottom: 10sp
+            @slot onClick: addPokemon()
+
+          BlueSmallButton
+            id: sendPokemon
+            !text: tr('Update List')
+            anchors.bottom: parent.bottom
+            anchors.left: parent.horizontalCenter
+            margin-left: 5sp
+            margin-bottom: 10sp
+            @slot onClick: sendPokemonBlockedList()
+
+      AnimationsTab
+
+      ManagementTabBarPanel
+        id: achievementsRegisters
+
+        PanelBordered
+          id: achievementsPanel
+          anchors.fill: parent
+          margin-right: 15sp
+          margin-top: 50sp
+          focusable: false
+
+        VerticalScrollBar
+          id: achievementsTableScrollBar
+          anchors.top: achievementsPanel.top
+          anchors.left: achievementsPanel.right
+          anchors.bottom: achievementsPanel.bottom
+          margin-top: 30sp
+          step: 20sp
+          pixels-scroll: true
+
+        AchievementsTable
+          id: achievementsTable
+          @bind self: e_achievementsTable
+          anchors.top: achievementsPanel.top
+          anchors.left: achievementsPanel.left
+          anchors.right: prev.left
+          anchors.bottom: prev.bottom
+          focusable: false
+
+        AchievementsTableData
+          id: achievementsTableContainer
+          @bind self: e_achievementsTableContainer
+          anchors.fill: prev
+          vertical-scrollbar: achievementsTableScrollBar
+          focusable: false
+
+        TextComboBox
+          id: achievementsComboBox
+          @bind self: e_achievementsComboBox
+          anchors.top: parent.top
+          anchors.left: parent.left
+          @slot onOptionChange: populateAchievementsValueComboBox(e_achievementsComboBox:getCurrentOption().data)
+
+        TextComboBox
+          id: valueComboBox
+          @bind self: e_valueComboBox
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 10sp
+          @slot onOptionChange: updateAchievements(self:getCurrentOption().data)
+
+        IconButton.hover-hand
+          id: copyPlayers
+          size: 26sp 26sp
+          anchors.verticalCenter: prev.verticalCenter
+          anchors.left: prev.right
+          margin-left: 10sp
+          icon-source: @FontAwesome-flat-26sp-xf0c5
+          !tooltip: tr('Copy players')
+          @slot onClick: copyPlayers()
+
+          $hover:
+            background-color: pallet-a-4-heavy
+          @transition background-color: 200ms
+
+      AnalyzerTab

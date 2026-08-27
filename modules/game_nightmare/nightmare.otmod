@@ -1,0 +1,7 @@
+Module
+  name: game_nightmare
+  sandboxed: true
+  scripts: [main, nightmare_brotherhood, nightmare_stats, opcodes]
+  dependencies: [ menu_game, uikit, game_profile ]
+  @onLoad: init()
+  @onUnload: terminate()

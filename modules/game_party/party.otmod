@@ -1,0 +1,7 @@
+Module
+  name: game_party
+  sandboxed: true
+  dependencies: [ menu_game, game_minimap, uikit ]
+  scripts: [ party, teamFinder ]
+  @onLoad: init()
+  @onUnload: terminate()

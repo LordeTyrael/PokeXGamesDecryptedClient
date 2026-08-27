@@ -1,0 +1,346 @@
+SocialButton < ImageButton.sound-button-03-hover-in
+  height: 100%
+  maximum-height: 96sp
+  image-auto-resize: false
+  rotation: 0
+  @slot onGeometryChange: self:setWidth(self:getHeight())
+
+  $hover:
+    rotation: -10
+  @transition rotation: 500ms elastic ease-out
+
+CarouselButton < UIWidget.sound-button-01-click.hover-hand
+  icon-source: @FontAwesome-glowed-18sp-xf111
+  icon-color: #888c
+  size: 32sp 32sp
+  focusable: true
+  $focus:
+    icon-color: #fff
+
+CarouselImage < HandButtonBase.sound-click-01
+  !text: tr('Load image failed.')
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 1%
+  background-color: alpha
+  color: alpha
+  icon-source: @FontAwesome-rounded-2em-xf071
+  icon-color: alpha
+  icon-offset-y: -1.5em
+  image-aspect-ratio: keep-by-expanding
+  image-size: 0 0
+  image-color: white
+  text-padding-top: 1.5em
+  opacity: 1
+  @custom-state reduced true
+  @slot onClick: g_platform.openUrl(self.postLink)
+
+  $on:
+    image-size: 64sp 64sp
+  $changed:
+    background-color: #1118
+    color: pallet-disabled
+    icon-color: pallet-disabled
+    image-color: alpha
+  $!checked:
+    opacity: 0
+  @transition opacity: 700ms cubic ease-out
+
+PostListButton < HandButton
+  height: 7%
+  minimum-height: 55sp
+  padding: 0 15sp 0 15sp
+  image-source: images/post-normal
+  image-border: 10 0 10 10
+  image-color: #cccccc66
+  phantom-children: true
+  @forward-state changed
+  @slot onClick: viewPost(self)
+
+  $changed:
+    height: 10%
+    minimum-height: 75sp
+  $hover:
+    image-color: #ccccccdd
+    image-source: images/post-hover
+  @transition image-color: 0.2s cubic ease-out
+
+  ResizableLabel.h5
+    id: date
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font-style: light
+
+  ResizableLabel.h4
+    id: title
+    anchors.left: date.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3%
+    font-style: rounded
+
+    $changed:
+      font-size: 1.9em
+      color: text-highlight-idle
+
+  IconButton
+    id: external
+    size: 24sp 24sp
+    anchors.left: title.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10sp
+    icon-source: @FontAwesome-blackrounded-24sp-xf35d
+    icon-color: white
+    visible: false
+
+  IconButton
+    id: pin
+    size: 20sp 20sp
+    anchors.top: parent.top
+    anchors.left: date.right
+    margin-top: 4sp
+    margin-left: 2sp
+    rotation: 45
+    icon-source: @FontAwesome-blackrounded-20sp-xf08d
+    icon-color: white
+    visible: false
+
+    $changed:
+      visible: true
+
+MenuNews < TransitionableMenu
+  id: menu_news
+  anchors.top: menu_navbar.bottom
+  anchors.left: parent.left
+  focusable: true
+  @custom-state reduced true
+  @forward-state reduced
+
+  $reduced:
+    anchors.top: parent.top
+    anchors.left: menu_login.right
+    focusable: false
+
+  FlatPanel
+    id: carouselPanel
+    height: 60%
+    width: 600
+    minimum-height: 320
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.horizontalCenter: none
+    margin-top: 10%
+    margin-right: 20sp
+    padding: 10sp 20sp 10sp 20sp
+    @custom-state reduced true
+    @forward-state reduced
+    @forward-state on
+    @slot onGeometryChange: |
+      function(self)
+        local ratio = self:hasCustomState('reduced') and 1.415 or 1.435
+        self:setWidth(math.min(self:getHeight() * ratio, g_window:getWidth() * 0.42))
+      end
+
+    $reduced:
+      height: 45%
+      margin-top: 5%
+      margin-right: 0
+      minimum-height: 300
+      anchors.right: none
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    CarouselImage
+      id: carouselImageA
+      anchors.bottom: carouselTitle.top
+      margin-bottom: 1%
+    CarouselImage
+      id: carouselImageB
+      anchors.bottom: carouselImageA.bottom
+    Panel
+      id: carouselImageOverlay
+      anchors.fill: carouselImageB
+      image-source: /assets/images_ui/gimageinner
+      image-border: 20
+      image-color: #1f1d22
+
+    Panel
+      id: carouselTitle
+      height: 8.5%
+      maximum-height: 2.2em
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 1.5%
+      margin-right: 128sp
+      font-auto-resize: true
+      font-size: 2em
+      font-style: bold
+      text-align: topLeft
+
+    Panel
+      id: carouselChooser
+      anchors.top: carouselTitle.top
+      anchors.right: parent.right
+      anchors.bottom: carouselTitle.bottom
+      margin-right: 3%
+      auto-focus: first
+      layout: horizontalBox
+        fit-children: true
+        spacing: 8sp
+      @slot onChildFocusChange: setCarouselPost(self:getChildIndex(self:getFocusedChild()))
+
+  Panel
+    id: newsList
+    anchors.top: carouselPanel.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: carouselPanel.left
+    margin-bottom: 40sp
+    margin-right: 150sp
+    margin-left: 20sp
+    padding: 6 15 19 10
+    @custom-state reduced true
+
+    $reduced:
+      anchors.top: carouselPanel.bottom
+      anchors.left: carouselPanel.left
+      anchors.right: carouselPanel.right
+      anchors.bottom: socialPanel.top
+      margin-left: 0
+      margin-right: 0
+      margin-bottom: 10sp
+    $reduced-in on:
+      @transition margin-bottom: 700ms cubic ease-out
+    $reduced-out on:
+      @transition margin-bottom: 700ms cubic ease-out
+
+    ScrollablePanel
+      id: newsListScrollablePanel
+      anchors.fill: parent
+      margin-right: 17sp
+      vertical-scrollbar: newsListScrollBar
+      clipping: true
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+
+    VerticalScrollBar
+      id: newsListScrollBar
+      anchors.top: newsListScrollablePanel.top
+      anchors.left: newsListScrollablePanel.right
+      anchors.bottom: newsListScrollablePanel.bottom
+      margin-left: 5sp
+      step: 53sp
+      visible: false
+
+  Panel
+    id: changeLogPanel
+    anchors.fill: newsList
+    visible: false
+
+    ScrollableFlatPanel
+      id: changeLogScrollPanel
+      anchors.fill: parent
+      padding: 20sp 30sp 20sp 20sp
+      vertical-scrollbar: changeLogPanelScroll
+
+      ResizableLabel.h5
+        id: changeDate
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 5sp
+        margin-left: 15sp
+        text-align: center
+        font-style: light
+        phantom: true
+
+      ResizableLabel.h4
+        id: title
+        anchors.left: changeDate.right
+        anchors.verticalCenter: changeDate.verticalCenter
+        margin-left: 15sp
+        phantom: true
+
+      IconButton
+        id: backIcon
+        size: 32sp 32sp
+        anchors.right: parent.right
+        anchors.verticalCenter: changeDate.verticalCenter
+        icon-source: @FontAwesome-normal-22sp-xf053
+        phantom: true
+
+      HandButton
+        id: back
+        anchors.left: changeDate.left
+        anchors.right: backIcon.right
+        anchors.top: parent.top
+        anchors.bottom: backIcon.bottom
+        @slot onClick: hidePost()
+
+      HorizontalSeparator
+        anchors.top: changeDate.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10sp
+
+      Html
+        id: changeLog
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        font-size: 1em
+        page-vertical-auto-resize: true
+        !markdown: tr('Loading') .. '...'
+
+    VerticalScrollBar
+      id: changeLogPanelScroll
+      anchors.top: changeLogScrollPanel.top
+      anchors.right: changeLogScrollPanel.right
+      anchors.bottom: changeLogScrollPanel.bottom
+      margin: 20sp 20sp 20sp 0sp
+      step: 53sp
+      visible: false
+
+  Panel
+    id: socialPanel
+    anchors.top: carouselPanel.bottom
+    anchors.left: carouselPanel.left
+    anchors.right: carouselPanel.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 0
+    clipping: true
+    layout: flow
+      align: center
+      spacing: 0sp 10sp
+
+    $reduced:
+      height: 10%
+      anchors.top: none
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-bottom: 60sp
+
+    SocialButton
+      image-source: /assets/images/icons/facebook
+      @slot onClick: g_platform.openUrl(FACEBOOK_URL)
+      tooltip: Facebook
+    SocialButton
+      image-source: /assets/images/icons/instagram
+      @slot onClick: g_platform.openUrl(INSTAGRAM_URL)
+      tooltip: Instagram
+    SocialButton
+      image-source: /assets/images/icons/discord
+      @slot onClick: g_platform.openUrl(DISCORD_URL)
+      tooltip: Discord
+    SocialButton
+      image-source: /assets/images/icons/twitter
+      @slot onClick: g_platform.openUrl(TWITTER_URL)
+      tooltip: Twitter
+      visible: false
+    SocialButton
+      image-source: /assets/images/icons/wiki
+      @slot onClick: g_platform.openUrl(WIKI_URL)
+      tooltip: Wiki
+    @custom-state reduced true

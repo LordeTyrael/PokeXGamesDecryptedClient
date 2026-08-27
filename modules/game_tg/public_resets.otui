@@ -1,0 +1,256 @@
+DetailsTableContentRow < TGTableRow
+  TGTableLabel
+    id: image
+    anchors.left: parent.horizontalGrid-0/17
+    anchors.right: parent.horizontalGrid-2/17
+    image-size: 32sp 32sp
+    icon-size: 16sp 16sp
+    icon-align: bottomLeft
+    icon-source: @FontAwesome-flat-20sp-xf5d4
+    icon-offset: 5sp -5sp
+    icon-color: alpha
+
+    $changed:
+      icon-color: pallet-idle
+
+  TGTableLabel
+    id: name
+    anchors.left: parent.horizontalGrid-2/17
+    anchors.right: parent.horizontalGrid-7/17
+    font-auto-resize: true
+
+  Panel.hover-parent-on
+    id: activeHelds
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalGrid-7/17
+    anchors.right: parent.horizontalGrid-12/17
+    padding: 10sp 0 10sp 20sp
+    visible: true
+    layout: horizontalBox
+      align: left
+      spacing: 10sp
+
+  Panel.hover-parent-on
+    id: inactiveHelds
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalGrid-12/17
+    anchors.right: parent.horizontalGrid-17/17
+    padding: 10sp 0 10sp 20sp
+    visible: true
+    layout: horizontalBox
+      align: left
+      spacing: 10sp
+
+ResetName < Panel
+  height: 32sp
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  layout: horizontalBox
+    align: center
+    spacing: 5sp
+
+  ImageFixed
+    id: image
+    size: 32sp 32sp
+    image-source: /assets/images/clans/trainer
+
+  Label
+    id: name
+    text-wrap: false
+    text-offset-y: 5sp
+
+PublicResetsTableRow < LegacyTableRow
+  height: 45sp
+  layout: horizontalBox
+    align: left
+  @slot onFocusChange: |
+    function(self, focused)
+      if focused then
+        requestNewDetails(self.id)
+      end
+    end
+
+PublicResetsTableHeaderRow < LegacyTableHeaderRow
+  focusable: false
+  layout: horizontalBox
+    align: left
+
+PublicResetsTableHeaderColumn < SortableLegacyTableHeaderColumn
+  $!first:
+    margin-left: 0
+
+PublicResetsTable < LegacyTable
+  focusable: false
+  background-color: alpha
+  image-source:
+  row-style: PublicResetsTableRow
+  header-row-style: PublicResetsTableHeaderRow
+  header-column-style: PublicResetsTableHeaderColumn
+  layout: verticalBox
+    align: top
+
+PublicResetsWindow < Panel
+  anchors.fill: parent
+  padding: 0 50sp 50sp 50sp
+  visible: false
+  @slot onVisibilityChange: function(self, visible) onNewPublicResetVisibilityChange(visible) end
+
+  FlatPanel
+    @bind self: e_publicResetsContent
+    id: leftPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: publicResetInfo.left
+    anchors.bottom: parent.bottom
+    margin-top: 20sp
+    margin-right: 20sp
+
+    ComboBox
+      id: clansBox
+      width: 30%
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 10sp
+      margin-left: 10sp
+      @slot onOptionEdit: updatePublicResetsTableRows(true)
+
+    SearchEdit
+      id: searchPublicResets
+      width: 30%
+      anchors.right: parent.right
+      anchors.verticalCenter: clansBox.verticalCenter
+      margin-right: 15sp
+      @slot onTextChange: updatePublicResetsTableRows(true)
+
+    PublicResetsTable
+      id: newPublicResetsTable
+      anchors.fill: parent
+      anchors.top: clansBox.bottom
+      margin: 20sp 15sp 50sp 10sp
+      table-data: newPublicResetsTableData
+
+    LegacyTableData
+      id: newPublicResetsTableData
+      anchors.fill: newPublicResetsTable
+      vertical-scrollbar: newPublicResetsTableScrollBar
+      layout: verticalBox
+        align: topLeft
+
+    VerticalScrollBar
+      id: newPublicResetsTableScrollBar
+      anchors.top: newPublicResetsTable.top
+      anchors.left: newPublicResetsTable.right
+      anchors.bottom: newPublicResetsTable.bottom
+      margin-top: 25sp
+      margin-left: 2sp
+      step: 20sp
+      pixels-scroll: true
+
+    PageNavPanel
+      id: pageNavPanel
+      anchors.top: newPublicResetsTableData.bottom
+      anchors.horizontalCenter: newPublicResetsTableData.horizontalCenter
+      margin-top: 20sp
+      layout: anchor
+        fit-horizontal-children: true
+      @field onNavCallback: function(page) changePage(page) end
+
+  FlatPanel
+    @bind self: e_publicResetInfo
+    id: publicResetInfo
+    width: 600sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 20sp
+
+    FlatHeadPanel
+      id: info
+      anchors.top: parent.top
+      anchors.bottom: buttonsPanel.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 30sp 20sp 10sp 20sp
+
+      TGTableHeader
+        id: infoHeader
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: infoContentScroll.left
+
+        TGTableHeaderLabel
+          id: headerImage
+          anchors.left: parent.horizontalGrid-0/17
+          anchors.right: parent.horizontalGrid-2/17
+          font-size: 1em
+
+        TGTableHeaderLabel
+          id: headerName
+          !text: tr('Pokémon')
+          anchors.left: parent.horizontalGrid-2/17
+          anchors.right: parent.horizontalGrid-7/17
+          font-size: 1em
+
+        TGTableHeaderLabel
+          id: headerActiveHelds
+          !text: tr('Active Held Items')
+          anchors.left: parent.horizontalGrid-7/17
+          anchors.right: parent.horizontalGrid-12/17
+          font-size: 1em
+
+        TGTableHeaderLabel
+          id: headerInactiveHelds
+          !text: tr('Inactive Held Items')
+          anchors.left: parent.horizontalGrid-12/17
+          anchors.right: parent.horizontalGrid-17/17
+          font-size: 1em
+
+      ScrollablePanel
+        id: infoContent
+        anchors.top: next.top
+        anchors.left: parent.left
+        anchors.right: next.left
+        anchors.bottom: next.bottom
+        margin-right: 2sp
+        vertical-scrollbar: infoContentScroll
+        layout: verticalBox
+          align: top
+
+      VerticalScrollBar
+        id: infoContentScroll
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 40sp
+        step: 53sp
+
+    Panel
+      id: buttonsPanel
+      height: 38sp
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 20sp
+      layout: horizontalBox
+        align: center
+        spacing: 10sp
+      @forward-state checked
+
+      BlueSmallButton
+        id: loadButton
+        !text: tr('Load')
+        !tooltip: tr('Load the selected reset. \nWarning: This option will override your current clan and purchases.')
+        @slot onClick: loadPublicReset()
+
+      SmallButton
+        id: deleteButton
+        !text: tr('Delete')
+        !tooltip: tr('Deletes the selected reset. \nWarning: This action can\'t be undone.')
+        visible: true
+        @slot onClick: deletePublicReset()
+
+        $checked:
+          visible: false

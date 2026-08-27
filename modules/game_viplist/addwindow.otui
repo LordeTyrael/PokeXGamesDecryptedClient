@@ -1,0 +1,34 @@
+VipAddWindow < MainWindowHeadless
+  !text: tr('Add new Friend')
+  size: 350sp 175sp
+  visible: false
+  @slot onEnter: onConfirmAdd(self) return true
+  @slot onEscape: self:hide()
+  $checked !changed:
+    !text: tr('Add new Group')
+  @forward-state checked
+
+  LineEdit
+    id: name
+    !placeholder: tr('Player name') .. '...'
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 20
+    $checked:
+      !placeholder: tr('Group name') .. '...'
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: onConfirmAdd(self:getParent())
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: self:getParent():hide()

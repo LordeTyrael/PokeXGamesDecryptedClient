@@ -1,0 +1,265 @@
+NWItemReward < PlainItem
+  size: 32sp 32sp
+  @field hideLook: true
+
+NWExpReward < ImageFixed
+  size: 32sp 32sp
+  phantom: false
+  image-source: /assets/images_ui/game/exp
+
+  $on:
+    image-source: /assets/images_ui/game/expnw
+
+NWPokeball < ImageFixed
+  size: 16sp 16sp
+  image-source: /assets/images_ui/pokeball
+  phantom: false
+  rotation: 0
+
+  $checked:
+    rotation: -30
+    image-source: /assets/images_ui/pokeball_empty
+
+BrotherhoodContractDialog < MainWindow
+  id: mainWindow
+  size: 274sp 450sp
+  anchors.centerIn: none
+  @slot onEnter: onExecuteActionDialog() return true
+  @slot onEscape: onCancelDialog()
+  @forward-state checked
+  @forward-state changed
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Contract')
+
+  WindowBody
+    id: windowBody
+    @forward-state checked
+    @forward-state changed
+
+    Panel
+      id: clan
+      height: 64sp
+      anchors.top: main.top
+      anchors.left: main.left
+      anchors.right: main.right
+      image-source: brotherhood_images/clan/writings_bg_malefic
+      image-aspect-ratio: keep-by-expanding
+
+    Panel
+      id: main
+      anchors.fill: parent
+      margin-top: 25sp
+      margin-bottom: 10sp
+      image-source: brotherhood_images/panel/border_white
+
+      $checked:
+        image-source: brotherhood_images/panel/border_blue
+      $changed:
+        image-source: brotherhood_images/panel/border_yellow
+
+    Panel
+      id: backgroundHoveredPanel
+      anchors.fill: main
+      image-source: brotherhood_images/panel/hovered_blue
+      image-color: whiteAlpha
+
+      $on:
+        image-color: white
+      $changed:
+        image-source: brotherhood_images/panel/hovered_yellow
+      $checked:
+        image-source: brotherhood_images/panel/hovered_red
+      @transition image-color: 0.2s cubic
+
+    UIWidget
+      id: hunters
+      size: 22sp 22sp
+      anchors.top: main.top
+      anchors.right: main.right
+      margin-top: 6sp
+      margin-right: 6sp
+      icon-source: brotherhood_images/extras/active_contract_hunters
+      font-size: 0.7em
+      font-auto-resize: true
+      font-style: light
+      text-align: center
+      color: black
+
+    UIItem
+      id: lunarItem
+      size: 22sp 22sp
+      anchors.top: main.top
+      anchors.left: main.left
+      margin-top: 4sp
+      margin-left: 4sp
+      item-id: 22451
+      virtual: true
+      !tooltip: tr('You have the Lunar Feather bonus active.')
+      @field hideLook: true
+      @field baseText: tr('You have the Lunar Feather bonus active. For every %d Brotherhood NPCs you defeat with it, your total NPCs defeated count will increase by 1.')
+
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    UIWidget
+      id: warning
+      size: 16sp 16sp
+      anchors.top: lunarItem.bottom
+      anchors.horizontalCenter: lunarItem.horizontalCenter
+      margin-top: 6sp
+      icon-source: @FontAwesome-flat-16sp-xf071
+      icon-color: pallet-yellow-idle
+      @field baseText: tr('Be careful, the recommended level for this contract is %s.')
+
+    Panel
+      id: character
+      size: 70sp 70sp
+      anchors.verticalCenter: main.top
+      anchors.horizontalCenter: main.horizontalCenter
+      image-source: /assets/images_ui/circle
+      image-color: #b7b7b7
+
+      $checked:
+        image-color: pallet-blue-idle
+      $changed:
+        image-color: #ffe987
+
+      Panel
+        id: middleCircle
+        size: 66sp 66sp
+        anchors.centerIn: parent
+        image-source: /assets/images_ui/circle
+        image-color: black
+
+      UIOutfit
+        id: npcOutfit
+        size: 45sp 45sp
+        anchors.centerIn: parent
+        margin-right: 3sp
+        show-displacement: true
+
+    Panel
+      id: pokeballs
+      height: 16sp
+      anchors.top: character.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      layout: horizontalBox
+        align: center
+        spacing: 5sp
+
+      @repeat 6 NWPokeball
+
+    Panel
+      id: name
+      height: 30sp
+      anchors.top: clan.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      image-source: brotherhood_images/name/bg_white
+
+      $checked:
+        image-source: brotherhood_images/name/bg_blue
+      $changed:
+        image-source: brotherhood_images/name/bg_yellow
+
+      ResizableLabel
+        id: npcName
+        anchors.centerIn: parent
+        font-style: bold
+        color: black
+
+      ImageFixed
+        id: npcClan
+        size: 22sp 22sp
+        anchors.verticalCenter: npcName.verticalCenter
+        anchors.right: npcName.left
+        margin-right: 8sp
+        phantom: false
+
+    Panel
+      id: city
+      height: 20sp
+      anchors.top: name.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      image-source: brotherhood_images/city/normal
+      font-size: 0.8em
+      font-style: light
+      text-padding-top: 2sp
+
+      $changed:
+        image-source: brotherhood_images/city/legendary
+
+    Label
+      id: lastSeen
+      size: 190sp 50sp
+      anchors.top: city.bottom
+      anchors.horizontalCenter: city.horizontalCenter
+      margin: 6sp 20sp 0 20sp
+      font-size: 0.75em
+      font-auto-resize: true
+      text-align: center
+      text-wrap: true
+      @field baseText: tr('Last seen') .. ':\n%s'
+
+    Panel
+      id: expReward
+      height: 35sp
+      anchors.top: lastSeen.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 7sp 12sp 0 12sp
+      layout: horizontalBox
+        align: center
+        spacing: 2sp
+
+    Panel
+      id: itemsReward
+      height: 35sp
+      anchors.top: expReward.bottom
+      anchors.left: expReward.left
+      anchors.right: expReward.right
+      margin-top: 2sp
+      layout: horizontalBox
+        spacing: 2sp
+
+    BlueSmallButton
+      id: actionButton
+      anchors.verticalCenter: main.bottom
+      anchors.horizontalCenter: main.horizontalCenter
+      margin-bottom: 6sp
+      !text: tr('Accept')
+
+      $changed:
+        image-source: /assets/images_ui/button_yellow
+      $checked:
+        image-source: /assets/images_ui/button_red
+        !text: tr('Cancel')
+
+      @slot onClick: emit(self:getParent():getParent(), 'onEnter')
+      @slot onHoverChange: |
+        function(self, hovered)
+          local panel = self:getSiblingWidget('backgroundHoveredPanel')
+          if panel then
+            panel:setOn(hovered)
+          end
+        end
+
+    UIParticles
+      id: legendaryParticle
+      anchors.top: main.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: actionButton.verticalCenter
+      effect: background_nightmare_brotherhood
+      phantom: true
+      clipping: true
+      visible: false
+
+      $changed:
+        visible: true

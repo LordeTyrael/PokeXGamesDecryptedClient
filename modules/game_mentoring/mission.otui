@@ -1,0 +1,168 @@
+MentoringMissionSlot < UIButton.hover-hand.sound-button-02-click
+  size: 40sp 40sp
+  background-color: #0008
+  border-width: 1sp
+  border-color: #333
+  font-size: 1.5em
+  !text: '+'
+  text-align: center
+  draggable: true
+  @field isSlot: true
+  @slot onClick: sendRemoveStudentFromMission(self)
+  @slot onDrop: return true
+
+  $changed:
+    border-color: pallet-blue-idle
+  $on:
+    border-color: pallet-green-idle
+  $checked:
+    border-color: pallet-red-idle
+  $hover changed:
+    border-color: pallet-blue-hover
+  $hover on:
+    border-color: pallet-green-hover
+  $hover checked:
+    border-color: pallet-red-hover
+  $dragging:
+    cursor: sizeall
+  @transition border-color: 300ms
+
+  UIOutfit
+    id: outfit
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    phantom: true
+    visible: false
+
+MentoringMissionPanel < Panel
+  height: 96sp
+  padding: 5sp
+  border-width: 1sp
+  border-color: black
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.top: parent.top
+    text-auto-resize: true
+    font-style: rounded
+    color: #dddddd
+
+  Label
+    id: info
+    anchors.left: parent.left
+    anchors.top: prev.bottom
+    margin-top: 5
+    text-auto-resize: true
+    font-size: 0.85em
+    font-style: rounded
+    color: #dddddd
+
+  MentoringMissionSlot
+    id: slot1
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    @field slotId: 1
+
+  MentoringMissionSlot
+    id: slot2
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @field slotId: 2
+
+  MentoringMissionSlot
+    id: slot3
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @field slotId: 3
+
+  Label
+    id: level
+    anchors.top: parent.top
+    anchors.left: begin.left
+    anchors.right: chance.right
+    margin-top: 5sp
+    font-style: rounded
+    text-auto-resize: true
+    text-align: center
+    color: #dddddd
+
+  Panel
+    id: element1
+    anchors.bottom: begin.bottom
+    anchors.right: begin.left
+    size: 24sp 24sp
+    margin-right: 10sp
+    image-aspect-ratio: keep
+    phantom: false
+
+  Panel
+    id: element2
+    anchors.bottom: prev.bottom
+    anchors.right: prev.left
+    size: 24sp 24sp
+    margin-right: 10sp
+    image-aspect-ratio: keep
+    phantom: false
+
+  Label
+    id: chanceLabel
+    !text: tr('Chance') .. ':'
+    font-size: 0.9em
+    font-style: rounded
+    anchors.right: next.left
+    anchors.bottom: next.bottom
+    margin-right: 2sp
+    text-auto-resize: true
+    color: #dddddd
+
+  Label
+    id: chance
+    text: 100%
+    font-size: 0.9em
+    font-style: rounded
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 5sp
+    text-auto-resize: true
+    margin-bottom: 5sp
+    color: green
+
+  SquareButton
+    id: begin
+    size: 100sp 30sp
+    !text: tr('Begin')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    color: white
+    border-color: #0004
+    border-width: 2sp
+    font-size: 1em
+    font-style: rounded
+    @slot onClick: sendBeginMission(self:getParent().missionId)
+    @forward-state on
+
+    $disabled:
+      color: #93a6d8
+    $on:
+      image-source: /assets/images_ui/button_square_gray
+      image-color: pallet-green-idle
+    $changed:
+      image-source: /assets/images_ui/button_square_gray
+      image-color: pallet-red-idle
+    $changed hover:
+      image-color: pallet-red-hover
+    $hover on:
+      image-color: pallet-green-hover
+
+  Panel
+    id: replacing
+    !text: tr('Replacing mission...')
+    phantom: false
+    anchors.fill: parent
+    visible: false
+    background-color: #000000ff
+    image-source: images/missions/hide_card
+    margin: -5sp

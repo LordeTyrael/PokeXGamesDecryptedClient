@@ -1,0 +1,107 @@
+PokemonFrame < Panel
+  size: 129sp 172sp
+  text-align: top
+  text-offset: 0sp 87sp
+  color: #666666
+  image-source: img/cards/fifaCompletedCards/0
+  border-width: 1sp
+  border-color: #a1a1a133
+  padding: 1sp
+
+CardsPanel < Panel
+  anchors.top: parent.top
+  size: 268sp 354sp
+  layout: grid
+    default-size: 129sp 172sp
+    cell-spacing: 10sp 10sp
+    num-columns: 2
+    num-rows: 2
+
+WorldCupAlbumWindow < MainWindow
+  size: 770sp 455sp
+  image-source: img/background
+  image-clip: 15 50 780 455
+  background-color: alpha
+  border-width: 0sp
+  padding: 0sp
+  visible: false
+  draggable: false
+  @field onFocusBlurGameMap: true
+  @slot onEscape: close()
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 20sp
+    margin-right: 30sp
+    @slot onClick: close()
+
+  CardsPanel
+    id: pageLeft
+    anchors.left: parent.left
+    margin-top: 40sp
+    margin-left: 75sp
+
+  CardsPanel
+    id: pageRight
+    anchors.right: parent.right
+    margin-top: 40sp
+    margin-right: 65sp
+
+  Label
+    id: pageLeftNumberShadow
+    anchors.top: pageLeft.bottom
+    anchors.horizontalCenter: pageLeft.horizontalCenter
+    size: 50sp 25sp
+    text-align: center
+    color: #000000
+    text: 1
+    margin-bottom: 9sp
+    text-offset: 3sp 1sp
+
+  Label
+    id: pageLeftNumber
+    anchors.bottom: prev.bottom
+    anchors.left: prev.left
+    size: 50sp 25sp
+    text-align: center
+    color: #ffffff
+    text: 1
+
+  Label
+    id: pageRightNumberShadow
+    anchors.top: pageRight.bottom
+    anchors.horizontalCenter: pageRight.horizontalCenter
+    size: 50sp 25sp
+    text-align: center
+    color: #000000
+    text: 2
+    text-offset: 3sp 1sp
+
+  Label
+    id: pageRightNumber
+    anchors.bottom: prev.bottom
+    anchors.left: prev.left
+    size: 50sp 25sp
+    text-align: center
+    color: #ffffff
+    text: 2
+
+  IconButton
+    id: backButton
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-32sp-xf053
+    margin-bottom: 35sp
+    margin-left: 40sp
+    @slot onClick: prevPage()
+
+  IconButton
+    id: nextButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-32sp-xf054
+    margin-bottom: 35sp
+    margin-right: 40sp
+    @slot onClick: nextPage()

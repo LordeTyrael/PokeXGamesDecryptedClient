@@ -1,0 +1,66 @@
+SlotMachineWindow < UIWindow
+  id: slotMachineWindow
+  image-source: images/slotwindow
+  size: 250sp 250sp
+  visible: false
+  anchors.centerIn: parent
+  @field onFocusBlurGameMap: true
+  @slot onEscape: closeWindow()
+
+  $on:
+    image-source: images/slotwindowoff
+
+  Panel
+    id: machineSlotsPanel
+    size: 168sp 100sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 63sp
+    margin-left: 40sp
+
+    Panel
+      id: slot1
+      size: 42sp 68sp
+      image-source: images/roda
+      image-clip: 0 0 70 113
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20sp
+      margin-left: 6sp
+
+    Panel
+      id: slot2
+      size: 42sp 68sp
+      image-source: images/roda
+      image-clip: 0 0 70 113
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-top: 20sp
+      margin-left: 16sp
+
+    Panel
+      id: slot3
+      size: 42sp 68sp
+      image-source: images/roda
+      image-clip: 0 0 70 113
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-top: 20sp
+      margin-left: 14sp
+
+  UIButton
+    id: startButton
+    size: 30sp 20sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 34sp
+    @slot onClick: startRoll()
+
+  UIButton
+    id: closeButton
+    size: 30sp 20sp
+    anchors.top: prev.top
+    anchors.right: parent.right
+    margin-right: 34sp
+    @slot onClick: closeWindow()

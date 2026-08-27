@@ -1,0 +1,123 @@
+DittoSlotWidget < UIWidget
+  size: 32sp 32sp
+  ImageFixed.hover-hand
+    id: img
+    size: 32sp 32sp
+    anchors.fill: parent
+    //image-source: images/unknow
+    border-width: 1sp
+    border-color: alpha
+    color: alpha
+    phantom: false
+    @field slot: 1
+    @slot onClick: Ditto.setSlot(self.slot)
+
+    $on:
+      color: pallet-disabled
+      border-color: pallet-disabled
+
+    $hover:
+      color: pallet-blue-hover
+      border-color: pallet-blue-hover
+
+    @transition color: 0.2s cubic ease-out
+    @transition border-color: 0.2s cubic ease-out
+
+  Button
+    id: resetSlot
+    size: 16sp 16sp
+    anchors.top: prev.bottom
+    anchors.left: prev.right
+    margin-top: -11sp
+    margin-left: -11sp
+    icon-color: danger
+    icon-align: center
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    $hover !disabled:
+      icon-color: danger-lighter
+    $pressed:
+      icon-color: danger-darker
+
+    @field slot: 1
+    @slot onClick: Ditto.resetSlot(self.slot)
+
+WidgetDittoImg < UIWidget
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+
+DittoMemoryWindow < MDIWindow
+  id: dittoWindow
+  height: 180sp
+  visible: false
+  savable: true
+
+  MDIWindowHeader
+    !text: 'Ditto'
+
+    PlainItem
+      id: itemWidget
+      size: 32sp 32sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: -2sp
+      item-id: 19663
+      phantom: true
+
+  MDIWindowBody
+    WidgetDittoImg
+      id: pokemonPokeImg
+      size: 51sp 64sp
+      margin-top: 5sp
+      margin-left: 10sp
+      image-source: images/pok
+
+    WidgetDittoImg
+      id: pokemonImg
+      size: 43sp 35sp
+      margin-top: 10sp
+      margin-left: -10sp
+      image-source: images/ditto
+
+    Panel
+      id: slotsPanel
+      size: 120sp 100sp
+      anchors.top: pokemonPokeImg.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+
+      layout: flow
+        spacing: 5sp 4sp
+        fit-children: true
+
+      DittoSlotWidget
+        id: dittoChooser1
+        @field slot: 1
+
+      DittoSlotWidget
+        id: dittoChooser2
+        @field slot: 2
+
+      DittoSlotWidget
+        id: dittoChooser3
+        @field slot: 3
+
+      DittoSlotWidget
+        id: dittoChooser4
+        @field slot: 4
+
+      DittoSlotWidget
+        id: dittoChooser5
+        @field slot: 5
+
+    Label
+      id: dittoTimeTextLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4sp
+      margin-left: 5sp
+      margin-right: 5sp
+      size: 123sp 25sp
+      !text: tr('Select a transform')
+      text-align: center
+      font-auto-resize: true

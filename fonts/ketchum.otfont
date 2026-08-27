@@ -1,0 +1,10 @@
+Font
+  family: Ketchum
+  styles:
+    normal:
+      file: Ketchum/Ketchum.ttf
+
+    bluerounded:
+      file: Ketchum/Ketchum.ttf
+      outline-width: 0.09
+      outline-color: #002dfa

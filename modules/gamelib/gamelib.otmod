@@ -1,0 +1,35 @@
+Module
+  name: gamelib
+  sandboxed: false
+  scripts:
+    - const
+    - clientid
+    - protocolgameextended
+    - account
+    - protocolgame
+    - protocolgameext
+    - extended
+    - states
+    - util
+    - game
+    - gameweb
+    - gamewalk
+    - item
+    - creature
+    - player
+    - localplayer
+    - statictext
+    - thing
+    - pokeball
+
+  @onLoad: |
+    ProtocolGame.registerGameExtOpcodes()
+    ProtocolGame.registerGameExtendedOpcodes()
+    initStates()
+    initWebProtocols()
+
+  @onUnload: |
+    ProtocolGame.unregisterGameExtOpcodes()
+    ProtocolGame.unregisterGameExtendedOpcodes()
+    terminateStates()
+    terminateWebProtocols()

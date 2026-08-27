@@ -1,0 +1,108 @@
+EventPanel < Panel.hover-hand.sound-drop-02-click
+  height: 50sp
+  phantom: false
+  phantom-children: true
+  background-color: alpha
+
+  $hover:
+    background-color: textlist-row-bg-hover
+  @transition background-color: 0.2s cubic ease-out
+  @slot onClick: modules.game_calendar.clickGeneralEvent()
+
+  PlainItem
+    id: itemIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10sp
+    visible: false
+
+    $changed:
+      item-color: #fff8
+
+  PokeImage
+    id: pokeImage
+    anchors.centerIn: prev
+
+    $changed:
+      image-color: #fff8
+
+  UIOutfit
+    id: outfitPreview
+    anchors.fill: itemIcon
+    visible: false
+    phantom: true
+
+    $changed:
+      image-color: #fff8
+
+  UIWidget
+    id: checkIcon
+    size: 20sp 20sp
+    anchors.bottom: itemIcon.bottom
+    anchors.right: itemIcon.right
+    icon-source: @FontAwesome-blackrounded-20sp-xf00c
+    icon-color: #1FF68B
+    visible: false
+
+  Label
+    id: eventInfo
+    anchors.top: parent.top
+    anchors.left: itemIcon.right
+    anchors.right: parent.right
+    margin-top: 4sp
+    margin-left: 20sp
+    color: text-highlight-idle
+    font-auto-resize: true
+    text-vertical-auto-resize: true
+
+  ItalicLabel
+    id: eventDate
+    anchors.top: eventInfo.bottom
+    anchors.left: prev.left
+    anchors.bottom: parent.bottom
+    text-align: left
+    text-horizontal-auto-resize: true
+
+EventWindow < MainWindowHeadless.h5
+  id: window
+  width: 370sp
+  padding: 0 8sp 22sp 8sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: toggleCalendar()
+
+  ItalicLabel
+    id: subtitle
+    height: 1.2em
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 40sp
+    text-horizontal-auto-resize: true
+    $disabled:
+      height: 0
+
+  ScrollablePanel
+    id: generalEventsPanel
+    width: 330sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    maximum-height: 450sp
+    layout: verticalBox
+      align: top
+      fit-children: true
+    vertical-scrollbar: generalScroll
+
+  VerticalScrollBar
+    id: generalScroll
+    @bind self: e_eventWindowScrollBar
+    step: 50sp
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.left: prev.right
+    margin-left: 2sp
+
+  CalendarBackButton
+    anchors.top: parent.top
+    anchors.left: generalEventsPanel.left

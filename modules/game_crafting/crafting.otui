@@ -1,0 +1,497 @@
+ProfessionItemRowPlaceholder < UIWidget
+  !height: ROW_HEIGHT_OFF
+  width: 340sp
+  !padding-top: ROW_PADDING
+  !padding-bottom: ROW_PADDING
+  @slot onFirstDraw: onItemFirstDraw(self)
+  @custom-state favorited false
+  @forward-state favorited
+
+  $changed:
+    !height: ROW_HEIGHT_ON
+
+CraftingProgressBar < UIProgressBar
+  id: progress
+  size: 255sp 16px
+  image-source: /assets/images_ui/progressbar_load_bg
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+
+  UIWidget.phantom
+    id: overlay
+    anchors.fill: parent
+    image-source: /assets/images_ui/progressbar_load_overlay
+    image-align: left
+    image-repeated: true
+    image-border-left: 9
+    image-border-right: 9
+
+CraftingProgressLabel < Label
+  font-style: baserounded
+  font-size: 0.8em
+  text-align: center
+
+RankTabButton < BlueSmallButton
+  size: 100sp 38sp
+  image-color: alpha
+  $hover:
+    image-color: #fff
+  $checked:
+    image-color: #fff
+    border-color: text-light-hover
+  $disabled:
+    image-color: alpha
+  @transition font-size: 0.2s cubic ease-out
+
+MaterialItem < PlainItem.hover-parent-on
+  !width: MATERIAL_ITEM_SIZE
+  !height: MATERIAL_ITEM_SIZE
+  !item-count-size: math.min(dpunittopixels('0.7em'), dpunittopixels('13sp'))
+  @field forceLook: true
+  @forward-state checked
+  $checked:
+    opacity: 0.7
+
+ProfessionItemRow < UIWidget.hover-on
+  text-align: topLeft
+  text-offset: 58sp 0.75em
+  font-size: 1.15em
+  border-color: pallet-blue-idle
+  border-width: 0
+  layout: anchor
+  @custom-state favorited false
+  @forward-state favorited
+  @forward-state checked
+  background-color: alpha
+
+  $focus:
+    background-color: #aaaaaa11
+    border-width: 1sp
+
+  $on !focus:
+    background-color: #aaaaaa11
+
+  $checked:
+    background-color: #000000dd
+
+  UIItem.hover-parent-on
+    id: item
+    size: 48sp 48sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 6sp
+    virtual: true
+    phantom: false
+    @field forceLook: true
+
+    $checked:
+      opacity: 0.7
+
+  Label.hover-parent-on
+    id: materialsPrice
+    !tooltip: tr('Materials price')
+    anchors.top: item.bottom
+    anchors.left: item.left
+    anchors.right: item.right
+    anchors.bottom: craftAnim.top
+    font-size: 0.8em
+    font-auto-resize: true
+    text-align: center
+    phantom: false
+
+  Label
+    id: itemName
+    size: 30sp 30sp
+    font-auto-resize: true
+    text-align: left
+    anchors.top: item.top
+    anchors.left: item.right
+    anchors.right: favorite.left
+    margin-left: 5sp
+    margin-right: 5sp
+
+    $checked:
+      color: pallet-disabled
+  
+  FavoriteButton.hover-parent-on
+    id: favorite
+    !tooltip: tr('Add to your favorites')
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: next.left
+    margin-top: 7sp
+    margin-right: 5sp
+    icon-source: @FontAwesome-regularblackrounded-16sp-xf005
+    icon-color: pallet-yellow-idle
+    opacity: 1
+    @custom-state favorited false
+    @slot onClick: _toggleFavorite(self:getParent())
+
+    $favorited:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-blackrounded-16sp-xf005
+    $hover:
+      icon-color: pallet-yellow-hover
+    $!on !favorited:
+      opacity: 1e-12
+    $checked:
+      opacity: 1e-12
+      phantom: true
+
+    @transition opacity: 0.2s cubic ease-out
+
+  UIWidget.hover-parent-on
+    id: craftDesc
+    size: 55sp 28sp
+    anchors.top: next.top
+    anchors.right: next.left
+    font-size: 0.8em
+    font-auto-resize: true
+    icon-source: @FontAwesome-flat-16sp-xf017
+    icon-align: left
+    text-align:left
+    text-offset-x: 20sp
+    margin-left: 5sp
+    phantom: false
+
+    $checked:
+      color: pallet-disabled
+      icon-color: pallet-disabled
+
+  UIWidget.hover-parent-on
+    id: requiredDesc
+    size: 40sp 28sp
+    anchors.top: item.top
+    anchors.right: parent.right
+    font-size: 0.8em
+    icon-source: @FontAwesome-flat-16sp-xf7e4
+    icon-align: left
+    text-align:left
+    text-offset-x: 15sp
+    color: white
+    icon-color: white
+    phantom: false
+
+    $hidden:
+      height: 0
+
+    $changed:
+      color: pallet-red-idle
+      icon-color: pallet-red-idle
+
+    $checked:
+      color: pallet-disabled
+      icon-color: pallet-disabled
+
+  UIWidget.hover-parent-on
+    id: uniqueItem
+    !tooltip: tr('This item is unique')
+    size: 20sp 20sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-align: center
+    phantom: false
+
+    $hidden:
+      height: 0
+      margin-top: 0
+
+    $checked:
+      icon-color: pallet-disabled
+
+  UIWidget.hover-parent-on
+    id: expIcon
+    !tooltip: tr('This item grants less experience than other crafts from this rank')
+    size: 20sp 20sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 2sp
+    icon-source: @FontAwesome-flat-16sp-xe097
+    icon-color: pallet-red-idle
+    icon-align: center
+    phantom: false
+
+    $changed:
+      !tooltip: tr('This item grants more experience than other crafts from this rank')
+      icon-source: @FontAwesome-flat-16sp-xe098
+      icon-color: pallet-green-idle
+
+    $hidden:
+      height: 0
+      margin-top: 0
+
+    $checked !changed:
+      icon-color: pallet-disabled
+
+  UIWidget.hover-parent-on
+    id: limitIcon
+    size: 20sp 20sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf05a
+    icon-align: center
+    phantom: false
+
+    $hidden:
+      height: 0
+      margin-top: 0
+
+    $checked:
+      icon-color: pallet-disabled
+
+  UIWidget.hover-parent-on
+    id: blockedIcon
+    !tooltip: tr('This item is temporarily blocked for crafting')
+    size: 20sp 20sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf071
+    icon-align: center
+    icon-color: pallet-red-idle
+
+    $checked:
+      icon-color: pallet-disabled
+
+  Panel
+    id: materials
+    !width: MATERIAL_PANEL_WIDTH
+    !height: MATERIAL_PANEL_HEIGHT
+    anchors.top: itemName.bottom
+    anchors.left: itemName.left
+    layout: flow
+      align: topLeft
+    @slot onOnState: function(self, on) self:getParent():setOn(on) end
+    @forward-state checked
+
+  Panel
+    id: craftAnim
+    !height: CRAFT_ANIM_SIZE
+    !width: CRAFT_ANIM_SIZE
+    anchors.horizontalCenter: item.horizontalCenter
+    anchors.bottom: progress.bottom
+    icon-source: craftanim
+    icon-color: white
+    !icon-height: CRAFT_ANIM_SIZE
+    !icon-width: CRAFT_ANIM_SIZE
+    visible: false
+
+    $changed:
+      icon-source: @FontAwesome-flat-32sp-xf00c
+      icon-color: success-lighter
+
+  UIWidget.phantom
+    id: completedOverlay
+    size: 50sp 50sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !text: tr('COMPLETED')
+    text-align: center
+    text-auto-resize: true
+    font-size: 0.8em
+    font-style: rounded
+    color: pallet-red-idle
+    rotation: 25
+    visible: false
+
+  CraftingProgressBar.hover-parent-on
+    id: progress
+    anchors.left: itemName.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    visible: false
+
+  CraftingProgressLabel
+    id: progressLabel
+    anchors.fill: progress
+    visible: false
+
+CraftWindow < MainWindow
+  id: craftingWindow
+  size: 1010sp 505sp
+  visible: false
+  @slot onEscape: hide()
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @slot onClick: hide()
+
+  UIWidget.h3
+    id: windowTitle
+    height: 56sp
+    !text: tr('Workshop')
+    font-family: Lato
+    text-align: center
+    text-padding-bottom: 20sp
+    anchors.top: parent.top
+    anchors.left: next.right
+    anchors.right: parent.right
+    margin-left: 15sp
+    phantom: true
+
+    HorizontalSeparator
+      width: 420sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 35sp
+
+  Panel
+    id: professionImage
+    size: 240sp 450sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    focusable: false
+
+    $disabled:
+      size: 0 450sp
+
+  Panel
+    id: tabs
+    anchors.top: windowTitle.bottom
+    anchors.left: windowTitle.left
+    anchors.right: windowTitle.right
+    focusable: false
+    height: 40sp
+    layout: horizontalBox
+      spacing: 15sp
+
+    RankTabButton
+      id: E
+      text: Rank E
+    RankTabButton
+      id: D
+      text: Rank D
+    RankTabButton
+      id: C
+      text: Rank C
+    RankTabButton
+      id: B
+      text: Rank B
+    RankTabButton
+      id: A
+      text: Rank A
+    RankTabButton
+      id: S
+      text: Rank S
+
+  SearchEdit
+    id: search
+    @bind self: e_searchText
+    anchors.top: tabs.bottom
+    anchors.right: tabs.right
+    anchors.left: tabs.left
+    max-length: 15
+    margin-top: 6sp
+    @slot onTextChange: onSearchTextChange()
+
+    $checked:
+      anchors.top: windowTitle.bottom
+
+  ScrollablePanel
+    id: itemsPanel
+    anchors.left: tabs.left
+    anchors.right: search.right
+    anchors.top: search.bottom
+    anchors.bottom: professionImage.bottom
+    margin-top: 5sp
+    margin-right: 15sp
+    margin-bottom: 50sp
+    vertical-scrollbar: scrollBar
+    layout: flow
+      spacing: 10sp 5sp
+      align: topLeft
+
+  VisibleVerticalScrollBar
+    id: scrollBar
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.right: search.right
+    step: 20sp
+    pixels-scroll: true
+
+  BlueSmallButton
+    id: craftButton
+    !text: tr('Craft')
+    anchors.bottom: professionImage.bottom
+    anchors.right: parent.right
+    margin-right: 1sp
+    @slot onClick: doConfirmCraft()
+
+  BlueSmallButton
+    id: takeButton
+    !text: tr('Collect')
+    anchors.bottom: professionImage.bottom
+    anchors.right: craftButton.left
+    margin-right: 10sp
+    @slot onClick: doTake()
+
+  CheckBox
+    id: hideCrafts
+    @bind self: e_hideCraftsSkill
+    !tooltip: tr('Show only crafts that you have the required skill.')
+    anchors.right: takeButton.left
+    anchors.bottom: professionImage.bottom
+    margin-right: 15sp
+    margin-bottom: 3sp
+    text-horizontal-auto-resize: false
+    @slot onCheckedChange: function(self, checked) setShowOnlyCraftable(checked) end
+
+  UIWidget
+    id: hideCraftsIcon
+    @bind self: e_hideCraftsSkillIcon
+    size: 12sp 12sp
+    anchors.right: hideCrafts.left
+    anchors.bottom: professionImage.bottom
+    anchors.verticalCenter: hideCrafts.verticalCenter
+    icon-source: @FontAwesome-flat-16sp-xf7e4
+    icon-align: right
+    !tooltip: tr('Show only crafts that you have the required skill.')
+    margin-right: 8sp
+
+  BlueSmallButton
+    id: accelButton
+    !text: tr('Accelerate')
+    anchors.centerIn: craftButton
+    @slot onClick: doAccel()
+
+  CraftingProgressBar
+    id: skillProgress
+    anchors.bottom: professionImage.bottom
+    anchors.left: itemsPanel.left
+    anchors.right: itemsPanel.horizontalCenter
+    margin-right: 8sp
+
+  Label
+    id: skillLabel
+    anchors.bottom: skillProgress.top
+    anchors.left: skillProgress.left
+    font-size: 0.8em
+    font-style: baserounded
+    margin-bottom: 10sp
+    !text: tr('Skill')
+
+  CraftingProgressLabel
+    id: skillProgressLabel
+    text-auto-resize: true
+    anchors.bottom: skillLabel.bottom
+    anchors.left: skillLabel.right
+    margin-left: 5sp
+
+  Label
+    id: skill
+    anchors.top: skillLabel.top
+    anchors.right: skillProgress.right
+    font-size: 0.8em
+    font-style: baserounded
+    text-align: right
+    text-horizontal-auto-resize: true

@@ -1,0 +1,303 @@
+.term-font
+  font-family: Terminus
+  font-size: 12
+
+.term-icon
+  icon-align: topLeft
+  icon-offset-y: 2sp
+  icon-source: ""
+  @custom-state multiline false
+  $!changed multiline:
+    icon-source: @FontAwesome-flat-14-xf105
+  $changed multiline:
+    icon-source: @FontAwesome-flat-14-xf107
+
+BaseLabel < UILabel.term-font
+  text-wrap: true
+  text-auto-resize: true
+  draggable: true
+  phantom: false
+  padding-bottom: 0
+
+  $on:
+    border-width-bottom: 1
+    border-color: white
+    padding-bottom: 2
+
+TerminalLabel < BaseLabel.term-icon
+  text-offset-x: 0
+  $multiline:
+    text-offset-x: 12
+
+PreviewLabel < BaseLabel
+  font-family: Droid Sans
+  font-style: rounded
+  phantom: true
+  opacity: 1e-12
+  maximum-height: 44
+
+  $changed:
+    opacity: 1
+  @transition opacity: 0.5s
+
+PreviewPanel < Panel
+  anchors.fill: terminalWindow
+  margin-left: 6sp
+  margin-right: 6sp
+  margin-bottom: 4sp
+  focusable: false
+  visible: false
+  layout: verticalBox
+    align: bottom
+    spacing: -1sp
+
+TerminalHtmlLabel < UIHtml.term-icon
+  page-auto-resize: true
+  focusable: true
+  padding-bottom: 0
+  draggable: true
+  css: |
+    html {
+      font-family: Terminus;
+      font-size: 12px;
+      display: block;
+      position: relative;
+      white-space: pre-wrap;
+      padding-left: 12px;
+    }
+
+    a:link {
+      text-decoration: underline;
+      cursor: hand;
+    }
+
+    a:hover {
+      background-color: gray;
+    }
+
+  $on:
+    border-width-bottom: 1
+    border-color: white
+    padding-bottom: 2
+  $checked:
+    css: |
+      html {
+        font-family: Droid Sans;
+        font-size: 12px;
+        font-style: rounded;
+        display: block;
+        position: relative;
+        white-space: pre-wrap;
+      }
+
+TerminalButton < UIWidget.hover-hand
+  size: 13 13
+  icon-color: #ddd
+  focusable: false
+
+  $hover:
+    icon-color: #fff
+  @transition icon-color: 0.2s cubic ease-out
+
+TerminalPopupMenu < UIPopupMenu
+  color: #aaaaaa
+  width: 50
+  background-color: #000000ff
+  padding-top: 2
+  padding-bottom: 2
+
+TerminalPopupMenuButton < UIButton
+  height: 18
+  margin-left: 2
+  margin-right: 2
+  text-align: left
+  text-offset: 2 0
+  text-horizontal-auto-resize: true
+
+  color: #aaaaaa
+  background-color: alpha
+
+  $hover !disabled:
+    color: #ffffff
+    background-color: #ffffff44
+
+  $disabled:
+    color: #555555
+
+Terminal < UIWindow
+  id: terminalWindow
+  background-color: #000000
+  opacity: 0.85
+  clipping: true
+  anchors.fill: parent
+  border-width: 0
+  border-color: white
+  $on:
+    border-width: 1
+    border-color: black
+  $on !focus:
+    background-color: #0b0b0b
+
+  @slotRet onEscape true: hide()
+  @transition background-color: 0.3s cubic ease-out
+
+  UILabel.term-font
+    id: titleBar
+    text: Terminal
+    border-width: 1
+    border-color: black
+    color: white
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    background-color: #ffffff11
+    text-align: left
+    text-offset: 4 0
+    height: 18
+    phantom: false
+
+    @slotRet onDoubleClick: popWindow()
+
+  UIScrollArea
+    id: terminalBuffer
+    @bind self: e_terminalBuffer
+    focusable: false
+    anchors.left: parent.left
+    anchors.right: terminalScroll.left
+    anchors.top: terminalScroll.top
+    anchors.bottom: commandSymbolLabel.top
+    layout: verticalBox
+      align: bottom
+    inverted-scroll: true
+    vertical-scrollbar: terminalScroll
+    margin-left: 2
+
+  UIScrollBar
+    id: terminalScroll
+    @bind self: e_terminalScroll
+    anchors.top: titleBar.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 48
+    orientation: vertical
+    pixels-scroll: true
+    width: 16
+    @slot onValueChange: function(...) return onTerminalScrollValueChange(...) end
+    @slot onScrollHeightChange: function(...) return onTerminalScrollHeightChange(...) end
+
+    UIButton
+      id: sliderButton
+      anchors.centerIn: parent
+      background-color: #fff6
+      size: 16 16
+
+      $disabled:
+        background-color: #2226
+
+  UILabel.term-font
+    id: commandSymbolLabel
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-left: 2
+    text: >
+    text-auto-resize: true
+    @field baseFontSize: 12
+
+  UITextEdit.term-font
+    id: commandTextEdit
+    height: 12
+    anchors.bottom: parent.bottom
+    anchors.left: commandSymbolLabel.right
+    anchors.right: parent.right
+    margin-left: 5
+    selection-color: black
+    selection-background-color: white
+    @field baseFontSize: 12
+    @field baseHeight: 12
+
+  TerminalButton
+    id: minimizeButton
+    @bind self: e_minimizeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 3
+    margin-right: 3
+    icon-source: @FontAwesome-blackglowed-13px-xf065
+    tooltip: Maximize (Ctrl+W)
+    @slot onClick: popWindow()
+
+    $checked:
+      icon-source: @FontAwesome-blackglowed-13px-xf066
+      tooltip: Minimize (Ctrl+W)
+
+  TerminalButton
+    id: options
+    !tooltip: 'Options'
+    @bind self: e_terminalOptions
+    anchors.top: parent.top
+    anchors.right: minimizeButton.left
+    margin-top: 3
+    margin-right: 8
+    icon-source: @FontAwesome-blackglowed-13px-xf013
+    @slot onClick: toggleOptions()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-13px-xf013
+    $!on:
+      anchors.right: terminalScroll.left
+
+  TerminalButton
+    id: clear
+    !tooltip: 'Clear (Ctrl+R)'
+    anchors.verticalCenter: options.verticalCenter
+    anchors.right: options.left
+    margin-right: 10
+    icon-source: @FontAwesome-blackglowed-13px-xf1fc
+    @slot onClick: clear()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-13px-xf1fc
+
+  TerminalOptionsPanel
+    @bind self: e_terminalOptionsPanel
+    anchors.top: options.bottom
+    anchors.right: options.left
+    margin: 2
+    visible: false
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    minimum: 62
+    !maximum: math.max(dpunittopixelsrounded('95rh'), 600)
+    bound-widget: parent
+    bound-edge: bottom
+
+  ResizeBorder
+    id: rightResizeBorder
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    minimum: 189
+    !maximum: math.max(dpunittopixelsrounded('95rw'), 1000)
+    bound-widget: parent
+    bound-edge: right
+
+  CombinedResizeBorder
+    id: bottomRightResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: rightResizeBorder
+
+  Label
+    id: scaleValue
+    @bind self: e_scaleValue
+    anchors.top: options.bottom
+    anchors.right: options.right
+    font-family: Terminus
+    font-size: 32px
+    text-auto-resize: true
+    visible: false

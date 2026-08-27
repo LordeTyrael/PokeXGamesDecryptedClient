@@ -1,0 +1,7 @@
+Module
+  name: game_hotkeys
+  sandboxed: true
+  dependencies: [ menu_game, menu_options, game_actionbar, game_pokemoves, game_pokemon ]
+  scripts: [ const, profiles, hotkeys, actions ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,7 @@
+Module
+  name: game_community
+  sandboxed: true
+  scripts: [ const, community ]
+  dependencies: [ menu_game, menu_news, menu_community ]
+  @onLoad: init()
+  @onUnload: terminate()

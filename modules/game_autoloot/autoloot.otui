@@ -1,0 +1,26 @@
+AutoLootItemFade < PlainItem
+  size: 32sp 32sp
+  font-style: baserounded
+  phantom: true
+  free-position: true
+
+AutoLootItem < PlainItem
+  phantom: true
+  item-show-count: false
+  opacity: 0
+  font-auto-resize: true
+  font-size: 0.8em
+  font-style: baserounded
+  text-align: bottomRight
+  @field fontSize: '0.8em'
+
+AutolootPanel < Panel
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  width: 50%
+  margin-top: 15sp
+  layout: flow
+    fit-children: true
+
+  $on:
+    margin-top: 75sp

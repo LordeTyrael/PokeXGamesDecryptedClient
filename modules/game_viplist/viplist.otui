@@ -1,0 +1,199 @@
+VipListLabel < Label.hover-on
+  height: 1.4em
+  phantom: false
+  *!mobile draggable: true
+  font-size: 0.9em
+  font-style: rounded
+  text-align: left
+  text-padding-left: 44sp
+  color: text-light-inactive
+  icon-align: left
+  icon-color: alpha
+  icon-offset-x: 27sp
+  icon-source: @FontAwesome-blackrounded-0.75em-xf111
+  background-color: textlist-row-bg-hover
+  border-color: alpha
+  border-width: 1
+  cursor: hand
+  @field baseTooltip: tr('Message to %s')
+  @field isVipLabel: true
+  @slot onDragEnter: return true
+  @slot onDrop: function(self, widget, mousePos) return widget.isVipLabel end
+  @custom-state categoryHidden false
+  @forward-state categoryHidden
+  @forward-state checked
+
+  $!hover !on:
+    background-color: alpha
+    cursor: none
+  $dragging:
+    border-color: white
+    cursor: sizeall
+  $categoryHidden:
+    icon-offset-x: 24sp
+    text-padding-left: 41sp
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.4s cubic ease-out
+
+  IconButton.hover-parent-on
+    id: editButton
+    size: 1em 1em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    opacity: 1
+    icon-source: @FontAwesome-flat-1em-xf044
+
+    $!hover !on:
+      opacity: 0
+    @slot onClick: showEditWindow(self:getParent())
+
+  ImageFixed
+    id: vipIcon
+    size: 1.25em 1.25em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 6sp
+    icon-align: center
+    icon-size: 1.25em 1.25em
+    icon-color: #2E45AC
+    enabled: false
+    opacity: 1
+    @custom-state categoryHidden false
+    @custom-state isFont false
+
+    $disabled:
+      opacity: 0
+    $categoryHidden:
+      margin-left: 3sp
+    $isFont:
+      icon-size: 1.13em 1.13em
+
+VipListCategory < CategoryButton
+  height: 1.75em
+  draggable: true
+  font-auto-resize: true
+  text-padding-left: 28sp
+  text-padding-right: 45sp
+  font-size: 1em
+  font-style: rounded
+  border-width: 1
+  border-color: alpha
+  @field isVipLabel: true
+  @slot onDrop: function(self, widget, mousePos) return widget.isVipLabel end
+  @slot onSetup: self:child('icon'):setMarginLeft(0)
+  @forward-state on
+
+  $dragging:
+    border-color: white
+    cursor: sizeall
+  @transition border-color: 0.4s cubic ease-out
+
+  Label
+    id: count
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    color: text-light-inactive
+    text-auto-resize: true
+    font-style: rounded
+
+    $on:
+      color: text-light-active
+    $hover:
+      color: text-light-hover
+    @transition color: 0.2s cubic ease-out
+
+VipListWindow < MDIWindow
+  id: vipWindow
+  height: 150sp
+  savable: true
+  content-minimum-height: 36sp
+
+  MDIWindowHeader
+    !text: tr('Friends')
+    icon-source: /assets/images_ui/game/topmenu/viplist
+
+  MDIWindowBody
+    margin-right: -1sp
+    padding: 0sp
+    padding-bottom: 3sp
+
+    Panel
+      id: vipOptions
+      @bind self: e_vipOptions
+      height: 36sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding: 6sp 12sp
+      layout: horizontalBox
+        align: left
+        spacing: 5sp
+
+      $hidden:
+        height: 0
+
+      IconButton
+        id: addFriendButton
+        !tooltip: tr('Add new Friend')
+        size: 24sp 24sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf234
+        @slot onClick: showAddWindow()
+
+      IconButton
+        id: addGroupButton
+        @bind self: e_addGroupButton
+        !tooltip: tr('Add new Group')
+        size: 24sp 24sp
+        margin-left: 5sp
+        icon-source: @FontAwesome-blackrounded-20sp-xf65e
+        @slot onClick: showAddWindow(true)
+
+      IconButton
+        id: autoResizeButton
+        @bind self: e_autoResizeButton
+        !tooltip: tr('Automatically resize window to display friends online')
+        size: 24sp 24sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf338
+        rotation: 0
+        @slot onClick: setResizeWindowToFitOnline(not self:isOn())
+        @custom-state animated
+
+        $on:
+          !tooltip: tr('Disable auto resize')
+          icon-source: @FontAwesome-glowed-18sp-xf338
+          icon-color: white
+        $animated:
+          rotation: 8
+          *accelerated @animation rotation: 200ms -1 alternate
+            - -8
+            - 8
+
+    VerticalScrollBar
+      id: contentsScrollBar
+      @bind self: e_contentsScrollBar
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 2sp 4sp 0sp 4sp
+      step: 1.4em
+      pixels-scroll: true
+      @slot onValueChange: resetLastEditTime()
+
+      $!on:
+        width: 0sp
+
+    ScrollablePanel
+      id: vipListPanel
+      @bind self: e_vipListPanel
+      anchors.top: prev.top
+      anchors.left: parent.left
+      anchors.right: prev.left
+      anchors.bottom: parent.bottom
+      vertical-scrollbar: contentsScrollBar
+      layout: verticalBox
+        align: topLeft
+      @slot onDrop: function(self, widget, mousePos) return widget.isVipLabel end
+      @custom-state categoryHidden false
+      @forward-state categoryHidden

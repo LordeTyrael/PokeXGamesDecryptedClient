@@ -1,0 +1,70 @@
+ShadersComboBox < ComboBox
+
+ShadersComboBoxPopupMenu < ComboBoxPopupMenu
+  __class: UIPopupScrollMenu
+  scroll-area: scrollArea
+  layout: anchor
+    fit-vertical-children: true
+
+  ScrollablePanel
+    id: scrollArea
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: next.left
+    // keep padding without sp, based on the image-border
+    padding: 0 3 2 2
+    maximum-height: 200sp
+    vertical-scrollbar: scrollBar
+    layout: verticalBox
+      align: top
+      fit-children: true
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    // keep margin without sp, based on the image-border
+    margin-bottom: 2
+    step: 28sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0
+      margin-right: 0
+
+ShadersComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+
+ShadersPanel < UIWidget
+  focusable: false
+  phantom: true
+
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 150sp
+  border-color: red
+  border-width: 1sp
+
+  width: 200sp
+  layout: verticalBox
+    fit-children: true
+
+  ShadersComboBox
+    id: mapComboBox
+
+  ShadersComboBox
+    id: creatureComboBox
+
+ShaderParticles < UIParticles
+  anchors.fill: parent
+  auto-resize-ratio: 1
+  visible: false
+  phantom: true
+  clipping: true
+
+ShaderImages < Image
+  anchors.fill: parent
+  image-auto-resize: true
+  visible: false
+  phantom: true

@@ -1,0 +1,283 @@
+SideButton < ToggleCircleButton
+  !width: math.round(dpunittopixels('15sp')) * 2
+  !height: math.round(dpunittopixels('15sp')) * 2
+  phantom: true
+  opacity: 1e-12
+  @slot onClick: function() modules.game_actionbar.toggleActions() end
+  @slot onHoverChange: function(self, hovered) if hovered then startTrackingMouse() end end
+  @transition opacity: 0.2s cubic ease-out
+
+ButtonsPanel < Panel
+  id: buttonsPanel
+  !width: math.round(dpunittopixels('15sp')) * 2 * 2
+  !height: (math.round(dpunittopixels('15sp')) * 2 * 2) + dpunittopixels('3sp')
+  anchors.top: movesWindow.top
+  anchors.right: movesWindow.right
+  *min-sp-scale=1 margin-top: -12sp
+  *min-sp-scale=1 margin-right: -12sp
+  *!min-sp-scale=1 margin-top: -16sp
+  *!min-sp-scale=1 margin-right: -14sp
+  focusable: false
+  @forward-state changed
+  @forward-state checked
+  @forward-state on
+
+  $changed:
+    margin-top: -14sp
+    // keep margin without sp
+    margin-right: 0
+
+  SideButton
+    id: lockButton
+    !tooltip: tr('Lock the position and the ability to drag moves')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 0
+    !icon-source: string.format('@FontAwesome-flat-%s-xf3c1', math.ceil(dpunittopixels('5sp')) * 2 + 1)
+    rotation: 0
+    @slot onClick: toggleLock()
+    @custom-state animated
+
+    $changed:
+      *min-sp-scale=1 margin-right: 10sp
+      *!min-sp-scale=1 margin-right: 8sp
+    $checked:
+      !tooltip: tr('Unlock the position and the ability to drag moves')
+      !icon-source: string.format('@FontAwesome-flat-%s-xf023', math.ceil(dpunittopixels('5sp')) * 2 + 1)
+    $on !disabled:
+      phantom: false
+      opacity: 1
+    $animated:
+      icon-color: pallet-red-idle
+      rotation: 1
+      *accelerated @animation rotation: 200ms -1 alternate
+        - -10
+        - 10
+
+  SideButton
+    id: showActionsButton
+    !tooltip: tr('Show action bar')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    !icon-source: string.format('@FontAwesome-flat-%s-xf062', math.ceil(dpunittopixels('6sp')) * 2 + 1)
+    visible: false
+    @field baseTooltip: tr('Show action bar')
+    @slot onClick: function() modules.game_actionbar.toggleActions() end
+
+    $on !disabled changed:
+      phantom: false
+      opacity: 1
+
+ConditionBar < UIConditionBar.phantom
+  id: pokemonConditionBar
+  anchors.fill: none
+  margin: 0 23sp 2sp 23sp
+  propagate-mouse-event: false
+  visible: false
+  layout: flow
+    align: topLeft
+  @field opacityGroup: 1
+  @custom-state flipped false
+  @forward-state changed
+  @forward-state flipped
+
+MoveItem < UIMove
+  !width: MOVE_SLOT_SIZE
+  !height: MOVE_SLOT_SIZE
+  draggable: true
+  focusable: false
+  border-width: 0
+  cursor: none
+  @custom-state locked
+  @forward-state hover
+  @forward-state checked
+  @forward-state locked
+  @slot onClick: function(self, mousePos, mouseButton) onClickMoveItem(self, mousePos, mouseButton) end
+
+  $hover !on:
+    border-color: white
+    border-width: 1sp
+  $dragging:
+    border-color: pallet-blue-idle
+    border-width: 1sp
+    cursor: sizeall
+
+  Image
+    anchors.fill: parent
+    margin: 1sp
+    background-color: #1118
+    background-border-radius: 12sp
+
+    $hover:
+      background-color: #4448
+
+  UIItem
+    id: displayedItem
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    virtual: true
+    phantom: true
+    item-color: pallet-idle
+    icon-source:
+    on: true
+    @custom-state locked false
+
+    $hover on:
+      item-color: pallet-hover
+    $!on:
+      item-color: pallet-disabled
+    $checked:
+      item-color: #464646
+    $locked:
+      item-color: #464646
+      icon-align: center
+      icon-source: @FontAwesome-blackrounded-16sp-xf30d
+      icon-color: pallet-idle
+    @transition item-color: 0.2s cubic ease-out
+
+  Label
+    id: moveHotkey
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    text-align: bottomRight
+    font-size: 0.75em
+    font-style: rounded
+    text-auto-resize: true
+    phantom: true
+
+    $on:
+      margin-bottom: 0
+    $checked:
+      color: pallet-disabled
+    $changed !checked:
+      color: #888
+      *accelerated @animation color: 250ms -1 alternate
+        - white
+        - #888
+
+  ProgressRect
+    id: progressRect
+    anchors.fill: displayedItem
+    percent: 100
+    background-color: #0008
+    @field baseBackgroundColor: '#0008'
+
+MovesWindow < UIWindow
+  id: movesWindow
+  anchors.fill: none
+  // keep without sp
+  !minimum-width: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '11sp' or '7sp')) * 2
+  !minimum-height: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '11sp' or '7sp')) * 2
+  margin-bottom: 0
+  focusable: false
+  visible: false
+  free-position: true
+  image-color: alpha
+  *min-sp-scale=1 padding: 0sp 14sp 0sp 14sp
+  *min-sp-scale=1 image-source: /assets/images_ui/elipse_panel
+  *min-sp-scale=1 image-border: 29
+  *!min-sp-scale=1 padding: 0sp 12sp 0sp 12sp
+  *!min-sp-scale=1 image-source: /assets/images_ui/elipse_panel_small
+  *!min-sp-scale=1 image-border: 19
+  layout: anchor
+    fit-children: true
+  @field opacityGroup: 1
+  @slot onHoverChange: function(...) onWindowHoverChange(...) end
+  @slot onDragLeave: function(...) onWindowDragLeave(...) end
+  @slot onMouseUp: return true
+  @forward-state on
+
+  $on:
+    image-color: panel-image-idle
+  $checked:
+    *min-sp-scale=1 padding: 12sp 0sp 12sp 0sp
+    *!min-sp-scale=1 padding: 9sp 0sp 9sp 0sp
+  $changed:
+    // keep margin without sp
+    !minimum-height: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '7sp' or '8sp')) * 2
+    margin-bottom: 1
+    free-position: false
+    *min-sp-scale=1 padding: 4sp 38sp 0sp 34sp
+    *min-sp-scale=1 image-source: /assets/images_ui/pokemoves_merged
+    *min-sp-scale=1 image-border: 25 46 25 46
+    *!min-sp-scale=1 padding: 3 34sp 0sp 30sp
+    *!min-sp-scale=1 image-source: /assets/images_ui/pokemoves_merged_small
+    *!min-sp-scale=1 image-border: 17 32 20 32
+  @transition image-color: 0.2s cubic ease-out
+
+  UIWidget.phantom
+    id: orderPanel
+    @bind self: e_orderPanel
+    !width: dpunittopixels('48sp')
+    !height: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '11sp' or '7sp')) * 2
+    anchors.fill: none
+    margin-top: 0
+    margin-left: 0
+    opacity: 1e-12
+    @forward-state checked
+
+    $on:
+      opacity: 1.0
+    $checked:
+      !width: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '11sp' or '7sp')) * 2
+      !height: dpunittopixels('48sp')
+    $changed:
+      !height: MOVE_SLOT_SIZE + math.round(dpunittopixels(DPUnit.getGlobalSPScale() >= 1 and '5sp' or '6sp')) * 2
+    $hidden:
+      size: 0 0
+    $hidden changed:
+      margin-left: 3sp
+    $hidden !checked !changed:
+      margin-left: 2sp
+    $hidden checked !changed:
+      margin-top: 1sp
+    @transition opacity: 0.2s cubic ease-out
+
+    UIWidget
+      id: pokemonOrder
+      @bind self: e_pokemonOrder
+      size: 32sp 32sp
+      anchors.fill: none
+      !tooltip: tr('Order Pokémon')
+      icon-source: /assets/images_ui/game/pokemon/order
+      icon-color: pallet-idle
+      icon-size: 32sp 32sp
+      @field baseTooltip: tr('Order Pokémon') .. '%s'
+      @slot onClick: g_gameActions.startUseWith(g_localPlayer:getInventoryItem(Slots.Order))
+
+      $hover:
+        icon-color: pallet-hover
+      @transition icon-color: 0.2s cubic ease-out
+
+    VerticalSeparator
+      id: pokemonOrderSeparator
+      size: 4sp 38sp
+      @bind self: e_pokemonOrderSeparator
+      anchors.fill: none
+      margin-top: 0
+      margin-left: 4sp
+      image-border-left: 0
+      image-border-right: 0
+
+      $checked:
+        size: 38sp 2sp
+        margin-top: 6sp
+        margin-left: 0
+        image-source: /assets/images_ui/separator_horizontal
+
+  UIMoveBar
+    id: movesBar
+    @bind self: e_movesBar
+    anchors.fill: none
+    focusable: false
+    phantom: true
+    opacity: 1e-12
+    layout: horizontalBox
+      align: left
+      fit-children: true
+    @slot onMoveDragLocked: onMoveDragLocked()
+    @repeat 15 MoveItem
+
+    $on:
+      opacity: 1.0
+    @transition opacity: 0.2s cubic ease-out

@@ -1,0 +1,264 @@
+Font
+  family: FontAwesome
+  styles:
+    normal:
+      file: fa-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    flat:
+      file: fa-solid-900.ttf
+      icon-mode: true
+    glowed:
+      file: fa-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    blackglowed:
+      file: fa-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #0008
+    blackrounded:
+      file: fa-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    rounded:
+      file: fa-solid-900.ttf
+      outline-width: 0.05
+      outline-color: #666
+    shadowed:
+      file: fa-solid-900.ttf
+      glow-width: 0.06
+      glow-color: #000
+      glow-offset: 2 2
+
+    brand:
+      file: fa-brands-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    brandflat:
+      file: fa-brands-400.ttf
+      icon-mode: true
+    brandglowed:
+      file: fa-brands-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    brandblackglowed:
+      file: fa-brands-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #0008
+    brandblackrounded:
+      file: fa-brands-400.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    brandrounded:
+      file: fa-brands-400.ttf
+      outline-width: 0.05
+      outline-color: #666
+    brandshadowed:
+      file: fa-brands-400.ttf
+      glow-width: 0.06
+      glow-color: #000
+      glow-offset: 2 2
+
+    regular:
+      file: fa-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    regularflat:
+      file: fa-regular-400.ttf
+      icon-mode: true
+    regularglowed:
+      file: fa-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    regularblackglowed:
+      file: fa-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #0008
+    regularblackrounded:
+      file: fa-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    regularwhiterounded:
+      file: fa-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff
+    regularrounded:
+      file: fa-regular-400.ttf
+      outline-width: 0.05
+      outline-color: #666
+    regularshadowed:
+      file: fa-regular-400.ttf
+      glow-width: 0.06
+      glow-color: #000
+      glow-offset: 2 2
+
+    light:
+      file: fa-light-300.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    lightflat:
+      file: fa-light-300.ttf
+      icon-mode: true
+    lightglowed:
+      file: fa-light-300.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    lightblackglowed:
+      file: fa-light-300.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #0008
+    lightblackrounded:
+      file: fa-light-300.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    lightrounded:
+      file: fa-light-300.ttf
+      outline-width: 0.05
+      outline-color: #666
+    lightshadowed:
+      file: fa-light-300.ttf
+      glow-width: 0.06
+      glow-color: #000
+      glow-offset: 2 2
+
+    thin:
+      file: fa-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    thinflat:
+      file: fa-thin-100.ttf
+      icon-mode: true
+    thinglowed:
+      file: fa-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    thinblackglowed:
+      file: fa-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #0008
+    thinblackrounded:
+      file: fa-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    thinrounded:
+      file: fa-thin-100.ttf
+      outline-width: 0.05
+      outline-color: #666
+    thinshadowed:
+      file: fa-thin-100.ttf
+      glow-width: 0.06
+      glow-color: #000
+      glow-offset: 2 2
+
+    sharp_normal:
+      file: fa-sharp-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    sharp_flat:
+      file: fa-sharp-solid-900.ttf
+      icon-mode: true
+    sharp_glowed:
+      file: fa-sharp-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    sharp_blackrounded:
+      file: fa-sharp-solid-900.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    sharp_rounded:
+      file: fa-sharp-solid-900.ttf
+      outline-width: 0.05
+      outline-color: #666
+
+    sharp_regular:
+      file: fa-sharp-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    sharp_regular_flat:
+      file: fa-sharp-regular-400.ttf
+      icon-mode: true
+    sharp_regular_glowed:
+      file: fa-sharp-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    sharp_regular_blackrounded:
+      file: fa-sharp-regular-400.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    sharp_regular_rounded:
+      file: fa-sharp-regular-400.ttf
+      outline-width: 0.05
+      outline-color: #666
+
+    sharp_light:
+      file: fa-sharp-light-300.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    sharp_light_flat:
+      file: fa-sharp-light-300.ttf
+      icon-mode: true
+    sharp_light_glowed:
+      file: fa-sharp-light-300.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    sharp_light_blackrounded:
+      file: fa-sharp-light-300.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    sharp_light_rounded:
+      file: fa-sharp-light-300.ttf
+      outline-width: 0.05
+      outline-color: #666
+
+    sharp_thin:
+      file: fa-sharp-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #888
+    sharp_thin_flat:
+      file: fa-sharp-thin-100.ttf
+      icon-mode: true
+    sharp_thin_glowed:
+      file: fa-sharp-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.03
+      outline-color: #fff8
+    sharp_thin_blackrounded:
+      file: fa-sharp-thin-100.ttf
+      icon-mode: true
+      outline-width: 0.1
+      outline-color: #0008
+    sharp_thin_rounded:
+      file: fa-sharp-thin-100.ttf
+      outline-width: 0.05
+      outline-color: #666

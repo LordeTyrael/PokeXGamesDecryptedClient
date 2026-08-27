@@ -1,0 +1,70 @@
+Particle
+  name: fog
+  duration: 5.0
+  min-position-radius: 200
+  max-position-radius: 1000
+  min-position-angle: 0
+  max-position-angle: 360
+  velocity: 0
+  colors:
+    - 0.0 ; #000000
+    - 2.5 ; #444444
+    - 5.0 ; #000000
+  sizes:
+    - 0.0 ; 256 256
+    - 5.0 ; 512 512
+  texture: /particles/fog_purple
+  composition-mode: addition
+
+Particle
+  name: fogp1
+  duration: 5.0
+  min-position-radius: 200
+  max-position-radius: 1000
+  min-position-angle: 0
+  max-position-angle: 360
+  min-velocity: 25
+  max-velocity: 55
+  sizes:
+    - 0.0 ; 0 0
+    - 2.5 ; 8 8
+    - 5.0 ; 0 0
+  texture: /particles/particle_purple
+  composition-mode: addition
+Particle
+  name: fogp2
+  duration: 5.0
+  min-position-radius: 200
+  max-position-radius: 1000
+  min-position-angle: 0
+  max-position-angle: 360
+  min-velocity: 25
+  max-velocity: 55
+    - 5.0 ; #000000
+  sizes:
+    - 0.0 ; 0 0
+    - 2.5 ; 16 16
+    - 5.0 ; 0 0
+  texture: /particles/particle_purple
+  composition-mode: addition
+
+Effect
+  name: logo-effect
+
+  System
+    position: 0 0
+    start-time: 2.5
+
+    Emitter
+      burst-rate: 15
+      burst-count: 1
+      particle-type: fog
+
+    Emitter
+      burst-rate: 5
+      burst-count: 1
+      particle-type: fogp1
+    Emitter
+      burst-rate: 5
+      burst-count: 1
+      particle-type: fogp2

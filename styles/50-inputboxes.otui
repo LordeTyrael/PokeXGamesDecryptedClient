@@ -1,0 +1,70 @@
+InputBoxLabel < Label
+  text-wrap: true
+  text-vertical-auto-resize: true
+  text-align: left
+
+InputBoxHtmlLabel < Html
+  page-vertical-auto-resize: true
+
+InputBoxLineEdit < LineEdit
+  text-padding-left: 15sp
+
+InputBoxTextEdit < MultilineTextEdit
+  text-wrap: true
+
+InputBoxSpinBox < SpinBox
+
+InputBoxCheckBox < CheckBox
+
+InputBoxVerticalScrollBar < VerticalScrollBar
+  id: inputScroll
+  step: 30sp
+
+InputBoxVerticalScrollablePanel < ScrollablePanel
+  id: inputPanel
+  vertical-scrollbar: inputScroll
+  maximum-height: 400sp
+  layout: verticalBox
+    align: topLeft
+    fit-children: true
+    spacing: 4sp
+
+InputBoxScrollPanel < Panel
+  id: scrollPanel
+  width: 350sp
+  layout: anchor
+    fit-vertical-children: true
+
+  InputBoxVerticalScrollBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+  InputBoxVerticalScrollablePanel
+    anchors.top: parent.top
+    anchors.right: prev.left
+    anchors.left: parent.left
+
+InputBoxComboBox < TextScrollComboBox
+InputBoxComboBoxPopupMenu < ScrollComboBoxPopupMenu
+InputBoxComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+InputBoxComboBoxPopupMenuShortcutLabel < ComboBoxPopupMenuShortcutLabel
+
+InputBoxButton < BlueSmallButton
+  margin-left: 10sp
+
+InputBoxButtonsPanel < Panel
+  height: 38sp
+  margin-top: 4sp
+  focusable: false
+  layout: horizontalBox
+    align: center
+    spacing: 10sp
+
+InputBox < MainWindowHeadless
+  __class: UIInputBox
+  width: 350sp
+  padding-top: 40sp
+  layout: verticalBox
+    fit-children: true
+    align: topLeft
+    spacing: 4sp

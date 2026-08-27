@@ -1,0 +1,184 @@
+MentoringStudentItem < ImageFixed
+  size: 28sp 28sp
+  phantom: false
+  draggable: true
+  cursor: none
+  @slot onDrop: return true
+  @field isPokemonSlot: true
+
+  $hover !dragging:
+    cursor: hand
+
+  $dragging:
+    cursor: sizeall
+
+MentoringStudentPortraitMini < MentoringStudentItem
+  free-position: true
+  @slot onDrop: return false
+  @field isPokemonSlot: false
+
+StudentDragCreature < UIOutfit
+  size: 32sp 32sp
+  free-position: true
+  phantom: true
+  focusable: false
+
+StudentMiniPanelLabel < Label
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-right: 4sp
+  margin-left: 4sp
+  text-align: center
+  font-size: 0.75em
+  font-style: rounded
+  font-auto-resize: true
+
+MentoringStudentMiniPanel < Panel
+  id: mentoringStudentMiniPanel
+  size: 80sp 40sp
+  free-position: true
+  image-color: #888888
+
+  StudentMiniPanelLabel
+    id: name
+    anchors.top: parent.top
+    text-auto-resize: false
+    margin-top: 5sp
+    font-auto-resize: true
+
+  StudentMiniPanelLabel
+    id: chance
+    anchors.top: prev.bottom
+    margin-top: 2sp
+    color: green
+
+MentoringStudentEmptyPanel < BorderedTextHandButton
+  height: 96sp
+  !text: tr('Recruit Student')
+  padding: 5sp
+  border-width: 1sp
+  border-color: #333
+  text-padding: 0 10sp
+  text-wrap: true
+  @slot onClick: sendRecruitStudent(self.studentId)
+
+  $hover:
+    font-size: 1.25em
+
+  @transition font-size: 0.2s cubic ease-out
+
+MentoringStudentLockedPanel < Panel
+  height: 96sp
+  padding: 5sp
+  border-width: 1sp
+  border-color: #333
+  font-style: bold
+  text-padding: 0 10sp
+  text-wrap: true
+  //image-source: images/students/cards_default
+
+MentoringStudentPanel < Panel
+  height: 96sp
+  image-color: #444
+  icon-color: alpha
+  icon-source: images/star
+  icon-offset: -30sp -25sp
+  draggable: true
+  phantom: false
+  cursor: none
+
+  $checked:
+    icon-color: white
+  $dragging:
+    cursor: sizeall
+
+  UIOutfit
+    id: outfit
+    size: 64sp 64sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: pokemon1.right
+    margin-left: 5sp
+    phantom: true
+
+  ToggleIconButton
+    id: lockButton
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 10sp
+    icon-source: @FontAwesome-flat-16sp-xf09c
+    !tooltip: tr('Students cannot be dismissed if the lock is closed')
+    @slot onClick: lockStudent(self)
+
+    $on:
+      icon-source: @FontAwesome-flat-16sp-xf023
+
+  Label
+    id: name
+    anchors.left: outfit.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 20sp
+    margin-right: 5sp
+    font-size: 1.2em
+    font-style: rounded
+    text-auto-resize: true
+    text-align: center
+    color: #dddddd
+
+  Label
+    id: level
+    anchors.left: outfit.right
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-right: 5sp
+    text-auto-resize: true
+    text-align: center
+    font-style: rounded
+    color: #dddddd
+
+  ThinProgressBar
+    id: experience
+    width: 100sp
+    anchors.top: prev.bottom
+    anchors.left: outfit.right
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-left: 5sp
+    margin-right: 5sp
+    font-size: 0.75em
+
+  MentoringStudentItem
+    id: pokemon1
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 5sp
+
+  MentoringStudentItem
+    id: pokemon2
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 5sp
+
+  MentoringStudentItem
+    id: pokemon3
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-bottom: 5sp
+    margin-left: 5sp
+
+  Panel
+    id: inMission
+    !text: tr('In a mission')
+    phantom: false
+    anchors.fill: parent
+    visible: false
+    background-color: #000000cc
+
+  Panel
+    id: capturing
+    phantom: false
+    anchors.fill: parent
+    visible: false
+    background-color: #000000cc

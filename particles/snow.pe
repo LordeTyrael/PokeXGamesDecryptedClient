@@ -1,0 +1,66 @@
+Particle
+  name: snow-particle
+
+  duration: 5
+  min-position-radius: 0
+  max-position-radius: 1000
+  min-position-angle: 180
+  max-position-angle: 360
+  min-velocity: 50
+  max-velocity: 300
+  min-velocity-angle: 240
+  max-velocity-angle: 315
+  acceleration: 0
+  colors:
+    - 0.0  ; #ffffff00
+    - 0.5  ; #ffffffff
+    - 1.0  ; #ffffffff
+    - 5.0 ; #ffffff00
+  sizes:
+    - 0 ; 30 30
+  texture: /particles/particle3
+  composition-mode: normal
+
+Particle
+  name: snow2-particle
+
+  duration: 5
+  min-position-radius: 0
+  max-position-radius: 2000
+  min-position-angle: 180
+  max-position-angle: 360
+  min-velocity: 50
+  max-velocity: 300
+  min-velocity-angle: 240
+  max-velocity-angle: 315
+  acceleration: 0
+  colors:
+    - 0.0  ; #ffffff00
+    - 0.5  ; #ffffffff
+    - 1.0  ; #ffffffff
+    - 5.0 ; #ffffff00
+  sizes:
+    - 0 ; 60 60
+  texture: /particles/particle3
+  composition-mode: normal
+
+Effect
+  name: snow-effect
+  description: Show effect
+
+  System
+    position: 0 0
+
+    Emitter
+      duration: 0
+      position: 0 500
+      burst-rate: 70
+      burst-count: 1
+      particle-type: snow-particle
+
+    Emitter
+      duration: 0
+      position: 0 500
+      burst-rate: 10
+      burst-count: 1
+      particle-type: snow2-particle

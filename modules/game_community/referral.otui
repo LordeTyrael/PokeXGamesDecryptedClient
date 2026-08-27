@@ -1,0 +1,75 @@
+ReferralWindow < MainWindowHeadless
+  !text: tr('Referral')
+  size: 550sp 400sp
+  visible: false
+  @slot onEnter: confirmReferral()  return true
+  @slot onEscape: closeReferralWindow()
+
+  UIWidget
+    id: trainerImage
+    width: 150sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: accept.top
+    margin-bottom: 10sp
+    image-source: images/trainer
+    image-aspect-ratio: keep
+
+  Panel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    layout: anchor
+      fit-vertical-children: true
+
+    Label
+      id: text
+      !text: tr('Welcome to PokeXGames! We would like to know a little more about you before you continue on your journey. \n\nDid any of your friends recommend you to play?')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-vertical-auto-resize: true
+      text-wrap: true
+      text-align: justify
+
+    Label
+      id: informCharacterLabel
+      !text: tr('Please let us know the name of one of their characters.')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      text-vertical-auto-resize: true
+      text-wrap: true
+
+    LineEdit
+      id: referralLineEdit
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 10sp
+      !placeholder: tr('Character Name')
+
+  BlueSmallButton
+    id: accept
+    !text: tr('Confirm')
+    anchors.horizontalCenter: parent.horizontalGrid-1/4
+    anchors.bottom: parent.bottom
+    margin-right: 15sp
+    @slot onClick: confirmReferral()
+
+  BlueSmallButton
+    id: later
+    !text: tr('Later')
+    anchors.horizontalCenter: parent.horizontalGrid-2/4
+    anchors.bottom: prev.bottom
+    @slot onClick: emit(self:getParent(), 'onEscape')
+
+  SmallButton
+    id: nope
+    !text: tr('No, thanks')
+    anchors.horizontalCenter: parent.horizontalGrid-3/4
+    anchors.bottom: prev.bottom
+    margin-left: 15sp
+    @slot onClick: ignoreReferral()

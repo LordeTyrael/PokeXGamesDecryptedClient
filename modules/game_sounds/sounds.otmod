@@ -1,0 +1,16 @@
+Module
+  name: game_sounds
+  sandboxed: true
+  dependencies: [ menu_options ]
+  scripts:
+    - config/attacks
+    - config/compat
+    - config/effects
+    - config/missiles
+    - config/musics
+    - config/talks
+    - config/textMessages
+    - const
+    - sounds
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,30 @@
+﻿-- chunkname: @/assets/modules/game_npctrade/const.klua
+
+e_quickSellBlockedItems = {
+	[25668] = true,
+	[38602] = true,
+	[16275] = true,
+	[26241] = true,
+	[25667] = true,
+	[16273] = true,
+	[16274] = true,
+	[26240] = true,
+	[40664] = true,
+	[18758] = true,
+	[16277] = true,
+	[39561] = true,
+	[16276] = true,
+	[16272] = true,
+	[47419] = true,
+	[47991] = true,
+	[47420] = true,
+	[40666] = true,
+	[47708] = true,
+	[47957] = true,
+	[44071] = true,
+	[16271] = true,
+	[48097] = true,
+	[16392] = true,
+	[39938] = true,
+	[38604] = true
+}

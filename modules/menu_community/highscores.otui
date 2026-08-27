@@ -1,0 +1,248 @@
+HighscoresComboBox < PlainComboBox
+  height: 3.3em
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: prev.left
+  icon-offset-x: 0.75em
+  font-size: 1.3em
+  text-horizontal-auto-resize: true
+  text-padding-left: 3.75em
+  text-padding-right: 0.75em
+  @field minWidth: '8.5em'
+  @slot onOptionEdit: Highscores.onComboChange()
+  @slot onOnState: function(...) onFilterOnState(...) end
+  @slot onDisplayComboBoxMenu: function(...) onFilterDisplayComboBoxMenu(...) end
+
+HighscoresComboBoxPopupMenu < PlainComboBoxPopupMenu
+HighscoresComboBoxPopupMenuButton < PlainComboBoxPopupMenuButton
+
+HighscoresFilters < Panel
+  id: highscoresFilters
+  anchors.fill: parent
+  visible: false
+
+  HighscoresComboBox
+    id: categoryCombo
+    anchors.right: parent.right
+    margin-right: 16%
+    icon-source: @FontAwesome-blackglowed-2.1em-xf080
+    @field minWidth: '10.5em'
+
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf080
+
+  HighscoresComboBox
+    id: clanCombo
+    icon-source: @FontAwesome-blackglowed-2.1em-xf005
+
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf005
+
+  HighscoresComboBox
+    id: worldCombo
+    icon-source: @FontAwesome-blackglowed-2.1em-xf0ac
+    @field minWidth: '7em'
+
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf0ac
+
+TableRow < UIWidget
+  height: 53sp
+  border-color: pallet-blue-hover
+  border-width: 1sp
+  cursor: hand
+  @forward-state focus
+
+  $alternate:
+    background-color: #0004
+  $!on !hover:
+    border-color: alpha
+    cursor: none
+  @transition border-color: 0.2s cubic ease-out
+
+TableHeader < Panel
+  height: 50sp
+  focusable: false
+
+TableLabel < Label
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  color: text-light-idle
+  font-size: 1.2em
+  font-style: normal
+  text-align: center
+
+  $focus:
+    color: text-light-focus
+    font-size: 1.4em
+    font-style: bold
+  $on:
+    color: text-light-hover
+  @transition font-size: 0.2s cubic ease-out
+
+TableHeaderLabel < TableLabel
+  color: table-header-text-idle
+  font-size: 1.3em
+
+HighscoresTableContentRow < TableRow.hover-on
+  TableLabel
+    id: position
+    anchors.left: parent.horizontalGrid-0/11
+    anchors.right: parent.horizontalGrid-2/11
+    image-source: /assets/images_ui/game/medal
+    image-color: alpha
+    image-size: 28sp 36sp
+
+  TableLabel.hover-parent-on
+    id: clan
+    anchors.left: parent.horizontalGrid-2/11
+    anchors.right: parent.horizontalGrid-4/11
+    phantom: false
+    icon-align: center
+    icon-color: pallet-idle
+    icon-size: 40sp 40sp
+
+    $focus:
+      icon-color: pallet-focus
+
+  TableLabel
+    id: name
+    anchors.left: parent.horizontalGrid-4/11
+    anchors.right: parent.horizontalGrid-7/11
+
+  TableLabel
+    id: world
+    anchors.left: parent.horizontalGrid-7/11
+    anchors.right: parent.horizontalGrid-9/11
+
+  TableLabel
+    id: value
+    anchors.left: parent.horizontalGrid-9/11
+    anchors.right: parent.horizontalGrid-11/11
+
+HighscoresTab < TabContent.focus-fade.sound-transition-01-focus-out
+  id: highscores
+  anchors.fill: parent
+
+  FlatHeadPanel.on-fade-in
+    id: highscoresPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.horizontalGrid-6/9
+    margin-top: 5%
+    margin-left: 5%
+    margin-bottom: 5%
+
+    TableHeader
+      id: highscoresHeader
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: highscoresScroll.left
+
+      TableHeaderLabel
+        text: #
+        anchors.left: parent.horizontalGrid-0/11
+        anchors.right: parent.horizontalGrid-2/11
+
+      TableHeaderLabel
+        !text: tr('Clan')
+        anchors.left: parent.horizontalGrid-2/11
+        anchors.right: parent.horizontalGrid-4/11
+
+      TableHeaderLabel
+        !text: tr('Name')
+        anchors.left: parent.horizontalGrid-4/11
+        anchors.right: parent.horizontalGrid-7/11
+
+      TableHeaderLabel
+        !text: tr('World')
+        anchors.left: parent.horizontalGrid-7/11
+        anchors.right: parent.horizontalGrid-9/11
+
+      TableHeaderLabel
+        id: value
+        !text: tr('Value')
+        anchors.left: parent.horizontalGrid-9/11
+        anchors.right: parent.horizontalGrid-11/11
+        font-auto-resize: true
+
+    ScrollablePanel
+      id: highscoresContentPanel
+      anchors.top: next.top
+      anchors.left: parent.left
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      vertical-scrollbar: highscoresScroll
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: highscoresScroll
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 50sp
+      step: 53sp
+
+      $!on:
+        width: 0
+
+  FlatPanel.on-fade-in
+    id: highscoresPlayerPanel
+    size: 22% 70%
+    minimum-size: 250sp 350sp
+    maximum-size: 350sp 455sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: parent.right
+    margin-right: 8%
+    focusable: false
+    icon-source: /assets/images_ui/game/medal
+    icon-align: topLeft
+    icon-color: alpha
+    icon-offset: 20sp -10sp
+    icon-size: 63sp 84sp
+    @forward-state checked
+
+    Label.h1
+      id: name
+      height: 3em
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 5sp 15sp 0sp 15sp
+      font-auto-resize: true
+      font-style: bold
+      text-align: center
+
+      $checked:
+        margin: 5sp 60sp 0sp 60sp
+
+    RelativeAvatarCircle
+      id: avatar
+      height: 38%
+      minimum-height: 85sp
+      maximum-height: 170sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 1.5%
+
+    Label.h4
+      id: clan
+      anchors.top: avatar.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: openButton.top
+      phantom: false
+      icon-align: left
+      icon-size: 40sp 40sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      text-padding-left: 50sp
+
+    BlueButton.h4
+      id: openButton
+      !text: tr('Profile')
+      size: 60% 15%
+      maximum-size: 222sp 63sp
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-bottom: 3%

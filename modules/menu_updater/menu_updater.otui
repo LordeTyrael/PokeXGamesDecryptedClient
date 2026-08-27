@@ -1,0 +1,98 @@
+InfoLabel < Label.visible-fade
+  height: 26sp
+  margin-top: 5sp
+  *!mobile font-style: baserounded
+  text-align: left
+  text-padding-left: 30sp
+  icon-align: left
+  text-horizontal-auto-resize: true
+  @custom-state reduced false
+
+  $reduced:
+    font-style: normal
+
+Menu < Panel.on-fade
+  id: menu_updater
+  anchors.fill: parent
+  margin: 40sp 20sp
+  focusable: false
+  @custom-state reduced false
+  @forward-state reduced
+
+  ResizableLabel
+    id: desc
+    !text: tr('Updating')
+    anchors.horizontalCenter: parent.horizontalCenter
+    *!mobile anchors.bottom: next.top
+    *!mobile margin-bottom: 50sp
+    *!mobile font-size: 1.65em
+    *!mobile font-style: rounded
+    *mobile anchors.top: next.bottom
+    *mobile margin-top: 10sp
+    *mobile font-size: 1em
+    @custom-state reduced false
+
+    *!mobile $reduced:
+      font-size: 1em
+      font-style: normal
+      margin-bottom: 10sp
+
+  *!mobile UIProgressCircle
+    id: progress
+    size: 256sp 256sp
+    anchors.centerIn: parent
+    margin-right: 100sp
+    font-size: 1.8em
+    font-style: baserounded
+    *shader progress-shader: articles/updater.frag
+    stroke-border-width: 20
+    stroke-width: 15
+    @custom-state reduced false
+
+    $reduced:
+      size: 240p 240sp
+      *shader font-style: normal
+      stroke-border-width: 18
+      stroke-width: 13
+
+  *mobile LoadProgressBar
+    id: progress
+    anchors.centerIn: parent
+    percent: 0
+
+  InfoLabel
+    id: files
+    *!mobile anchors.left: progress.right
+    *!mobile anchors.top: progress.top
+    *!mobile margin-left: 10sp
+    *mobile anchors.top: progress.bottom
+    *mobile anchors.left: progress.left
+    *mobile margin-left: 155sp
+    margin-top: 45sp
+    icon-source: @FontAwesome-normal-20sp-xf15b
+    icon-offset-x: 2sp
+
+  InfoLabel
+    id: size
+    width: 1
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    *!mobile margin-top: 20sp
+    *mobile margin-top: 10sp
+    icon-source: @FontAwesome-normal-20sp-xf07b
+
+  InfoLabel
+    id: speed
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    *!mobile margin-top: 20sp
+    *mobile margin-top: 10sp
+    icon-source: @FontAwesome-normal-20sp-xf019
+
+  InfoLabel
+    id: eta
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    *!mobile margin-top: 20sp
+    *mobile margin-top: 10sp
+    icon-source: @FontAwesome-normal-20sp-xf017

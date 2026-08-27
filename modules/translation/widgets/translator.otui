@@ -1,0 +1,192 @@
+TranslatorPanel < TranslationPanel
+  FlatPanel
+    anchors.fill: parent
+    padding: 6sp
+    margin: 6sp
+
+    Label
+      !text: tr('Source text')
+      font-style: bold
+      anchors.top: parent.top
+      anchors.left: parent.left
+      text-horizontal-auto-resize: true
+
+    Panel
+      id: buttonPanel
+      height: 32sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.right: next.left
+      margin-top: -6sp
+      margin-left: 6sp
+      layout: horizontalBox
+        align: left
+        spacing: 6sp
+
+      UIButton.hover-hand
+        @bind self: e_ignoredPhraseIconButton
+        size: 32sp 32sp
+        !tooltip: tr('This phrase is on the ignored phrases list.')
+        icon-source: @FontAwesome-rounded-20sp-xf070
+        icon-color: #ff7a5d
+        visible: false
+
+      UIButton.hover-hand
+        id: googleTranslateButton
+        @bind self: e_googleTranslateButton
+        size: 32sp 32sp
+        !tooltip: tr('Google Translate')
+        icon-source: @FontAwesome-rounded-24sp-xf1ab
+        icon-color: #4b8bf5
+        @slot onClick: _onGoogleTranslate()
+
+      UIButton.hover-hand
+        id: chatGPTTranslateButton
+        @bind self: e_chatGPTTranslateButton
+        size: 32sp 32sp
+        !tooltip: tr('ChatGPT Translate')
+        icon-source: @FontAwesome-rounded-20sp-xe1ec
+        icon-color: #4b8bf5
+        @slot onClick: _onChatGPTTranslate()
+
+      UIButton.hover-hand
+        @bind self: e_reportSpellingButton
+        id: openSourceButton
+        size: 32sp 32sp
+        !tooltip: tr('Report Spelling')
+        icon-source: @FontAwesome-rounded-20sp-xf0a1
+        icon-color: #ff7a5d
+        visible: false
+        @slot onClick: _onReportSpelling()
+
+      UIButton.hover-hand
+        @bind self: e_fixedSpellingButton
+        id: openSourceButton
+        size: 32sp 32sp
+        !tooltip: tr('Fix available! Click to preview. Ctrl+O to open file and Ctrl+V to paste it.')
+        icon-source: @FontAwesome-rounded-20sp-x21
+        icon-color: #ff7a5d
+        visible: false
+        @slot onClick: showPreview()
+
+      UIWidget.hover-hand
+        id: ignorePhraseButton
+        @bind self: e_ignorePhraseButton
+        size: 24sp 24sp
+        icon-source: @FontAwesome-rounded-20sp-x2b
+        icon-color: #ff7a5d
+        opacity: 0.0
+        !tooltip: tr('Add to Ignored Phrases')
+        @slot onClick: ignorePhrase()
+        $changed:
+          opacity: 1.0
+
+    UIButton.hover-hand
+      id: deletePhraseButton
+      @bind self: e_deletePhraseButton
+      size: 32sp 32sp
+      !tooltip: tr('Delete phrase')
+      anchors.top: parent.top
+      anchors.right: parent.right
+      icon-source: @FontAwesome-rounded-24sp-xf00d
+      icon-color: #ff7a5d
+      margin-top: -6sp
+      visible: false
+      @slot onClick: _onDeletePhrase()
+
+    TextEdit
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: next.top
+      margin-bottom: 6sp
+      @bind self: e_phraseText
+      height: 80sp
+      editable: false
+      background-color: alpha
+      multiline: true
+      text-wrap: true
+      color: #aaaaaa
+      @slot onMouseDown: function(...) return _onSelectTextMouseDown(...) end
+
+    Label
+      id: translationLabel
+      @bind self: e_translationLabel
+      anchors.top: parent.verticalCenter
+      anchors.left: parent.left
+      margin-top: 6sp
+      text-auto-resize: true
+      font-style: bold
+      opacity: 1.0
+
+      $changed:
+        opacity: 0.0
+
+    UIButton.hover-hand
+      id: synonymButton
+      @bind self: e_synonymButton
+      size: 32sp 32sp
+      !tooltip: tr('Synonyms')
+      anchors.top: prev.top
+      anchors.left: prev.right
+      icon-source: @FontAwesome-rounded-16sp-xe65d
+      icon-color: #4b8bf5
+      margin-top: -6sp
+      margin-left: 6sp
+      @slot onClick: _onSynonym()
+
+    UIButton.hover-hand
+      id: infoButton
+      @bind self: e_translatorInfoButton
+      size: 32sp 32sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      icon-source: @FontAwesome-rounded-16sp-xf05a
+      icon-color: #4b8bf5
+      visible: false
+
+    Label
+      id: errorLabel
+      @bind self: e_errorLabel
+      anchors.top: prev.top
+      anchors.left: parent.left
+      text-auto-resize: true
+      font-style: bold
+
+    UIWidget.hover-hand
+      id: iconError
+      @bind self: e_errorIcon
+      size: 24sp 24sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-top: -12sp
+      margin-left: 4sp
+      icon-source: @FontAwesome-rounded-20sp-xf4a5
+      opacity: 0.0
+      @slot onClick: |
+        function()
+          if not e_errorWindow then
+            toggleErrorWindow()
+          else
+            e_errorWindow:show()
+            e_errorWindow:raise()
+
+            refreshErrors(true, true)
+          end
+        end
+
+      $changed:
+        opacity: 1.0
+
+    TextEdit
+      anchors.top: translationLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6sp
+      height: 80sp
+      @bind self: e_translationText
+      multiline: true
+      text-wrap: true
+      @slot onTextChange: function(...) return _onTranslation(...) end
+      @slot onMouseDown: function(...) return _onSelectTextMouseDown(...) end

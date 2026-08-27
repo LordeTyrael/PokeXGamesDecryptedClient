@@ -1,0 +1,291 @@
+PokePanel < Panel
+  size: 15% 100%
+  margin: 5% 0.5%
+  @forward-state checked
+
+  FlatPokePanelBase.resize-widget-to-fit
+    anchors.centerIn: parent
+    @field maxHeight: dpunittopixels('128sp')
+    @field maxWidth: dpunittopixels('128sp')
+
+    PokeImage
+      id: pokeImage
+      size: 75% 75%
+      anchors.centerIn: parent
+
+ProfileLine < Panel
+  height: 18.5%
+  background-color: #0004
+
+  $alternate:
+    background-color: alpha
+
+ProfileLineHeader < Label
+  anchors.fill: parent
+  margin-left: 10sp
+  font-auto-resize: true
+  font-size: 1.5em
+  font-style: light
+  text-align: left
+
+ProfileLineBody < Label
+  width: 64%
+  anchors.top: parent.top
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin-right: 10sp
+  font-auto-resize: true
+  font-size: 1.5em
+  font-style: light
+  text-align: right
+
+DeathLine < ProfileLine
+  ProfileLineHeader
+    id: date
+  ProfileLineBody
+    id: desc
+
+BackgroundRow < Panel
+  height: 10%
+  focusable: false
+  background-color: #060606DA
+  border-color: #222
+  border-width-bottom: 0
+
+  $alternate:
+    background-color: #101010DA
+  $last:
+    border-width-bottom: 1
+
+CharactersSidePanel < FlatPanel
+  @slot onGeometryChange: function(...) Characters.onSidePanelGeometryChange(...) end
+  @forward-state checked
+
+  Label
+    id: name
+    height: 3em
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    icon-source: @FontAwesome-blackglowed-3em-xf221
+    icon-align: right
+    icon-color: #bf15aa
+    font-style: bold
+    text-align: left
+    text-padding-right: 3em
+    text-horizontal-auto-resize: true
+    @field sourceFontSize: '2.5em'
+    @slot onTextChange: Characters.resizeName(self)
+
+    $changed:
+      icon-source: @FontAwesome-blackglowed-3em-xf222
+      icon-color: #15aabf
+
+  RelativeAvatarCircle
+    id: avatar
+    height: 38%
+    minimum-height: 85sp
+    maximum-height: 170sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 1.5%
+
+  TabBar
+    id: tabBar
+    height: 8.5%
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 5%
+    margin-right: 5%
+    margin-bottom: 2%
+    focusable: false
+    layout: horizontalBox
+    @slot onSetup: |
+      self:setContentWidget(self:backwardsGetWidgetById('information'):child('profileContentPanel'))
+
+    TabSolidButton
+      id: general
+      !text: tr('General')
+      width: 49%
+
+    TabSolidButton
+      id: deaths
+      !text: tr('Deaths')
+      width: 49%
+      margin-left: 2%
+
+  SearchEdit
+    id: searchEdit
+    !placeholder: tr('Player Name') .. '...'
+    height: 10%
+    anchors.left: prev.left
+    anchors.right: prev.right
+    anchors.bottom: prev.top
+    margin-bottom: 3%
+    @slot onEnter: Characters.onSearch() return true
+
+  UIWidget.phantom
+    id: middlePanel
+    anchors.top: avatar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: prev.top
+    layout: horizontalBox
+      align: center
+
+    Label.h4
+      id: level
+      phantom: false
+      icon-align: left
+      icon-size: 40sp 40sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      text-padding-left: 45sp
+
+    Label.h4
+      id: likes
+      text: 0
+      margin-left: 5%
+      text-align: right
+      text-horizontal-auto-resize: true
+      text-padding-left: 45sp
+
+      FavoriteButton
+        id: likeButton
+        size: 32sp 32sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        margin-left: 5sp
+        icon-source: @FontAwesome-regular-32sp-xf004
+        icon-color: pallet-inactive
+        @slot onClick: Characters.toggleLike()
+
+        $hover:
+          icon-color: pallet-hover
+        $disabled:
+          icon-color: pallet-inactive
+        $on:
+          icon-source: @FontAwesome-normal-32sp-xf004
+          icon-color: pallet-yellow-idle
+        $on hover:
+          icon-color: pallet-yellow-hover
+
+CharactersTab < TabContent.focus-fade.sound-transition-01-focus-out
+  id: characters
+  anchors.fill: parent
+  focusable: false
+
+  FlatHeadPanel.on-fade
+    id: information
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.horizontalGrid-7/11
+    margin-top: 10%
+    margin-left: 10%
+    margin-bottom: 10%
+    focusable: false
+
+    Panel
+      id: pokesPanel
+      size: 90% 23%
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 2%
+      layout: horizontalBox
+      @repeat 6 PokePanel
+
+    Panel
+      id: profileContentPanel
+      anchors.top: pokesPanel.bottom
+      anchors.left: pokesPanel.left
+      anchors.right: pokesPanel.right
+      anchors.bottom: parent.bottom
+      margin-top: 2%
+
+      Panel.tab-content.focus-fade
+        id: general
+        anchors.fill: parent
+        margin-bottom: 10%
+        layout: verticalBox
+          align: top
+
+        ProfileLine
+          ProfileLineHeader
+            !text: tr('World')
+          ProfileLineBody
+            id: world
+        ProfileLine
+          ProfileLineHeader
+            !text: tr('Profession')
+          ProfileLineBody
+            id: profession
+        ProfileLine
+          ProfileLineHeader
+            !text: tr('Guild')
+          ProfileLineBody
+            id: guild
+        ProfileLine
+          ProfileLineHeader
+            !text: tr('Town')
+          ProfileLineBody
+            id: town
+        ProfileLine
+          ProfileLineHeader
+            !text: tr('Last seen')
+          ProfileLineBody
+            id: lastSeen
+        ProfileLine
+          id: comment
+          height: 15%
+          background-color: alpha
+          color: text-highlight-idle
+          font-auto-resize: true
+          text-wrap: true
+          text-padding: 10 0
+
+      Panel.tab-content.focus-fade
+        id: deaths
+        anchors.fill: parent
+        margin-bottom: 7.5%
+
+        ScrollablePanel.h1
+          id: deathsPanel
+          anchors.fill: parent
+          anchors.right: next.left
+          vertical-scrollbar: deathsPanelScrollBar
+          text-align: center
+          layout: verticalBox
+            align: top
+
+        VerticalScrollBar
+          id: deathsPanelScrollBar
+          anchors.top: parent.top
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          step: 28sp
+
+          $!on:
+            width: 0
+
+      TextHandButton
+        id: removeCommentButton
+        width: 200sp
+        !text: tr('Remove Comment')
+        anchors.top: prev.bottom
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: prev.horizontalCenter
+        margin-top: 10sp
+        font-auto-resize: true
+        visible: false
+        @slot onClick: Characters.removeComment()
+
+  CharactersSidePanel.on-fade
+    id: sidePanel
+    size: 22% 70%
+    minimum-size: 250sp 350sp
+    maximum-size: 350sp 455sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 8%

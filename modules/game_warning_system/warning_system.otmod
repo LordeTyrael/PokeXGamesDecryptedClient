@@ -1,0 +1,7 @@
+Module
+  name: game_warning_system
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_notification ]
+  scripts: [ warning_system ]
+  @onLoad: init()
+  @onUnload: terminate()

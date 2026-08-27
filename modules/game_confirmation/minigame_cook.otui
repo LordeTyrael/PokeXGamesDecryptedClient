@@ -1,0 +1,95 @@
+CookMinigameWindow < UIWindow
+  height: 650sp
+  anchors.verticalCenter: gameMapPanel.verticalCenter
+  anchors.horizontalCenter: gameMapPanel.horizontalCenter
+  visible: false
+  @field onFocusBlurGameMap: true
+  @forward-state changed
+  @slot onEscape: sendAndClose(-1)
+  layout: anchor
+    fit-horizontal-children: true
+
+  Label
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    layout: anchor
+      fit-children: true
+    @forward-state changed
+
+    AntiBotLabel
+      id: pressSpace
+      !text: tr("Press Space when the bar is in the right place.")
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-bottom: 18sp
+      visible: true
+
+      $changed:
+        visible: false
+
+    AntiBotLabel
+      @bind self: e_cookResultLabel
+      width: 300sp
+      !text: tr("You didn\'t hit the fire once.")
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-bottom: 18sp
+      margin-left: 5sp
+      visible: false
+
+      $changed:
+        visible: true
+
+    AntiBotLabel
+      id: triesLabel
+      anchors.top: pressSpace.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 5sp
+      font-size: 0.9em
+      text-auto-resize: true
+      visible: true
+      $changed:
+        visible: false
+
+  UIWidget
+    @bind self: e_panImage
+    size: 450sp 450sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    image-source: images/default_pan
+    margin-top: 20sp
+    margin-bottom: 100sp
+
+  UIWidget
+    size: 462sp 225sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    image-source: images/background
+    image-size: 465sp 225sp
+
+  UIWidget
+    @bind self: e_antiBotPlayerLine
+    size: 350sp 5sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    image-source: images/player_line
+    image-size: 350sp 5sp
+    image-color: pallet-red-idle
+    margin-left: 5sp
+    margin-bottom: 45sp
+    visible: true
+    $changed:
+      visible: false
+
+  UIWidget
+    @bind self: e_antiBotCorrectLine
+    size: 350sp 25sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    image-source: images/correct_line
+    image-size: 350sp 30sp
+    margin-left: 5sp
+    margin-bottom: 45sp
+    visible: true
+    $changed:
+      visible: false

@@ -1,0 +1,7 @@
+Module
+  name: game_market
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_notification ]
+  scripts: [ market, buy, buyrequest, buyrequest_create, sell, offers, history, manage ]
+  @onLoad: init()
+  @onUnload: terminate()

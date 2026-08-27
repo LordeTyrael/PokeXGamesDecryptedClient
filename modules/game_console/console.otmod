@@ -1,0 +1,7 @@
+Module
+  name: game_console
+  sandboxed: true
+  dependencies: [ menu_game, menu_options ]
+  scripts: [ const, console ]
+  @onLoad: init()
+  @onUnload: terminate()

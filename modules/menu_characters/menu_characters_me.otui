@@ -1,0 +1,80 @@
+MenuCharactersME < Panel.on-fade
+  id: menu_characters_me
+  anchors.fill: parent
+  margin-top: 130sp
+
+  $on-out:
+    @sound 250ms ui/transition_01
+
+  FlatPanel
+    id: selectPanel
+    size: 760sp 400sp
+    anchors.centerIn: parent
+    focusable: true
+
+    ResizableLabel
+      id: title
+      !text: tr('Select Character')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      font-size: 1.5em
+      font-style: rounded
+
+    HorizontalSeparator
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 45sp
+
+    ScrollablePanel
+      id: charactersPanelScroll
+      height: 180sp
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-left: 20sp
+      margin-right: 20sp
+      horizontal-scrollbar: charactersPanelScrollBar
+      opacity: 1
+      @custom-state windowed false
+      @forward-state windowed
+
+      $!on:
+        opacity: 0
+      $checked:
+        margin-left: 90sp
+        margin-right: 80sp
+      @transition opacity: 0.5s cubic
+
+      Panel
+        id: charactersPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        auto-focus: none
+        layout: horizontalBox
+          align: topLeft
+          fit-children: true
+          spacing: 20sp
+        @slot onChildFocusChange: function(self, child) selectCharacter(child) end
+        @custom-state windowed false
+        @forward-state windowed
+
+    HorizontalScrollBar
+      id: charactersPanelScrollBar
+      anchors.top: charactersPanelScroll.bottom
+      anchors.left: charactersPanelScroll.left
+      anchors.right: charactersPanelScroll.right
+      margin-top: 10sp
+      step: 100sp
+
+    SquareButtonME
+      id: buttonGo
+      size: 340sp 80sp
+      !text: tr('Watch TV')
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-bottom: 3.2%
+      font-size: 1.7em
+      @slot onClick: g_states:pushState('menu_watch')

@@ -1,0 +1,51 @@
+Particle
+  name: arrow-particle
+  duration: 0.6
+  min-velocity: 20
+  max-velocity: 24
+  min-velocity-angle: -85
+  max-velocity-angle: -95
+  texture: textures/buff
+
+Effect
+  name: arrow-effect
+  layer: above
+  type: outfit
+
+  System
+    position: 32 32
+
+    PointsEmitter
+      position: 0 5
+      spacing: 5
+      particle-type: arrow-particle
+      duration: -1
+      burst-count: 1
+      burst-rate: 6
+      burst-chance: 0.006
+      clear-particles-on-update: false
+    ColorInterpolatorAffector
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 8.0
+        -0.3 ; 12.0
+        -0.6 ; 8.0
+
+  System
+    position: 32 32
+
+    PointsEmitter
+      position: 0 5
+      spacing: 3
+      particle-type: arrow-particle
+      duration: -1
+      burst-count: 1
+      burst-rate: 6
+      burst-chance: 0.006
+      clear-particles-on-update: false
+    ColorInterpolatorAffector
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 5.0
+        -0.3 ; 8.0
+        -0.6 ; 5.0

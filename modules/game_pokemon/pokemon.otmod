@@ -1,0 +1,7 @@
+Module
+  name: game_pokemon
+  sandboxed: true
+  dependencies: [ menu_game, menu_options ]
+  scripts: [ const, ditto, pokemon ]
+  @onLoad: init()
+  @onUnload: terminate()

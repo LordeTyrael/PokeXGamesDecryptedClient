@@ -1,0 +1,29 @@
+Font
+  family: Game
+  styles:
+    normal:
+      file: game.ttf
+      outline-width: 0.03
+      outline-color: #888
+    bold
+      file: game.ttf
+      outline-width: 0.02
+      outline-color: white
+    gray:
+      file: game.ttf
+      outline-width: 0.02
+      outline-color: #888
+    glowed:
+      file: game.ttf
+      outline-width: 0.03
+      outline-color: #fff8
+    rounded:
+      file: game.ttf
+      outline-width: 0.06
+      outline-color: #222
+    lightrounded:
+      file: game.ttf
+      outline-width: 0.03
+      outline-color: #666
+    flat:
+      file: game.ttf

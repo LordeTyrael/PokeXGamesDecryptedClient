@@ -1,0 +1,339 @@
+TopButton < OptionButton.button-transition-image-color
+  size: 32sp 32sp
+  icon-color: pallet-focus
+  image-color: pallet-focus
+  visible: true
+  @slot onSetup: self:setTooltip(self.baseTooltip)
+
+  @field mouseButton: nil
+  @custom-state hasLevel true
+  @forward-state checked
+  @forward-state hover
+
+  $!hover !on:
+    icon-color: pallet-unfocus
+    image-color: pallet-unfocus
+  $changed:
+    visible: false
+  $!hasLevel:
+    visible: false
+
+  UIWidget.phantom
+    size: 12sp 12sp
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    icon-source: @FontAwesome-flat-12sp-xf111
+    icon-color: notification-idle
+    opacity: 0
+
+    $checked:
+      opacity: 1
+    $hover checked:
+      icon-color: notification-hover
+    @transition icon-color: 0.2s cubic ease-out
+    @transition opacity: 0.5s cubic ease-out
+
+ShowTopMenuButton < ToggleIconButton
+  id: showPanelButton
+  *!mobile size: 70sp 32sp
+  *!mobile anchors.horizontalCenter: topMenu.horizontalCenter
+  anchors.top: topMenu.bottom
+  *mobile height: 48sp
+  *mobile anchors.left: topMenu.left
+  *mobile anchors.right: topMenu.right
+  *mobile image-align: top
+  *mobile image-size: 70sp 32sp
+  margin-top: 1
+  image-source: /assets/images_ui/elipse_panel
+  image-color: #ffffff80
+  image-clip: 0 30 70 32
+  image-auto-resize-unit: sp
+  icon-source: @FontAwesome-blackrounded-32sp-xf077
+  icon-color: pallet-idle
+  icon-align: top
+  @field opacityGroup: 1
+  *!mobile @slot onClick: toggle()
+  *mobile @slot onMouseDown: toggle()
+  @custom-state legacy
+  @custom-state isShown
+  @forward-state checked
+  @forward-state hover
+  @forward-state on
+
+  $!on:
+    icon-source: @FontAwesome-blackrounded-32sp-xf078
+    *!mobile icon-color: pallet-idle
+    *!mobile margin-top: -16sp
+    *mobile image-color: panel-image-idle
+  $!on legacy:
+    icon-color: alpha
+    image-color: alpha
+  $hover !on:
+    margin-top: 1
+    icon-color: pallet-idle
+    image-color: panel-image-idle
+  *!mobile $isShown !hover !on:
+    margin-top: 1
+    icon-color: pallet-idle
+    image-color: panel-image-idle
+  *mobile $isShown !on:
+    margin-top: 1
+    icon-color: pallet-idle
+    image-color: panel-image-idle
+  $on:
+    image-color: panel-image-idle
+  *!mobile $on !hover:
+    icon-color: alpha
+    image-color: alpha
+  $changed:
+    icon-color: pallet-idle
+    image-color: panel-image-idle
+  $changed-in:
+    @transition icon-color: 200ms
+    @transition image-color: 200ms
+  $changed-out:
+    @transition icon-color: 500ms,300ms
+    @transition image-color: 500ms,300ms
+
+  @transition margin-top: 100ms
+  @transition image-color: 200ms
+
+  UIWidget
+    anchors.fill: parent
+    phantom: true
+    icon-source: @FontAwesome-flat-16sp-xf111
+    icon-color: alpha
+    icon-align: center
+    icon-offset: 18sp 10sp
+
+    $on:
+      icon-color: alpha
+    $checked !on:
+      icon-color: notification-idle
+    $hover checked !on:
+      icon-color: notification-hover
+    @transition icon-color: 0.5s cubic ease-out
+
+TopMenu < Panel
+  id: topMenu
+  height: 55sp
+  // based on the image-border
+  minimum-height: 49
+  !minimum-width: dpunittopixels('60sp') + 90
+  padding-left: 30sp
+  padding-right: 30sp
+  focusable: false
+  phantom: false
+  anchors.top: parent.top
+  anchors.horizontalCenter: gameMapPanel.horizontalCenter
+  margin-top: 0
+  image-source: /assets/images_ui/trapeze_flipped
+  image-color: panel-image-idle
+  image-repeated: true
+  image-border-top: 5
+  image-border-left: 44
+  image-border-right: 44
+  image-border-bottom: 44
+  layout: horizontalBox
+    spacing: 4sp
+    align: center
+    fit-children: true
+    fixed-children: true
+  @field opacityGroup: 1
+  @slot onHoverChange: function(...) _onWindowHoverChange(...) end
+
+  $!on:
+    !margin-top: -math.max(49, dpunittopixels('55sp'))
+  $on-in:
+    @transition margin-top: 100ms,500ms cubic
+  $on-out:
+    @transition margin-top: 500ms cubic
+
+  TopButton
+    id: logoutButton
+    //icon-source: @FontAwesome-blackrounded-26sp-xf2f5
+    image-source: /assets/images_ui/game/topmenu/logout
+    @slot onClick: modules.menu_game.tryLogout()
+    @field baseTooltip: tr('Logout')
+
+  TopButton
+    id: optionsButton
+    //icon-source: @FontAwesome-flat-32sp-xf013
+    image-source: /assets/images_ui/game/topmenu/options
+    @slot onClick: modules.menu_options.toggle()
+    @field baseTooltip: tr('Options')
+
+  TopButton
+    id: tutorialButton
+    //icon-source: @FontAwesome-flat-32sp-xf059
+    image-source: /assets/images_ui/game/topmenu/tutorial
+    visible: false
+    @slot onClick: modules.game_tutorial.onClickTutorial()
+    @field baseTooltip: tr('Guide')
+
+  TopButton
+    id: questLogButton
+    //icon-source: @FontAwesome-flat-32sp-xf02d
+    image-source: /assets/images_ui/game/topmenu/questlog
+    @slot onClick: modules.game_questlog.toggle()
+    @field baseTooltip: tr('Missions')
+
+  TopButton
+    id: calendarButton
+    image-source: /assets/images_ui/game/topmenu/calendar
+    @slot onClick: modules.game_calendar.toggleCalendar()
+    @field baseTooltip: tr('Calendar')
+
+  TopButton
+    id: mailButton
+    image-source: /assets/images_ui/game/topmenu/mail
+    @slot onClick: modules.game_mail.toggle()
+    @field baseTooltip: tr('Mailbox')
+
+  TopButton
+    id: notificationButton
+    //icon-source: @FontAwesome-blackrounded-24sp-xf0f3
+    image-source: /assets/images_ui/game/topmenu/notification
+    @slot onClick: modules.game_notification.toggleNotificationHistory()
+    @field baseTooltip: tr('Notifications')
+
+  TopButton
+    id: communityButton
+    //icon-source: @FontAwesome-blackrounded-26sp-xf0c0
+    image-source: /assets/images_ui/game/topmenu/community
+    @slot onClick: modules.game_community.show()
+    @field baseTooltip: tr('Community')
+
+  TopButton
+    id: guildButton
+    image-source: /assets/images_ui/game/topmenu/guild
+    @slot onClick: modules.game_guild.openGuildMenu()
+    @field baseTooltip: tr('Guild')
+
+  TopButton
+    id: arenaButton
+    image-source: /assets/images_ui/game/topmenu/arena
+    @slot onClick: modules.game_arena.requestArena()
+    @field baseTooltip: tr('Global Servers')
+
+  TopButton
+    id: houseButton
+    image-source: /assets/images_ui/game/topmenu/house_blue
+    @slot onClick: modules.game_house.toggle()
+    @field baseTooltip: tr('House')
+
+  TopButton
+    id: twitchButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/twitch
+    @slot onClick: modules.game_twitch.openTwitch()
+    @field baseTooltip: tr('Twitch')
+
+  TopButton
+    id: warningButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/playerWarning
+    @slot onClick: modules.game_warning_system.openWarningMessageBox()
+    @field baseTooltip: tr('Warning')
+
+  TopButton
+    id: nightmareButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/nightmare
+    @slot onClick: modules.game_nightmare.NightmareStats.toggle()
+    @field baseTooltip: tr('Nightmare')
+
+  TopButton
+    id: battlegroundsButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/battlegrounds
+    @slot onClick: modules.game_battlegrounds.toggle()
+    @field baseTooltip: tr('Battlegrounds')
+
+  TopButton
+    id: gamePassButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/gamepass
+    @slot onClick: modules.game_gamepass.toggle()
+    @field baseTooltip: tr('Game Pass')
+
+  TopButton
+    id: talentsButton
+    image-source: /assets/images_ui/game/topmenu/talents
+    @slot onClick: modules.game_talents.toggle()
+    @field baseTooltip: tr('Star Signs')
+
+  TopButton
+    id: usedballsButton
+    image-source: /assets/images_ui/game/topmenu/usedballs
+    @slot onClick: modules.game_usedballs.toggle()
+    @field baseTooltip: tr('Catch Management')
+
+  TopButton
+    id: duelButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/duel
+    @slot onClick: modules.game_improvedduel.toggle()
+    @field baseTooltip: tr('Duel')
+
+  TopButton
+    id: duelArenaButton
+    visible: false
+    image-source: /assets/images_ui/game/topmenu/duelArena
+    @slot onClick: modules.game_duel.showManagement()
+    @field baseTooltip: tr('PvP Management')
+
+  TopButton
+    id: partyButton
+    image-source: /assets/images_ui/game/topmenu/party
+    @slot onClick: modules.game_party.toggle()
+    @field baseTooltip: tr('Poke Party')
+
+  TopButton
+    id: dungeonButton
+    image-source: /assets/images_ui/game/topmenu/dungeontopbtn
+    @slot onClick: modules.game_join_dungeon.DungeonInfos.show()
+    @field baseTooltip: tr('Dungeons')
+
+  TopButton
+    id: profileButton
+    image-source: /assets/images_ui/game/topmenu/profile
+    @slot onClick: modules.game_profile.toggle()
+    @field baseTooltip: tr('Profile')
+
+  TopButton
+    id: battleButton
+    image-source: /assets/images_ui/game/topmenu/battle
+    @slot onClick: modules.game_battle.toggle()
+    @field baseTooltip: tr('Battle')
+
+  TopButton
+    id: viplistButton
+    image-source: /assets/images_ui/game/topmenu/viplist
+    @slot onClick: modules.game_viplist.toggle()
+    @field baseTooltip: tr('Friends')
+
+  TopButton
+    id: inventoryButton
+    image-source: /assets/images_ui/game/topmenu/inventory
+    @slot onClick: modules.game_containers.toggle()
+    @field baseTooltip: tr('Inventory')
+
+  TopButton
+    id: minimapButton
+    image-source: /assets/images_ui/game/topmenu/minimap
+    @slot onClick: modules.game_minimap.toggle()
+    @field baseTooltip: tr('Minimap')
+
+  TopButton
+    id: pokemonButton
+    image-source: /assets/images_ui/game/topmenu/pokemon
+    visible: false
+    @slot onClick: modules.game_pokemon_legacy.toggle()
+    @field baseTooltip: tr('Pokémon')
+
+  TopButton
+    id: shopButton
+    image-source: /assets/images_ui/game/topmenu/diamondshop
+    @slot onClick: modules.game_shop.toggle()
+    @field baseTooltip: tr('Diamond Shop')

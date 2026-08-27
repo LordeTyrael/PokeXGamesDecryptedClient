@@ -1,0 +1,29 @@
+AddMemberDialogWindow < MainWindowHeadless
+  !text:  tr('Add Member')
+  size: 350sp 175sp
+  visible: false
+  @slot onEscape: closeAddMemberDialog()
+  @slot onEnter: onClickInviteMember() return true
+
+  LineEdit
+    id: memberName
+    !placeholder: tr('Player name') .. '...'
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 20
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: onClickInviteMember()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: closeAddMemberDialog()

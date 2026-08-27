@@ -1,0 +1,47 @@
+NpcFinishTradeWindow < MainWindowThin
+  size: 420sp 220sp
+  !text: tr('Finish Trade')
+  padding-top: 77sp
+  visible: false
+  @slot onEnter: finishTrade() return true
+  @slot onEscape: backToTradeWindow(self)
+
+  PlainItem
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 12sp
+    focusable: false
+    virtual: true
+    phantom: true
+
+  CountSlider
+    id: count
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: prev.verticalCenter
+    margin-right: 6sp
+    margin-bottom: -16sp
+    @field onValueChangeCallback: function(self, value) onItemQuantityChange(self, value) end
+
+  ResizableLabel
+    id: price
+    !text: tr('Total Price:')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: next.top
+    margin-bottom: 15sp
+
+  BlueSmallButton
+    id: tradeButton
+    !text: tr('Buy')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

@@ -1,0 +1,664 @@
+.transition-size
+  !@transition size: POKEMON_TRANSITION_STRINGS[1]
+
+.transition-sizes
+  !@transition size: POKEMON_TRANSITION_STRINGS[1]
+  !@transition image-size: POKEMON_TRANSITION_STRINGS[1]
+
+.transition-margin-topHorizontal
+  !@transition margin-top: POKEMON_TRANSITION_STRINGS[1]
+  !@transition margin-left: POKEMON_TRANSITION_STRINGS[1]
+  !@transition margin-right: POKEMON_TRANSITION_STRINGS[1]
+
+.transition-margin-bottomHorizontal
+  !@transition margin-left: POKEMON_TRANSITION_STRINGS[1]
+  !@transition margin-right: POKEMON_TRANSITION_STRINGS[1]
+  !@transition margin-bottom: POKEMON_TRANSITION_STRINGS[1]
+
+PreferredPokeballSelector < UIWidget.hover-hand
+  id: preferredPokeballSelector
+  height: 2em
+  !tooltip: tr('The selected Pokémon will be called soon. Drag to choose your preferred one')
+  anchors.fill: none
+  margin-left: 15sp
+  margin-right: 0
+  padding-left: 20sp
+  padding-right: 0
+  image-source: images/selector
+  image-border-left: 10
+  image-border-right: 10
+  icon-source: @FontAwesome-blackrounded-1em-xf338
+  icon-align: left
+  icon-offset: 8sp 0
+  icon-color: white
+  visible: false
+  phantom: false
+  phantom-children: true
+  draggable: true
+  opacity: 1
+  minimum-width: 20sp
+  layout: anchor
+    fit-horizontal-children: true
+  @custom-state flipped
+
+  $dragging:
+    cursor: sizeall
+    phantom: true
+    opacity: 0.5
+  $flipped:
+    margin-left: 0
+    margin-right: 15sp
+    padding-left: 0
+    padding-right: 20sp
+    icon-align: right
+    icon-offset: -8sp 0
+  $changed:
+    !tooltip: tr('You must call a Pokémon before this timer ends. If you don\'t, you will be disqualified')
+    icon-color: alpha
+    draggable: false
+
+  UIWidget
+    id: text
+    height: 2em
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font-size: 1.2em
+    font-style: baserounded
+    text-horizontal-auto-resize: true
+
+  UIWidget
+    id: clockIcon
+    size: 16sp 16sp
+    anchors.left: text.right
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-blackrounded-12sp-xf017
+    icon-offset: 0 -1sp
+
+CombatBox < UICheckBox.sound-click-03.hover-hand
+  width: 20sp
+  icon-size: 20sp 20sp
+  icon-clip: 0 0 20 20
+  icon-color: pallet-idle
+  @slot onClickCheck: function(...) onFightModeClickChecked(...) end
+
+  $checked:
+    icon-clip: 0 20 20 20
+  $hover !disabled !checked:
+    icon-color: pallet-hover
+  $pressed !checked:
+    icon-color: pallet-pressed
+  @transition icon-color: 0.1s cubic ease-out
+
+FightOffensiveBox < CombatBox
+  icon-source: /assets/images_ui/game/combatmodes/fightoffensive
+  !tooltip: tr('Offensive')
+
+FightBalancedBox < CombatBox
+  icon-source: /assets/images_ui/game/combatmodes/fightbalanced
+  !tooltip: tr('Balanced')
+
+FightDefensiveBox < CombatBox
+  width: 16sp
+  icon-size: 16sp 20sp
+  icon-clip: 1 0 16 20
+  icon-source: /assets/images_ui/game/combatmodes/fightdefensive
+  !tooltip: tr('Defensive')
+
+  $checked:
+    icon-clip: 1 20 16 20
+
+FightControlPanel < Panel
+  id: fightControlPanel
+  anchors.fill: none
+  visible: false
+  layout: horizontalBox
+    fit-children: true
+    spacing: 2sp
+
+  FightOffensiveBox
+    id: fightOffensiveBox
+    @bind self: e_fightOffensiveBox
+
+  FightBalancedBox
+    id: fightBalancedBox
+    @bind self: e_fightBalancedBox
+
+  FightDefensiveBox
+    id: fightDefensiveBox
+    @bind self: e_fightDefensiveBox
+
+MountControlButton < IconButton.transition-size
+  size: 20sp 20sp
+  visible: false
+
+MountWalkButton < MountControlButton
+  size: 22sp 22sp
+  icon-source: @FontAwesome-flat-22sp-xf72e
+  @slot onClick: g_game.talk('!walk')
+
+PokemonElementIcon < ImageFixed.transition-size.transition-margin-bottomHorizontal
+  size: 14sp 14sp
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  margin-left: 4sp
+  margin-right: 4sp
+  margin-bottom: 4sp
+  image-source: /assets/images_ui/circle
+  image-color: #111
+  @field flipRight: 'parent'
+  @custom-state flipped
+  @forward-state focus
+
+  $focus:
+    size: 28sp 28sp
+    margin-left: 8sp
+    margin-right: 8sp
+    margin-bottom: 8sp
+
+  ImageFixed.transition-sizes
+    id: icon
+    size: 14sp 14sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-align: center
+    image-size: 12sp 12sp
+    image-aspect-ratio: keep
+
+    $focus:
+      size: 28sp 28sp
+      image-size: 24sp 24sp
+
+PokemonStatusButton < UIButton.hover-hand.transition-size.sound-drop-02-click
+  width: 16sp
+  icon-align: center
+
+PokemonStatusHunger < PokemonStatusButton
+  !tooltip: ''
+  icon-source: @FontAwesome-blackrounded-16sp-xf2e7
+  icon-color: #888
+  opacity: 0.8
+  $hover focus:
+    opacity: 1
+  $pressed:
+    opacity: 0.6
+  $checked:
+    !tooltip: tr('Your Pokémon is hungry')
+    icon-color: #fa765e
+  @transition opacity: 0.1s cubic ease-out
+  @slot onClick: g_game.talk('!food')
+
+PokemonStatusMood < PokemonStatusButton
+  !tooltip: POKEMON_MOOD_INFO[3].tooltip
+  !icon-source: gameutil.formatIcon(POKEMON_MOOD_INFO[3].icon)
+  !icon-color: POKEMON_MOOD_INFO[3].color
+  @field color: POKEMON_MOOD_INFO[3].color
+  @slot onClick: g_game.talk('!love')
+  @slot onHoverChange: |
+    function(self, hovered)
+      if hovered and self:isFocused() then
+        self:applyTransition('icon-color', self.color .. '88', '100ms cubic')
+      else
+        self:applyTransition('icon-color', self.color .. 'FF', '50ms cubic')
+      end
+    end
+  @forward-state focus
+  @forward-state hover
+
+  Image
+    size: 9sp 9sp
+    anchors.centerIn: parent
+    icon-align: center
+    icon-color: #ff6666
+    icon-source: @FontAwesome-blackrounded-11sp-xf004
+    opacity: 0
+    $hover focus:
+      opacity: 1
+    @transition opacity: 0.1s cubic ease-out
+
+PokemonStatusTeleport < PokemonStatusButton
+  id: teleport
+  !tooltip: tr('Teleport')
+  icon-source: /assets/images_ui/game/location
+  icon-size: 18sp 18sp
+  opacity: 0.8
+  @slot onClick: onClickTeleport()
+
+  $hover:
+    opacity: 1
+  $disabled:
+    opacity: 0.4
+
+PokemonStatusMoreActions < PokemonStatusButton
+  !tooltip: ''
+  icon-source: @FontAwesome-blackrounded-16sp-xf256
+  opacity: 0.8
+  @slot onClick: onClickMoreActions(self)
+
+  $hover:
+    opacity: 1
+  $hover !on:
+    icon-source: @FontAwesome-blackglowed-16sp-xf256
+  $hover on:
+    icon-source: @FontAwesome-blackglowed-16sp-xf0c9
+  $on:
+    !tooltip: tr('More actions')
+    icon-source: @FontAwesome-blackrounded-16sp-xf0c9
+
+PokemonBar < BorderedProgressBar
+  !width: POKEMON_BARS_WIDTH
+  !height: POKEMON_BARS_HEIGHT
+  phantom: false
+  padding: 2sp
+  image-border-left: 0
+  image-border-right: 0
+  image-repeated: false
+  inverted-progress: false
+  progress-overlay: overlay
+  overlay-border-left: 0
+  overlay-border-right: 0
+  @field changeProgress: true
+  @custom-state flipped
+  @forward-state focus
+
+  $focus:
+    padding-top: 3sp
+    padding-left: 4sp
+    padding-right: 4sp
+    padding-bottom: 3sp
+  $flipped:
+    inverted-progress: true
+  !@transition padding-top: POKEMON_TRANSITION_STRINGS[1]
+  !@transition padding-left: POKEMON_TRANSITION_STRINGS[1]
+  !@transition padding-right: POKEMON_TRANSITION_STRINGS[1]
+  !@transition padding-bottom: POKEMON_TRANSITION_STRINGS[1]
+
+PokemonHealthBar < PokemonBar
+  @field health: {100, 100}
+
+  BorderedProgressBarOverlay
+    !image-color: HealthColorByPercent[1].color
+
+  Label
+    id: text
+    anchors.fill: parent
+    text-align: center
+    font-style: baserounded
+    !font-size: POKEMON_BARS_FONT_SIZE / 2
+    opacity: 0
+
+    $focus:
+      !font-size: POKEMON_BARS_FONT_SIZE
+      opacity: 1
+    !@transition font-size: POKEMON_TRANSITION_STRINGS[1]
+    !@transition opacity: POKEMON_TRANSITION_STRINGS[1]
+
+PokemonCooldownBar < PokemonBar
+  opacity: 1
+
+  $focus:
+    opacity: 0
+  !@transition opacity: POKEMON_TRANSITION_STRINGS[1]
+
+  BorderedProgressBarOverlay
+    image-color: #47AAFE
+
+NormalPokeballIcon < UIWidget
+  image-source: /assets/images_ui/pokeball
+  $checked !hover:
+    image-source: /assets/images_ui/pokeball_open
+
+RarePokeballIcon < UIWidget
+  image-source: /assets/images_ui/pokeball_golden
+  $checked !hover:
+    image-source: /assets/images_ui/pokeball_golden_open
+
+PokemonSlot < UIWidget.hover-hand
+  draggable: true
+  phantom: false
+  tooltip-delay: 1000
+  cursor: none
+  image-source: /assets/images_ui/circle
+  image-align: topLeft
+  image-color: #111
+  @field imageSize: math.max(38, dpunittopixels('48sp'))
+  @field imageSizeFocus: dpunittopixels('94sp')
+  @slot onClick: function(...) _onPokemonSlotClick(...) end
+  @custom-state flipped
+  @forward-state flipped
+  @forward-state focus
+  @forward-state hover
+  @forward-state on
+
+  $dragging:
+    cursor: sizeall
+  $flipped:
+    image-align: topRight
+
+  UIWidget.phantom
+    id: middleCircle
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /assets/images_ui/circle
+    image-align: topLeft
+    image-color: #333
+    @field imageSize: math.max(34, dpunittopixels('44sp'))
+    @field imageSizeFocus: dpunittopixels('86sp')
+    @field flipRight: 'parent'
+    @custom-state flipped
+
+    $checked:
+      image-color: #bb3333
+      *accelerated @animation image-color: 1s -1 alternate
+        - #333
+        - #bb3333
+    $flipped:
+      image-align: topRight
+
+  UIWidget.phantom
+    id: elementCircle
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /assets/images_ui/circle
+    image-align: topLeft
+    @field imageSize: dpunittopixels('40sp')
+    @field imageSizeFocus: dpunittopixels('78sp')
+    @field flipRight: 'parent'
+    @custom-state flipped
+
+    $flipped:
+      image-align: topRight
+
+  ImageFixed
+    id: pokeImage
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-align: topLeft
+    image-color: white
+    @field imageSize: dpunittopixels('32sp')
+    @field imageSizeFocus: dpunittopixels('64sp')
+    @field flipRight: 'parent'
+    @custom-state flipped
+
+    $flipped:
+      image-align: topRight
+    $!on:
+      image-color: #444
+    !@transition margin-left: POKEMON_TRANSITION_STRINGS[1] .. ' ease-inout 1'
+    !@transition margin-bottom: POKEMON_TRANSITION_STRINGS[1] .. ' ease-inout 2'
+
+  ImageFixed.transition-size.transition-margin-bottomHorizontal
+    id: pokeballIcon
+    size: 16sp 16sp
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 3sp
+    margin-right: 3sp
+    margin-bottom: 3sp
+    image-source: /assets/images_ui/pokeball
+    rotation: 45
+    @field flipLeft: 'parent'
+    @custom-state flipped
+
+    $focus:
+      size: 32sp 32sp
+      margin-left: 6sp
+      margin-right: 6sp
+      margin-bottom: 6sp
+    $flipped !checked:
+      rotation: -45
+    $checked:
+      rotation: 0
+    $checked !hover:
+      image-source: /assets/images_ui/pokeball_open
+    $!checked !on:
+      image-source: /assets/images_ui/pokeball_empty
+    $checked-in:
+      !@transition image-source: POKEMON_TRANSITION_STRINGS[5]
+      !@transition rotation: POKEMON_TRANSITION_STRINGS[7]
+    $checked-out:
+      !@transition rotation: POKEMON_TRANSITION_STRINGS[4]
+    @transition image-source: 1ms
+
+  PokemonElementIcon
+    id: firstElement
+
+    $checked focus:
+      margin-left: -4sp
+      margin-right: -4sp
+      margin-bottom: 18sp
+    $checked !focus:
+      margin-left: -2sp
+      margin-right: -2sp
+      margin-bottom: 9sp
+
+  PokemonElementIcon
+    id: secondElement
+
+    $checked focus:
+      margin-left: 20sp
+      margin-right: 20sp
+      margin-bottom: 0sp
+    $checked !focus:
+      margin-left: 10sp
+      margin-right: 10sp
+      margin-bottom: 0sp
+
+PokemonSidePanel < Panel
+  phantom: false
+  background-color: #111
+  image-source: /assets/images_ui/circle
+  image-align: left
+  image-color: #111
+  image-clip: 64 4 60 120
+
+  $flipped:
+    image-clip: 4 4 60 120
+  @forward-state focus
+
+  UIWidget.transition-size.transition-margin-topHorizontal
+    id: statusBars
+    !width: POKEMON_BARS_WIDTH
+    height: 22sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 3sp
+    margin-left: 10sp
+    margin-right: 10sp
+    focusable: false
+    phantom: true
+    @field flipLeft: 'parent'
+    @custom-state flipped
+    @forward-state focus
+    @forward-state flipped
+
+    $focus:
+      !width: POKEMON_BARS_WIDTH_FOCUSED
+      height: 44sp
+      margin-top: 8sp
+      margin-left: 22sp
+      margin-right: 22sp
+
+    PokemonHealthBar
+      id: healthBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    PokemonCooldownBar
+      id: cooldownBar
+      anchors.left: prev.left
+      anchors.bottom: parent.bottom
+      !tooltip: tr("Some moves are on cooldown")
+
+      $checked:
+        !tooltip: tr("All moves are ready")
+
+  Panel
+    id: statsPanel
+    anchors.top: parent.top
+    anchors.left: prev.left
+    anchors.right: prev.right
+    anchors.bottom: parent.bottom
+    margin-top: 15sp
+    focusable: false
+    opacity: 0
+    layout: horizontalBox
+      align: center
+      spacing: 4sp
+    $focus:
+      margin-top: 26sp
+      opacity: 1
+    $focus-in:
+      !@transition opacity: POKEMON_TRANSITION_STRINGS[3]
+    $focus-out:
+      !@transition opacity: POKEMON_TRANSITION_STRINGS[2]
+    !@transition margin-top: POKEMON_TRANSITION_STRINGS[1]
+    @forward-state focus
+
+    PokemonStatusMoreActions
+      id: moreActions
+
+    PokemonStatusMood
+      id: moodIcon
+
+    PokemonStatusHunger
+      id: hungerIcon
+
+    MountWalkButton
+      id: autoFly
+      !tooltip: tr('Toggle auto fly')
+      @field mountBits: 1
+
+    MountControlButton
+      id: flyUp
+      !tooltip: tr('Fly higher')
+      icon-source: @FontAwesome-regular-20sp-xf35b
+      @field mountBits: 1
+      @slot onClick: g_game.talk('h1')
+
+    MountControlButton
+      id: flyDown
+      !tooltip: tr('Fly lower')
+      icon-source: @FontAwesome-regular-20sp-xf358
+      @field mountBits: 1
+      @slot onClick: g_game.talk('h2')
+
+    CloseButton.transition-size
+      id: unmount
+      !tooltip: tr('Unmount')
+      size: 20sp 20sp
+      visible: false
+      icon-source: @FontAwesome-flat-20sp-xf05e
+      @field mountBits: 3
+      @slot onClick: g_game.useWith(g_localPlayer:getInventoryItem(Slots.Order), g_localPlayer)
+
+    MountWalkButton
+      id: autoSurf
+      !tooltip: tr('Toggle auto surf')
+      icon-color: pallet-blue-idle
+      $hover:
+        icon-color: pallet-blue-hover
+      $pressed:
+        icon-color: pallet-blue-disabled
+      @field mountBits: 4
+
+    CloseButton.transition-size
+      id: land
+      !tooltip: tr('Select position to land')
+      size: 22sp 22sp
+      visible: false
+      icon-source: @FontAwesome-flat-22sp-xf052
+      rotation: 180
+      @field mountBits: 4
+      @slot onClick: g_gameActions.startUseWith(g_localPlayer:getInventoryItem(Slots.Order))
+
+PokemonPanel < UIWidget.transition-size
+  width: 300sp
+  !height: POKEMON_PANEL_HEIGHT * 2
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-left: -25sp
+  opacity: 0
+  phantom: true
+  allow-user-focus: false
+  @field flipRight: 'parent'
+  @field isPokemonPanel: true
+  @custom-state flipped
+  @forward-state focus
+  @forward-state flipped
+
+  $flipped:
+    margin-left: 50sp
+  $changed on:
+    opacity: 0.5
+  $!changed on:
+    opacity: 1
+  $on !flipped:
+    margin-left: 10sp
+  $on flipped:
+    margin-left: 39sp
+  $on-out !flipped:
+    margin-left: 100sp
+  $on-out flipped:
+    margin-left: -51sp
+  $changed-in:
+    !@transition opacity: POKEMON_TRANSITION_STRINGS[2]
+  $changed-out:
+    !@transition opacity: POKEMON_TRANSITION_STRINGS[2]
+  !@transition margin-left: POKEMON_TRANSITION_STRINGS[4]
+  !@transition margin-right: POKEMON_TRANSITION_STRINGS[4]
+  !@transition opacity: POKEMON_TRANSITION_STRINGS[4]
+
+  PokemonSidePanel
+    id: sidePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @field flipRight: 'parent'
+    @custom-state flipped
+    @forward-state flipped
+
+  PokemonSlot
+    id: pokemonSlot
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @field flipRight: 'parent'
+
+  Label
+    id: hotkey
+    anchors.top: parent.top
+    anchors.left: pokemonSlot.horizontalCenter
+    anchors.right: sidePanel.right
+    anchors.bottom: parent.bottom
+    margin-left: 0
+    margin-right: 5sp
+    visible: false
+    font-auto-resize: true
+    font-style: rounded
+    text-align: topLeft
+    text-offset-y: -3sp
+    @custom-state flipped
+
+    $flipped:
+      anchors.left: sidePanel.left
+      anchors.right: pokemonSlot.horizontalCenter
+      margin-left: 5sp
+      margin-right: 0
+      text-align: topRight
+    $focus:
+      text-offset-y: 2sp
+    !@transition text-offset-y: POKEMON_TRANSITION_STRINGS[1]
+
+PokemonTeamPanel < UIWidget
+  id: pokemonTeamPanel
+  size: 350sp 350sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 25sp
+  focusable: false
+  phantom: true
+  auto-focus: none
+  @field opacityGroup: 1
+  @custom-state flipped
+  @forward-state flipped
+
+  $disabled:
+    size: 350sp 0

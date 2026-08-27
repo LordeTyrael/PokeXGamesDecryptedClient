@@ -1,0 +1,7 @@
+Module
+  name: game_playerdeath
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ playerdeath ]
+  @onLoad: init()
+  @onUnload: terminate()

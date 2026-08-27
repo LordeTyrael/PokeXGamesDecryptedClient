@@ -1,0 +1,411 @@
+ExtraItem < PlainItem.hover-parent-on
+  size: 32sp 32sp
+  @field forceLook: true
+
+ItemLogsInfo < Panel.hover-parent-on
+  height: 45sp
+  font-style: italic
+  font-size: 0.9em
+
+  PlainItem
+    id: item
+    size: 34sp 34sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    phantom: true
+    @field hideLook: true
+
+  Label
+    id: itemName
+    anchors.top: item.top
+    anchors.bottom: item.bottom
+    anchors.left: item.right
+    text-horizontal-auto-resize: true
+    margin-left: 10sp
+    text-align: left
+
+  ScrollablePanel
+    id: extraItems
+    height: 26sp
+    anchors.verticalCenter: itemName.verticalCenter
+    anchors.left: itemName.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    horizontal-scrollbar: extraItemsScrollBar
+    visible: false
+    layout: horizontalBox
+      align: left
+      spacing: 2sp
+
+  HorizontalScrollBar
+    id: extraItemsScrollBar
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 1sp
+    step: 20sp
+    pixels-scroll: true
+
+ItemLogsTableRow < HandButton.hover-on
+  background-color: table-row-bg-primary
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state checked
+  @slot onClick: toggleItemLogsInfo(self)
+
+  $alternate:
+    background-color: alpha
+  $on:
+    background-color: text-light-bg-focus
+  @transition background-color: 100ms
+
+  Label
+    id: date
+    height: 52sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.horizontalGrid-6/40
+    margin-right: 3sp
+    padding-right: 5sp
+    text-offset-x: 8sp
+    text-align: left
+    text-wrap: true
+    font-auto-resize: true
+
+  Label
+    id: name
+    height: 52sp
+    anchors.top: parent.top
+    anchors.left: date.right
+    anchors.right: parent.horizontalGrid-12/40
+    margin-right: -1sp
+    padding-right: 5sp
+    text-offset-x: 15sp
+    text-align: left
+    font-auto-resize: true
+
+  Panel.hover-parent-on
+    id: action
+    height: 52sp
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: name.right
+    anchors.right: parent.horizontalGrid-16/40
+    margin-right: -4sp
+
+    HandButton.hover-parent-on
+      id: icon
+      size: 24sp 24sp
+      anchors.centerIn: parent
+      icon-source: @FontAwesome-flat-20sp-xf35d
+      icon-color: pallet-red-idle
+      margin-right: 2sp
+      @slot onClick: toggleItemLogsInfo(self:getParent():getParent())
+
+  Panel.hover-parent-on
+    id: itemPanel
+    height: 52sp
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: action.right
+    anchors.right: parent.horizontalGrid-29/40
+    margin-right: -12sp
+    padding-left: 15sp
+    padding-right: 5sp
+    phantom: true
+
+    PlainItem
+      id: item
+      size: 32sp 32sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      phantom: true
+      @field hideLook: true
+
+    Label
+      id: itemName
+      height: 36sp
+      anchors.left: item.right
+      anchors.right: parent.right
+      anchors.verticalCenter: item.verticalCenter
+      margin-left: 10sp
+      text-align: left
+      text-wrap: true
+      font-auto-resize: true
+
+  Panel.hover-parent-on
+    id: positionPanel
+    height: 52sp
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: itemPanel.right
+    anchors.right: parent.right
+    padding-left: 15sp
+    padding-right: 5sp
+
+    ImageFixed
+      id: positionIcon
+      size: 22sp 22sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-top: 2sp
+      image-source: images/change_positions_arrow
+      image-aspect-ratio: keep
+      phantom: true
+      visible: false
+
+      $hidden:
+        size: 0 0
+
+    ResizableLabel
+      id: position
+      anchors.left: positionIcon.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 5sp
+      phantom: true
+
+    IconButton.hover-parent-on
+      id: copyButton
+      !tooltip: tr('Copy positions')
+      size: 12sp 12sp
+      anchors.left: position.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 12sp
+      icon-source: @FontAwesome-flat-12sp-xf0c5
+      @slot onClick: copyPosition(self:getParent():getParent())
+
+    IconButton.hover-parent-on
+      id: positionButton
+      !tooltip: tr('Show position on map')
+      size: 12sp 12sp
+      anchors.left: copyButton.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8sp
+      icon-source: @FontAwesome-flat-12sp-xf5a0
+      @slot onClick: showPositionOnMap(self:getParent():getParent())
+
+  ImageButton.hover-parent-on
+    id: toggle
+    !tooltip: tr('Expand informations')
+    size: 14sp 14sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    image-source: images/expand
+    @slot onClick: toggleItemLogsInfo(self:getParent())
+
+    $checked:
+      image-source: images/minimize
+
+  Panel
+    id: info
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    padding-left: 15sp
+    padding-right: 15sp
+    visible: false
+    layout: verticalBox
+      fit-children: true
+
+    $checked:
+      visible: true
+
+HouseItemLogsWindow < MainWindow
+  id: mainWindow
+  size: 920sp 540sp
+  visible: false
+  @slot onEscape: closeItemLogsWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('House Item Logs')
+
+  WindowBody
+    id: windowBody
+
+    IconButton
+      id: backIcon
+      size: 26sp 26sp
+      anchors.left: parent.left
+      anchors.verticalCenter: filtersPanel.verticalCenter
+      margin-left: 10sp
+      icon-source: @FontAwesome-flat-26sp-xf060
+      @slot onClick: backToHouseInterface(self:getParent():getParent())
+
+    RefreshButton
+      id: refresh
+      !tooltip: tr('Refresh logs')
+      size: 26sp 26sp
+      anchors.right: parent.right
+      anchors.verticalCenter: filtersPanel.verticalCenter
+      margin-right: 10sp
+      icon-source: @FontAwesome-flat-26sp-xf2f1
+      @slot onClick: showItemLogsWindow()
+
+    Panel
+      id: filtersPanel
+      size: 300sp 32sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: horizontalBox
+        spacing: 35sp
+
+      IconButton
+        id: dateFilter
+        !tooltip: tr('Date filter')
+        size: 32sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xe0d6
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('itemLogsContainer'))
+        @field filterType: 'date'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+      IconButton
+        id: nameFilter
+        !tooltip: tr('Name filter')
+        size: 42sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xf500
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('itemLogsContainer'))
+        @field filterType: 'name'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+      IconButton
+        id: actionFilter
+        !tooltip: tr('Action filter')
+        size: 32sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xf256
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('itemLogsContainer'))
+        @field filterType: 'action'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+      IconButton
+        id: posFilter
+        !tooltip: tr('Position filter')
+        size: 28sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xf5a0
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('itemLogsContainer'))
+        @field filterType: 'position'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+    SearchEdit
+      id: searchLog
+      !placeholder: tr('Search log...')
+      height: 40sp
+      anchors.right: refresh.left
+      anchors.left: filtersPanel.right
+      anchors.verticalCenter: refresh.verticalCenter
+      margin-right: 20sp
+      margin-left: 10sp
+      @slot onTextChange: function(self, text) onFilterTextChange(self, text) end
+
+    Panel
+      id: logsPanel
+      anchors.top: filtersPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: pageNavPanel.top
+      margin-top: 20sp
+      margin-bottom: 10sp
+
+      Panel
+        id: itemLogsHeader
+        height: 50sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        Label
+          id: dateHeader
+          !text: tr('Date')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.horizontalGrid-6/40
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+        Label
+          id: nameHeader
+          !text: tr('Name')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: dateHeader.right
+          anchors.right: parent.horizontalGrid-12/40
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+        Label
+          id: actionHeader
+          !text: tr('Action')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: nameHeader.right
+          anchors.right: parent.horizontalGrid-16/40
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+          font-auto-resize: true
+
+        Label
+          id: itemHeader
+          !text: tr('Item')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: actionHeader.right
+          anchors.right: parent.horizontalGrid-29/40
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+        Label
+          id: posHeader
+          !text: tr('Position')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: itemHeader.right
+          anchors.right: parent.right
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+      ScrollablePanel
+        id: itemLogsContainer
+        anchors.top: itemLogsHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: next.left
+        margin-top: 2sp
+        margin-right: 5sp
+        padding-left: 6sp
+        padding-bottom: 2sp
+        vertical-scrollbar: itemLogsContainerScroll
+        layout: verticalBox
+          align: top
+          spacing: 3sp
+
+      VerticalScrollBar
+        id: itemLogsContainerScroll
+        anchors.top: itemLogsHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: itemLogsHeader.right
+        margin-top: 1sp
+        margin-right: 5sp
+        step: 20sp
+
+    PageNavPanel
+      id: pageNavPanel
+      @bind self: e_pageNavItemLogsPanel
+      height: 25sp
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.horizontalCenter: parent.horizontalCenter
+      @field onNavCallback: function(...) _onChangeItemLogsPage(...) end

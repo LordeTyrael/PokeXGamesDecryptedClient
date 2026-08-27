@@ -1,0 +1,201 @@
+SkinCategorySelector < UIButton.sound-drop-02-click.hover-hand
+  height: 85sp
+  image-source: ""
+  icon-color: alpha
+  background-color: alpha
+  @forward-state checked
+  @forward-state on
+  @transition background-color: 0.2s cubic ease-out
+
+  $hover:
+    background-color: textlist-row-bg-hover
+
+  $checked:
+    image-color: pallet-blue-focus
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+
+  UIOutfit
+    id: outfit
+    size: 64sp 64sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 15sp
+    image-color: white
+    phantom: true
+
+    $on:
+      image-color: #666
+
+  Label
+    id: categoryLabel
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: outfit.right
+    anchors.right: parent.right
+    margin-left: 15sp
+    text-align: center
+    font-style: rounded
+    font-auto-resize: true
+
+SkinSelector < UIButton.sound-drop-02-click.hover-hand
+  size: 85sp 85sp
+  icon-source: @FontAwesome-flat-95sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  @forward-state checked
+  @forward-state on
+  @forward-state changed
+
+  $checked:
+    icon-color: pallet-blue-focus
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('95sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+
+  UIOutfit
+    id: outfit
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    image-color: white
+    phantom: true
+
+    $on:
+      image-color: #666
+
+  IconButton
+    id: locked
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-color: pallet-gray-idle
+    visible: false
+
+    $on:
+      visible: true
+    $changed:
+      icon-color: pallet-yellow-pressed
+
+  UIWidget
+    id: noSkinIcon
+    size: 22sp 22sp
+    anchors.centerIn: parent
+    icon-source: @FontAwesome-flat-22sp-xf656
+    opacity: 0.3
+
+SkinsPanel < Panel
+  anchors.fill: parent
+
+  ImageFixed
+    @bind self: e_loadingImage
+    id: loading
+    size: 128sp 128sp
+    anchors.centerIn: parent
+    visible: false
+    image-source: /assets/images_ui/loading
+
+  Panel
+    @bind self: e_mainSkinsPanel
+    anchors.fill: parent
+    visible: false
+
+    Panel
+      id: skinListPanel
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.horizontalCenter
+
+      ScrollablePanel
+        @bind self: e_skinCategoryPanel
+        id: skinCategoryPanel
+        anchors.fill: parent
+        margin-right: 15sp
+        vertical-scrollbar: categoriesScrollbar
+        layout: verticalBox
+          spacing: 5sp
+          align: top
+
+      VerticalScrollBar
+        id: categoriesScrollbar
+        anchors.top: skinCategoryPanel.top
+        anchors.bottom: skinCategoryPanel.bottom
+        anchors.left: skinCategoryPanel.right
+        margin-left: 5sp
+        step: 4em
+
+    Panel
+      id: skinInformationPanel
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: skinListPanel.right
+      anchors.right: parent.right
+
+      ScrollablePanel
+        id: descriptionPanel
+        height: 120sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-left: 15sp
+        margin-right: 15sp
+        vertical-scrollbar: descriptionScroll
+        layout: anchor
+
+        Html
+          @bind self: e_skinDescriptionLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          id: descriptionLabel
+          text-align: center
+          page-vertical-auto-resize: true
+
+      VerticalScrollBar
+        id: descriptionScroll
+        anchors.top: descriptionPanel.top
+        anchors.bottom: descriptionPanel.bottom
+        anchors.left: descriptionPanel.right
+        margin-left: 4sp
+        step: 14sp
+        pixels-scroll: true
+
+      Panel
+        @bind self: e_skinSelectPanel
+        id: skinPanel
+        height: 100sp
+        anchors.top: descriptionPanel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 30sp
+        layout: flow
+          fit-children: true
+          spacing: 5sp 5sp
+          align: top
+        @repeat 6 SkinSelector
+
+      PageNavPanel
+        @bind self: e_skinPageNavPanel
+        id: pageNavPanel
+        anchors.top: skinPanel.bottom
+        anchors.horizontalCenter: skinPanel.horizontalCenter
+        margin-top: 4sp
+        layout: anchor
+          fit-horizontal-children: true
+        @field onNavCallback: function(...) Skins.changeSkinsPage(...) end
+
+      BlueButton
+        @bind self: e_confirmSkinChangeButton
+        id: confirmChange
+        !text: tr('Confirm')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        @slot onClick: Outfit.confirmButton(true)

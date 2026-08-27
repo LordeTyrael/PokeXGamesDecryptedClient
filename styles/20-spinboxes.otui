@@ -1,0 +1,30 @@
+SpinBox < LineEdit
+  __class: UISpinBox
+  height: 30sp
+  padding-right: 5sp
+  text: 0
+  text-padding-left: 15sp
+  @slot onMinimumChange: function(self, minimum) self:child('up'):setEnabled(self:getValue() > minimum) end
+  @slot onMaximumChange: function(self, maximum) self:child('up'):setEnabled(self:getValue() < maximum) end
+  @slot onValueChange: |
+    function(self, value)
+      self:child('up'):setEnabled(self.allowRotation or value < self:getMaximum())
+      self:child('down'):setEnabled(self.allowRotation or value > self:getMinimum())
+      self:setText(value)
+    end
+
+  IconButton
+    id: up
+    size: 15sp 15sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-normal-18sp-xf0de
+    @slot onClick: self:getParent():up(true)
+
+  IconButton
+    id: down
+    size: 15sp 15sp
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    icon-source: @FontAwesome-normal-18sp-xf0dd
+    @slot onClick: self:getParent():down(true)

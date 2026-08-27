@@ -1,0 +1,137 @@
+PokemonsComboBox < PlainComboBox
+  height: 3.3em
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: prev.left
+  icon-offset-x: 0.75em
+  font-size: 1.3em
+  text-horizontal-auto-resize: true
+  text-padding-left: 3.75em
+  text-padding-right: 0.75em
+  @field minWidth: '7em'
+  @slot onOnState: function(...) onFilterOnState(...) end
+  @slot onDisplayComboBoxMenu: function(...) onFilterDisplayComboBoxMenu(...) end
+
+PokemonsComboBoxPopupMenu < PlainComboBoxPopupMenu
+PokemonsComboBoxPopupMenuButton < PlainComboBoxPopupMenuButton
+
+PokemonsFilters < Panel
+  id: pokemonsFilters
+  anchors.fill: parent
+  visible: false
+
+  PokemonsComboBox
+    id: sortCombo
+    anchors.right: parent.right
+    margin-right: 16%
+    @slot onOptionEdit: Pokemons.onSortComboChange()
+
+  HandButton
+    id: sortButton
+    size: 2.1em 2.1em
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.left
+    margin-left: 12sp
+    icon-source: @FontAwesome-blackglowed-2.1em-xf884
+    @slot onClick: Pokemons.onSortButtonClick(self)
+
+    $checked:
+      icon-source: @FontAwesome-blackglowed-2.1em-xf160
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf884
+    $hover checked:
+      icon-source: @FontAwesome-glowed-2.1em-xf160
+
+  PokemonsComboBox
+    id: typeCombo
+    anchors.right: sortCombo.left
+    icon-source: @FontAwesome-blackglowed-2.1em-xf005
+    @field minWidth: '6em'
+    @slot onOptionEdit: Pokemons.onTypeComboChange()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf005
+
+  PokemonsComboBox
+    id: worldCombo
+    icon-source: @FontAwesome-blackglowed-2.1em-xf0ac
+    @slot onOptionEdit: Pokemons.onWorldComboChange(self)
+
+    $hover:
+      icon-source: @FontAwesome-glowed-2.1em-xf0ac
+
+PokemonsTableContentRowPlaceholder < UIWidget
+  size: 192sp 162sp
+  @slot onFirstDraw: Pokemons.onFirstDraw(self)
+
+PokemonsTableContentRow < Panel
+  padding-top: 1.5em
+  color: white
+  icon-offset: 0 8sp
+  icon-size: 96sp 96sp
+  font-auto-resize: true
+  font-size: 1.2em
+  font-style: normal
+  text-align: top
+
+  $on:
+    color: #FFFFCC
+    font-style: glowed
+
+  ResizableLabel
+    id: number
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    color: #aaa
+    font-size: 0.9em
+    text-align: center
+
+  Label
+    id: catches
+    height: 24sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    text-horizontal-auto-resize: true
+    text-padding-left: 30sp
+    text-align: right
+    font-size: 1.2em
+    icon-source: /assets/images_ui/pokeball
+    icon-size: 24sp 24sp
+    icon-align: left
+
+PokemonsTab < TabContent.focus-fade.sound-transition-01-focus-out
+  id: pokemons
+  anchors.fill: parent
+
+  FlatHeadPanel.on-fade-in.on-fade-in
+    id: pokemonsPanel
+    anchors.fill: parent
+    margin: 5% 3.6% 5% 3.6%
+
+    SearchEdit
+      id: searchEdit
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 10sp
+      @slot onTextChange: function(...) Pokemons.onFilterChange(...) end
+
+    ScrollablePanel
+      id: pokemonsContentPanel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: prev.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      focusable: false
+      vertical-scrollbar: pokemonsScroll
+      layout: flow
+        align: top
+        spacing: 0 20sp
+
+      @repeat 700 PokemonsTableContentRowPlaceholder
+
+    VerticalScrollBar
+      id: pokemonsScroll
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      step: 172sp

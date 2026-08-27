@@ -1,0 +1,107 @@
+BootstrapWindow < MainWindow
+  id: bootstrapWindow
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: HintsBootstrap.close()
+
+  SmallWindowHeader
+    id: windowHeader
+    @bind self: e_bootstrapHeader
+    !text: tr("Hints")
+    anchors.left: next.left
+    anchors.right: next.right
+    font-auto-resize: true
+    text-padding: 0sp 30sp
+
+  WindowBody
+    id: windowBody
+    @bind self: e_bootstrapBody
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.left: none
+    anchors.right: none
+    anchors.bottom: none
+    layout: anchor
+      fit-children: true
+
+    Panel
+      minimum-width: 400sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      layout: anchor
+        fit-children: true
+
+      ImageFixed
+        id: image
+        @bind self: e_bootstrapImage
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+
+    Label
+      id: text
+      @bind self: e_bootstrapText
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 20sp
+      text-align: center
+      text-vertical-auto-resize: true
+      text-wrap: true
+
+      $changed:
+        margin-top: 0
+
+    PageNavPanel
+      id: navPanel
+      @bind self: e_bootstrapNavPanel
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 20sp
+      visible: false
+      @field onNavCallback: function(...) _onChangeWindowPage(...) end
+
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    Label
+      id: suggestionLabel
+      @bind self: e_suggestionLabel
+      !text: tr('Click here!')
+      font-size: 0.9em
+      margin-top: 15sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      text-align: left
+      text-auto-resize: true
+      text-wrap: true
+
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    Switch
+      id: suggestionSwitch
+      @bind self: e_suggestionSwitch
+      size: 30sp 30sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: prev.left
+      margin-right: 10sp
+      @slot onCheckedChange: function(...) onSuggestionChanged(...) end
+
+      $hidden:
+        height: 0
+
+    CheckBox
+      id: dontShowAgain
+      @bind self: e_dontShowAgain
+      !text: tr('Don\'t show again')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: suggestionLabel.horizontalCenter
+      margin-top: 15sp
+      visible: false
+
+      $hidden:
+        height: 0
+        margin-top: 0

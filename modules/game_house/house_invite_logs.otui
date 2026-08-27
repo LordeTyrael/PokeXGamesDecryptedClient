@@ -1,0 +1,255 @@
+InviteLogsInfo < Panel
+  height: 20sp
+
+  UIWidget
+    id: icon
+    size: 12sp 12sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-flat-12sp-x2b
+    icon-color: pallet-green-idle
+    phantom: true
+
+    $checked:
+      icon-source: @FontAwesome-flat-12sp-xf068
+      icon-color: pallet-red-idle
+
+  Html
+    id: action
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    phantom: true
+
+InviteLogsTableRow < HandButton.hover-on
+  background-color: table-row-bg-primary
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state checked
+  @slot onClick: toggleInviteLogsInfo(self)
+
+  $alternate:
+    background-color: alpha
+  $on:
+    background-color: text-light-bg-focus
+  @transition background-color: 100ms
+
+  Label
+    id: date
+    height: 52sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.horizontalGrid-3/16
+    text-offset-x: 8sp
+    text-align: left
+    text-wrap: true
+    font-auto-resize: true
+
+  Label
+    id: name
+    height: 52sp
+    anchors.top: parent.top
+    anchors.left: date.right
+    anchors.right: parent.horizontalGrid-8/16
+    margin-right: -5sp
+    padding-right: 5sp
+    text-offset-x: 15sp
+    text-align: left
+    font-auto-resize: true
+
+  Html
+    id: action
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: name.right
+    anchors.right: parent.right
+    margin-right: 5sp
+    margin-left: 15sp
+    page-vertical-auto-resize: true
+    text-wrap: true
+    phantom: true
+
+  ImageButton.hover-parent-on
+    id: toggle
+    !tooltip: tr('Expand informations')
+    size: 14sp 14sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    image-source: images/expand
+    @slot onClick: toggleInviteLogsInfo(self:getParent())
+
+    $checked:
+      image-source: images/minimize
+
+  Panel
+    id: info
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    padding-left: 15sp
+    padding-right: 15sp
+    visible: false
+    layout: verticalBox
+      fit-children: true
+
+    $checked:
+      visible: true
+
+HouseInviteLogsWindow < MainWindow
+  id: mainWindow
+  size: 750sp 540sp
+  visible: false
+  @slot onEscape: closeInviteLogsWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('House Invite Logs')
+
+  WindowBody
+    id: windowBody
+
+    IconButton
+      id: backIcon
+      size: 26sp 26sp
+      anchors.verticalCenter: filtersPanel.verticalCenter
+      anchors.left: parent.left
+      margin-left: 10sp
+      icon-source: @FontAwesome-flat-26sp-xf060
+      @slot onClick: backToHouseInterface(self:getParent():getParent())
+
+    RefreshButton
+      id: refresh
+      !tooltip: tr('Refresh logs')
+      size: 26sp 26sp
+      anchors.right: parent.right
+      anchors.verticalCenter: filtersPanel.verticalCenter
+      margin-right: 10sp
+      icon-source: @FontAwesome-flat-26sp-xf2f1
+      @slot onClick: showInviteLogsWindow()
+
+    Panel
+      id: filtersPanel
+      size: 500sp 32sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: horizontalBox
+        spacing: 35sp
+
+      IconButton
+        id: dateFilter
+        !tooltip: tr('Date filter')
+        size: 32sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xe0d6
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('inviteLogsContainer'))
+        @field filterType: 'date'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+      IconButton
+        id: nameFilter
+        !tooltip: tr('Name filter')
+        size: 42sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xf500
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('inviteLogsContainer'))
+        @field filterType: 'name'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+      IconButton
+        id: actionFilter
+        !tooltip: tr('Action filter')
+        size: 32sp 32sp
+        icon-source: @FontAwesome-flat-32sp-xf256
+        @slot onClick: toggleFilter(self, self:getParent():getParent():rchild('inviteLogsContainer'))
+        @field filterType: 'action'
+
+        $checked:
+          icon-color: pallet-blue-idle
+
+    Panel
+      id: logsPanel
+      anchors.top: filtersPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: pageNavPanel.top
+      margin-top: 20sp
+      margin-bottom: 10sp
+
+      Panel
+        id: inviteLogsHeader
+        height: 50sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        Label
+          id: dateHeader
+          !text: tr('Date')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.horizontalGrid-3/16
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+        Label
+          id: nameHeader
+          !text: tr('Name')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: dateHeader.right
+          anchors.right: parent.horizontalGrid-8/16
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+        Label
+          id: actionHeader
+          !text: tr('Action')
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: nameHeader.right
+          anchors.right: parent.right
+          text-offset-x: 15sp
+          text-align: left
+          color: text-highlight-idle
+
+      ScrollablePanel
+        id: inviteLogsContainer
+        anchors.top: inviteLogsHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: next.left
+        margin-top: 2sp
+        margin-right: 5sp
+        padding-left: 6sp
+        padding-bottom: 2sp
+        vertical-scrollbar: inviteLogsContainerScroll
+        layout: verticalBox
+          align: top
+          spacing: 3sp
+
+      VerticalScrollBar
+        id: inviteLogsContainerScroll
+        anchors.top: inviteLogsHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: inviteLogsHeader.right
+        margin-top: 1sp
+        margin-right: 5sp
+        step: 20sp
+
+    PageNavPanel
+      id: pageNavPanel
+      @bind self: e_pageNavInviteLogsPanel
+      height: 25sp
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.horizontalCenter: parent.horizontalCenter
+      @field onNavCallback: function(...) _onChangeInviteLogsPage(...) end

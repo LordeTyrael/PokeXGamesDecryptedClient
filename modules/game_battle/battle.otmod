@@ -1,0 +1,7 @@
+Module
+  name: game_battle
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, battle ]
+  @onLoad: init()
+  @onUnload: terminate()

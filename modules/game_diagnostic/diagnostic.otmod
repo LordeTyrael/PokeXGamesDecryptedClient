@@ -1,0 +1,7 @@
+Module
+  name: game_diagnostic
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ diagnostic ]
+  @onLoad: init()
+  @onUnload: terminate()

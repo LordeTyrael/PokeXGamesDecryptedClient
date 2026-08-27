@@ -1,0 +1,7 @@
+Module
+  name: game_twitch
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ twitch ]
+  @onLoad: init()
+  @onUnload: terminate()

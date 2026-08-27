@@ -1,0 +1,124 @@
+NewServerPassRewardLock < PassRewardLockBase
+  image-source: images/newserver/lock
+
+NewServerPassReward < PassRewardBase
+  image-source: images/newserver/reward
+
+  $multiple:
+    image-source: images/newserver/rewardmultiple
+
+  NewServerPassRewardLock
+
+  PassRewardClaimed
+
+NewServerPremiumPassReward < PremiumPassRewardBase
+  image-source: images/newserver/reward
+
+  $multiple:
+    image-source: images/newserver/rewardmultiple
+
+  NewServerPassRewardLock
+
+  PassRewardClaimed
+
+NewServerFreePassLabel < FreePassLabel
+
+NewServerPremiumPassLabel < PremiumPassLabel
+  color: pallet-gray-hover
+
+NewServerPassPanel < PassPanel
+
+NewServerPassTimeRemainingLabel < PassTimeRemainingLabel
+  color: pallet-gray-idle
+
+NewServerPassBuyButton < PassBuyButton
+  image-source: images/newserver/buybutton
+
+NewServerPassClaimOldButton < PassClaimOldButton
+  image-source: images/newserver/buybutton
+
+NewServerPassProgressBar < PassProgressBarBase
+
+  PassProgressBarOverlayBase
+    image-source: images/newserver/progressoverlay
+
+NewServerGroupMissionsButton < GroupMissionsButton
+  icon-color: pallet-gray-idle
+
+  $checked:
+    icon-color: pallet-gray-idle
+  $hover:
+    icon-color: pallet-gray-hover
+  $pressed:
+    icon-color: pallet-gray-pressed
+
+NewServerClaimAllButton < ClaimAllButton
+  icon-color: pallet-gray-idle
+
+  $hover:
+    icon-color: pallet-gray-hover
+  $pressed:
+    icon-color: pallet-gray-pressed
+
+NewServerPassMission < PassMissionBase
+  image-color: pallet-gray-idle
+
+NewServerPassTabBarButton < UIWidget
+  $hover !disabled !focus:
+    image-color: pallet-gray-hover
+  $focus:
+    image-color: pallet-gray-idle
+
+NewServerPassTabBarPanel < UIWidget
+  $focus:
+    image-color: pallet-gray-idle
+
+NewServerPassLandingPage < PassLandingPageBase
+  UIWidget
+    id: landingImage
+    size: 300sp 300sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-source: images/newserver/landing
+    image-aspect-ratio: keep
+
+  Label.h3
+    id: titleLabel
+    !text: tr('Game Pass'):utf8upper()
+    anchors.top: prev.top
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 15sp
+    font-auto-resize: true
+    font-style: bold
+
+  Label.h5
+    !text: tr('Buy the pass and claim exclusive rewards!')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    font-style: light
+
+  Panel
+    id: rewardsPanel
+    height: 90sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    phantom-children: true
+    layout: flow
+      spacing: 15sp 5sp
+      align: center
+      fit-children: true
+
+  NewServerPassBuyButton
+    id: continueButton
+    !text: tr('Continue'):utf8upper()
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 15sp
+    @slot onClick: self:getParent():destroy() e_landingPagePanel = nil

@@ -1,0 +1,7 @@
+Module
+  name: game_slotmachine
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [ slotmachine ]
+  @onLoad: init()
+  @onUnload: terminate()

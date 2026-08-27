@@ -1,0 +1,93 @@
+OverviewDesc < ResizableLabel
+  margin-left: 2sp
+  font-style: regularrounded
+
+OverviewTitle < ResizableLabel
+  margin-left: 5sp
+  font-style: bold
+
+ItemOverviewWindow < MainWindowThin.h5
+  id: itemOverviewWindow
+  anchors.centerIn: none
+  padding-top: 18sp
+  padding-right: 10sp
+  visible: false
+  opacity: 1
+  layout: anchor
+    fit-children: true
+  @slot onEscape: self:hide() return true
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @slot onClick: emit(self:getParent(), 'onEscape', true)
+
+  Panel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    padding-top: 31sp
+    padding-right: 12sp
+    minimum-width: 18em
+    layout: anchor
+      fit-children: true
+
+    $hidden:
+      width: 0
+      layout: anchor
+        fit-children: false
+
+    Panel
+      id: itemInfo
+      height: 2.5em
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      layout: anchor
+        fit-horizontal-children: true
+
+      $hidden:
+        width: 0
+        layout: anchor
+          fit-children: false
+
+      PlainItem
+        id: itemPreview
+        @bind self: e_itemPreview
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        item-id: 22455
+
+      OverviewTitle
+        !text: tr('Region') .. ': '
+        anchors.top: parent.top
+        anchors.left: itemPreview.right
+
+      OverviewDesc
+        id: region
+        @bind self: e_region
+        anchors.top: prev.top
+        anchors.left: prev.right
+
+      OverviewTitle
+        !text: tr('Found on') .. ': '
+        anchors.left: itemPreview.right
+        anchors.bottom: parent.bottom
+
+      OverviewDesc
+        id: foundOn
+        @bind self: e_foundOn
+        anchors.top: prev.top
+        anchors.left: prev.right
+
+    TextEdit
+      height: 10em
+      @bind self: e_description
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 15sp
+      editable: false
+      text-wrap: true
+
+      $focus:
+        border-color: alpha

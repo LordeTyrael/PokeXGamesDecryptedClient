@@ -1,0 +1,243 @@
+TalentWidget < UIWidget.hover-hand
+  anchors.centerIn: parent
+  size: 18sp 18sp
+  z-index: 1
+  @slot onClick: onClickTalent(self)
+  @slot onHoverChange: function(self, hovered) onHoverTalent(self, hovered) end
+  @transition opacity: 1500ms cubic ease-out
+  opacity: 0
+  $on:
+    opacity: 1
+  ImageFixed
+    id: pointImage
+    anchors.fill: parent
+    image-size: 96sp 96sp
+    image-blend-mode: add
+
+  ImageFixed.phantom
+    id: talentImage
+    anchors.fill: parent
+    icon-size: 18sp 18sp
+    image-size: 18sp 18sp
+
+SpecialTalentWidget < FlatPanel.hover-hand
+  size: 370sp 120sp
+  padding-left: 5sp
+  layout: anchor
+    fit-children: true
+
+  ImageFixed.hover-hand
+    id: talentImage
+    size: 51sp 50sp
+    icon-size: 50sp 50sp
+    image-size: 51sp 50sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-source: images/talent_special
+    margin-left: -10sp
+    phantom: false
+    @slot onClick: onClickTalent(self:getParent())
+
+  ResizableLabel
+    id: bonusTitle
+    height: 50sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -5sp
+    margin-left: 10sp
+    icon-size: 32sp 32sp
+    icon-source: images/hoverball_special
+    icon-align: right
+    icon-offset-x: 30sp
+
+  UIWidget
+    id: bonusTitleIcon
+    size: 32sp 32sp
+    anchors.verticalCenter: bonusTitle.verticalCenter
+    anchors.right: parent.right
+    margin-left: 3sp
+    icon-size: 32sp 32sp
+    icon-source: images/hoverball_special
+
+  BonusDescriptionWidget
+    id: bonusDesc
+    width: 250sp
+    anchors.top: bonusTitle.bottom
+    anchors.horizontalCenter: bonusTitle.horizontalCenter
+    margin-top: 15sp
+    margin-bottom: 5sp
+
+HorizontalLine < UIWidget.phantom
+  size: 30sp 6sp
+  image-size: 30sp 6sp
+  image-smooth: true
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  z-index: 0
+  opacity: 0
+  @transition opacity: 1500ms cubic ease-out
+  $on:
+    opacity: 1
+
+SeeTalentInfo < FlatPanel
+  size: 350sp 120sp
+  visible: false
+  layout: anchor
+    fit-children: true
+
+  ImageFixed
+    size: 58sp 58sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: images/hoverball_on
+    margin-top: -30sp
+    margin-left: -30sp
+
+  ResizableLabel
+    id: bonusTitle
+    height: 50sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -5sp
+
+  BonusDescriptionWidget
+    id: bonusDesc
+    width: 250sp
+    anchors.top: bonusTitle.bottom
+    anchors.horizontalCenter: bonusTitle.horizontalCenter
+    margin-top: 15sp
+    margin-bottom: 5sp
+
+TalentInfoPanel < FlatPanel
+  anchors.top: parent.top
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin-top: 70sp
+  margin-right: 30sp
+  margin-bottom: 50sp
+  padding-left: 25sp
+  opacity: 0
+  $on:
+    opacity: 1
+
+  ResizableLabel.h4
+    @bind self: e_bonusesUnlockedLabel
+    id: bonusesUnlockedLabel
+    !text: tr('Bonuses Unlocked')
+    !tooltip: tr('Used points in this constellation')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font-style: rounded
+    phantom: false
+    @field baseText: tr('Bonuses Unlocked') .. ' (%s)'
+
+  ScrollablePanel
+    @bind self: e_currentTreeBonuses
+    id: bonusesUnlockedPanel
+    anchors.top: bonusesUnlockedScroll.top
+    anchors.left: parent.left
+    anchors.right: bonusesUnlockedScroll.left
+    anchors.bottom: bonusesUnlockedScroll.bottom
+    margin-left: 5sp
+    margin-right: 5sp
+    vertical-scrollbar: bonusesUnlockedScroll
+    layout: verticalBox
+      align: top
+      spacing: 10sp
+
+  VerticalScrollBar
+    id: bonusesUnlockedScroll
+    anchors.top: bonusesUnlockedLabel.bottom
+    anchors.right: parent.right
+    anchors.bottom: saveTalentsButton.top
+    margin-top: 40sp
+    margin-bottom: 20sp
+    step: 53sp
+
+  BlueButton
+    @bind self: e_saveTalentsButton
+    id: saveTalentsButton
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 10sp
+    !text: tr('Apply Changes')
+    @slot onClick: saveTalents()
+
+TalentTree < Panel
+  @forward-state on
+
+  SeeTalentInfo
+    @bind self: e_seeTalentBonus
+    id: seeTalentPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 70sp
+    margin-left: 50sp
+
+  UIScrollArea
+    @bind self: e_imageView
+    id: imageView
+    anchors.fill: parent
+    draggable: true
+    phantom: false
+    vertical-scrollbar: scrollbar
+    horizontal-scrollbar: scrollbarH
+    visible: true
+    @forward-state on
+    @forward-state changed
+
+    ImageFixed
+      @bind self: e_legendaryImage
+      id: legendaryImage
+      size: 1920sp 1080sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      opacity: 0
+      visible: false
+
+      $on:
+        opacity: 1
+
+    ImageFixed
+      @bind self: e_fakeLegendaryImage
+      id: legendaryImage
+      size: 1920sp 1080sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      opacity: 1
+
+  VerticalScrollBar
+    id: scrollbar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 53sp
+    opacity: 0
+
+  HorizontalScrollBar
+    id: scrollbarH
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    step: 53sp
+    opacity: 0
+
+  TalentInfoPanel
+    @bind self: e_talentInfoPanel
+    id: talentInfoPanel
+    width: 380sp
+
+  Panel
+    @bind self: e_specialTalentPanel
+    id: specialTalentPanel
+    width: 350sp
+    anchors.bottom: talentInfoPanel.bottom
+    anchors.left: parent.left
+    margin-left: 30sp
+    opacity: 0
+    $on:
+      opacity: 1
+    layout: verticalBox
+      align: bottom
+      spacing: -5sp
+      fit-children: true

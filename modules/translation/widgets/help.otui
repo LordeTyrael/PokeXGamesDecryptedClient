@@ -1,0 +1,43 @@
+HelpWindow < MainWindow
+  id: helpWindow
+  size: 560sp 480sp
+  anchors.centerIn: parent
+  background-color: #000000dd
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Help')
+  text-align: top
+  @slotRet onEscape true: toggleHelpWindow()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+
+    Table
+      id: table
+      @bind self: e_helpTable
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: tableScrollBar.left
+      anchors.bottom: tableScrollBar.bottom
+      margin-top: 6
+
+    VerticalScrollBar
+      id: tableScrollBar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    TableData
+      id: tableContainer
+      @bind self: e_helpTableContainer
+      vertical-scrollbar: tableScrollBar
+      anchors.fill: table

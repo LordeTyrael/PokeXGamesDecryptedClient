@@ -1,0 +1,211 @@
+AddonsProgressBarBase < UIProgressBar
+  id: addonsProgress
+  size: 255sp 16px
+  image-source: /assets/images_ui/progressbar_load_bg
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+  font-size: 1em
+  font-auto-resize: true
+
+AddonsProgressBarOverlayBase < UIWidget.phantom
+  id: overlay
+  anchors.fill: parent
+  image-source: /assets/images_ui/progressbar_load_overlay
+  image-align: left
+  image-repeated: true
+  image-border-left: 9
+  image-border-right: 9
+  font-size: 1em
+  font-auto-resize: true
+
+AddonsProgressBar < AddonsProgressBarBase
+  AddonsProgressBarOverlayBase
+
+AddonWidget < UIButton.sound-drop-02-click.hover-hand
+  size: 80sp 80sp
+  icon-source: @FontAwesome-flat-90sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  focusable: true
+  @custom-state favorite false
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+
+  $checked:
+    icon-color: pallet-blue-focus
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('90sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+
+  UIOutfit
+    id: outfit
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    image-color: white
+    phantom: true
+
+    $on:
+      image-color: #666
+
+  IconButton
+    id: buyButton
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 9sp
+    margin-left: 9sp
+    icon-size: 16sp 16sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf07a
+    icon-color: pallet-green-idle
+    !tooltip: tr('Buy addon')
+    @slot onClick: buyAddon(self)
+    @field baseText: tr('This addon is only available for purchase during %s event.')
+
+    $hover:
+      icon-color: pallet-green-hover
+    $pressed:
+      icon-color: pallet-green-pressed
+    $changed:
+      icon-color: text-light-inactive
+
+  ImageFixed.sound-drop-02-click.hover-hand
+    id: locked
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 9sp
+    margin-left: 9sp
+    icon-source: @FontAwesome-flat-12sp-xf023
+    @field baseText: tr('You need to unlock the %s addon to use it')
+
+AddonsPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  Panel
+    id: addonPanel
+    anchors.fill: parent
+    margin-left: 20sp
+
+    Panel
+      id: mainAddonsPanel
+      anchors.fill: parent
+
+      Label
+        id: addonsLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10sp
+        font-size: 1.2em
+        text-align: center
+        text-auto-resize: true
+        !text: tr('Addons')
+
+      IconButton
+        id: showFavorites
+        @bind self: e_showFavoritesButton
+        size: 24sp 24sp
+        anchors.right: addonsPanel.right
+        anchors.verticalCenter: prev.verticalCenter
+        margin-right: 5sp
+        icon-size: 24sp 24sp
+        icon-source: @FontAwesome-regularblackrounded-24sp-xf005
+        icon-color: pallet-idle
+        !tooltip: tr('Show favorites')
+        @slot onClick: showFavorites(self)
+
+        $hover:
+          icon-color: pallet-yellow-hover
+        $pressed:
+          icon-color: pallet-yellow-pressed
+        $checked:
+          icon-source: @FontAwesome-blackrounded-24sp-xf005
+          !tooltip: tr('Show all addons')
+          icon-color: pallet-yellow-idle
+        $checked hover:
+          icon-color: pallet-yellow-hover
+        $checked pressed:
+          icon-color: pallet-yellow-pressed
+
+      Panel
+        id: addonsPanel
+        height: 175sp
+        anchors.top: addonsLabel.bottom
+        anchors.right: parent.right
+        anchors.left: parent.left
+        margin: 10sp 15sp 0 15sp
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeAddonFocus(...) end
+        layout: flow
+          spacing: 12sp 12sp
+          align: topLeft
+
+      PageNavPanel
+        id: pageNavPanel
+        anchors.top: addonsPanel.bottom
+        anchors.horizontalCenter: addonsPanel.horizontalCenter
+        margin-top: 10sp
+        layout: anchor
+          fit-horizontal-children: true
+        @field onNavCallback: function(str) changePage(str, ADDONS_IDENTIFIER) end
+
+      AddonsProgressBar
+        @bind self: e_addonsProgressBar
+        anchors.horizontalCenter: prev.horizontalCenter
+        anchors.top: prev.bottom
+        margin-top: 10sp
+
+      Panel
+        id: addonsColorPanel
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+        Panel
+          id: addonsColorCategoryPanel
+          @bind self: e_addonsColorCategoryPanel
+          size: 32sp 128sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 15sp
+          margin-left: 20sp
+          layout: verticalBox
+
+          PremierColorCategory
+            text: 1
+            @field categoryId: 'head'
+
+          PremierColorCategory
+            text: 2
+            @field categoryId: 'body'
+
+          PremierColorCategory
+            text: 3
+            @field categoryId: 'legs'
+
+          PremierColorCategory
+            text: 4
+            @field categoryId: 'feet'
+
+        Panel
+          id: addonsColorBoxPanel
+          @bind self: e_addonsColorBoxPanel
+          !width: 19 * math.ceil(dpunittopixels('12sp')) + 1
+          anchors.verticalCenter: prev.verticalCenter
+          anchors.left: prev.right
+          margin-left: 20sp
+          layout: flow
+            align: top
+            spacing: 0 0
+            fit-children: true

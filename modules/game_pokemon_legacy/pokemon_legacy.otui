@@ -1,0 +1,223 @@
+PokemonProgressBar < BorderedProgressBar
+  id: progress
+  height: 16sp
+  padding: 2sp
+  image-border-left: 0
+  image-border-right: 0
+  image-repeated: false
+  overlay-border-left: 0
+  overlay-border-right: 0
+  phantom: false
+
+HealthBar < PokemonProgressBar
+
+  BorderedProgressBarOverlay
+    image-color: danger
+
+ManaBar < PokemonProgressBar
+  opacity: 1
+
+  BorderedProgressBarOverlay
+    image-color: pallet-blue-idle
+
+  $disabled:
+    opacity: 0.2
+
+PokemonLabel < Label
+  color: white
+  font-style: rounded
+  font-size: 0.85em
+  text-align: center
+  text: 0 / 0
+
+HealthIcon < UIWidget
+  size: 16sp 16sp
+  image-source: /assets/images_ui/game/pokemon/hp
+
+ManaIcon < UIWidget
+  size: 16sp 16sp
+  image-source: /assets/images_ui/game/pokemon/mp
+  opacity: 1
+  $disabled:
+    opacity: 0.2
+
+CombatBox < UICheckBox.sound-click-03.hover-hand
+  size: 20sp 20sp
+  image-clip: 0 0 20 20
+  image-color: pallet-idle
+  @slot onClickCheck: function(...) onFightModeClickChecked(...) end
+
+  $checked:
+    image-clip: 0 20 20 20
+  $hover !disabled !checked:
+    image-color: pallet-hover
+  $pressed !checked:
+    image-color: pallet-pressed
+  @transition image-color: 0.1s cubic ease-out
+
+FightOffensiveBox < CombatBox
+  image-source: /assets/images_ui/game/combatmodes/fightoffensive
+  !tooltip: tr('Offensive')
+
+FightBalancedBox < CombatBox
+  image-source: /assets/images_ui/game/combatmodes/fightbalanced
+  !tooltip: tr('Balanced')
+
+FightDefensiveBox < CombatBox
+  image-source: /assets/images_ui/game/combatmodes/fightdefensive
+  !tooltip: tr('Defensive')
+
+ActionButton < UIButton.hover-hand.sound-drop-02-click
+
+Miniball < UIWidget
+  image-source: /assets/images_ui/pokeball_empty
+  size: 10sp 10sp
+
+  $on:
+    image-source: /assets/images_ui/pokeball
+
+BallsPanel < Panel
+  id: ballsPanel
+  height: 10sp
+  layout: horizontalBox
+    align: center
+    spacing: 3sp
+
+PokemonWindow < MDIWindow
+  id: pokemonWindow
+  height: 100sp
+  savable: true
+  content-minimum-height: 70sp
+  content-maximum-height: 70sp
+
+  MDIWindowHeader
+    !text: tr('Pokémon')
+    icon-source: /assets/images_ui/game/topmenu/pokemon
+
+  MDIWindowBody
+    HealthIcon
+      id: healthIcon
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 2sp
+
+    HealthBar
+      id: healthBar
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-left: 2sp
+
+    PokemonLabel
+      id: healthLabel
+      anchors.fill: healthBar
+
+    ManaIcon
+      id: manaIcon
+      anchors.top: healthIcon.bottom
+      anchors.left: healthIcon.left
+      margin-top: 2sp
+
+    ManaBar
+      id: manaBar
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-left: 2sp
+
+    PokemonLabel
+      id: manaLabel
+      anchors.fill: manaBar
+
+    ContainerItem
+      id: pokeballSlot
+      anchors.top: manaIcon.bottom
+      anchors.left: parent.left
+      margin-top: 3sp
+      image-source: /assets/images_ui/pokeball_empty
+      image-color: #fff6
+      image-size: 24sp 24sp
+      image-align: center
+      @field position: {x=65535, y=8, z=0}
+      @field isPokemonSlot: true
+
+      $on:
+        image-color: alpha
+
+    ContainerItem
+      id: extraSlot
+      anchors.top: pokeballSlot.top
+      anchors.left: pokeballSlot.right
+      // keep without sp
+      margin-left: 1
+      @field position: {x=65535, y=9, z=0}
+      @field isPokemonSlot: true
+
+    Panel
+      size: 36sp 36sp
+      anchors.top: extraSlot.top
+      anchors.right: parent.right
+      margin-right: 2sp
+      layout: flow
+        spacing: 2sp 2sp
+        align: center
+
+      ActionButton
+        id: check
+        size: 16sp 16sp
+        !tooltip: tr('Check mood')
+        icon-source: @FontAwesome-blackrounded-14sp-xf118
+        @slot onClick: g_game.talk('!check')
+
+      ActionButton
+        id: love
+        size: 16sp 16sp
+        !tooltip: tr('Love')
+        icon-color: #ff6666
+        icon-source: @FontAwesome-blackrounded-14sp-xf004
+        @slot onClick: g_game.talk('!love')
+
+      ActionButton
+        id: food
+        size: 16sp 16sp
+        !tooltip: tr('Check hungriness')
+        icon-source: @FontAwesome-blackrounded-14sp-xf2e7
+        icon-color: #888
+        @slot onClick: g_game.talk('!food')
+
+        $checked:
+          icon-color: #fa765e
+
+      ActionButton
+        id: order
+        size: 16sp 16sp
+        !tooltip: tr('Order')
+        icon-source: @FontAwesome-blackrounded-14sp-xf0a7
+        @slot onSetup: self.onMouseUp = onOrderClicked
+
+    BallsPanel
+      id: ballsPanel
+      anchors.top: extraSlot.top
+      anchors.left: extraSlot.right
+      anchors.right: prev.left
+      margin: 3sp 5sp 0sp 5sp
+
+      @repeat 6 Miniball
+
+    Panel
+      height: 20sp
+      anchors.left: prev.left
+      anchors.right: prev.right
+      anchors.top: prev.bottom
+      margin-top: 4sp
+      layout: horizontalBox
+        spacing: 4sp
+
+      FightOffensiveBox
+        id: fightOffensiveBox
+
+      FightBalancedBox
+        id: fightBalancedBox
+
+      FightDefensiveBox
+        id: fightDefensiveBox

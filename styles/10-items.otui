@@ -1,0 +1,77 @@
+Item < UIItem
+  !width: dpunittopixels('32sp') + math.round(dpunittopixels('1sp')) * 2
+  !height: dpunittopixels('32sp') + math.round(dpunittopixels('1sp')) * 2
+  padding: 1sp
+  color: white
+  opacity: 1
+  background-color: pallet-a-4-light
+  border-color: #4c4c4c
+  border-width: 1sp
+  @transition background-color: 200ms
+  @transition border-color: 200ms
+  @transition opacity: 200ms
+
+  $hover:
+    background-color: #ffffff4d
+
+  $hover !dragging:
+    border-color: white
+
+  $dragging:
+    border-color: pallet-blue-idle
+    opacity: 0.7
+
+  $disabled:
+    opacity: 0.5
+
+PlainItem < UIItem
+  !width: dpunittopixels('32sp') + math.round(dpunittopixels('1sp')) * 2
+  !height: dpunittopixels('32sp') + math.round(dpunittopixels('1sp')) * 2
+  padding: 1sp
+  virtual: true
+
+ContainerItem < UIItem
+  size: 36sp 36sp
+  padding: 2sp
+  text-padding-right: 1sp
+  background-color: pallet-a-4-light
+  background-offset-x: 2sp
+  background-offset-y: 2sp
+  background-width: 32sp
+  background-height: 32sp
+  opacity: 1
+  @slot onSetup: |
+    -- hack to fix some scales
+    local padding = self:getPaddingRight()
+    local itemSize = self:getHeight() - padding * 2
+    local desiredSize = dpunittopixels('32sp')
+    if itemSize ~= desiredSize then
+      local delta = itemSize > desiredSize and 1 or -1
+      self:setPaddingRight(padding + delta)
+      self:setPaddingBottom(padding + delta)
+    end
+  @forward-state hover
+  @forward-state dragging
+
+  $hover:
+    background-color: #ffffff4d
+  $dragging:
+    opacity: 0.7
+  $disabled:
+    opacity: 0.5
+  @transition background-color: 200ms
+  @transition opacity: 200ms
+
+  UIWidget
+    anchors.fill: parent
+    margin: -1sp
+    phantom: true
+    focusable: false
+    border-color: #4c4c4c
+    border-width: 1sp
+
+    $hover !dragging:
+      border-color: white
+    $dragging:
+      border-color: pallet-blue-idle
+    @transition border-color: 200ms

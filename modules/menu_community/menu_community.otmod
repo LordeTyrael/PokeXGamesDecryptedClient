@@ -1,0 +1,6 @@
+Module
+  name: menu_community
+  sandboxed: true
+  scripts: [ const, menu_community, highscores, pokemons, worlds, characters ]
+  @onLoad: init()
+  @onUnload: terminate()

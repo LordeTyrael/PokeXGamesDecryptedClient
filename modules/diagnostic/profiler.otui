@@ -1,0 +1,126 @@
+.options-font
+  color: #ccc
+  font-family: Terminus
+  font-size: 12
+  font-style: normal
+
+ProfilerCheckBox < UICheckBox.hover-hand.options-font
+  height: 16
+  focusable: true
+  text-align: left
+  text-padding-left: 25
+  text-wrap: true
+  @forward-state checked
+
+  $hover:
+    color: white
+  @transition color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 16 16
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-color: black
+    border-color: #888
+    border-width: 1
+    icon-source: @FontAwesome-flat-10px-xf00c
+    icon-align: center
+    icon-color: alpha
+    phantom: true
+    text-align: center
+
+    $checked:
+      border-color: white
+      icon-color: green
+    @transition color: 0.2s cubic ease-out
+
+ProfilerLabel < UILabel.options-font
+  color: white
+
+ProfilerTextEdit < UITextEdit.options-font
+  size: 15 15
+  selection-color: black
+  selection-background-color: white
+  background-color: black
+  border-color: #444
+  border-width: 1
+  text-align: left
+  text-padding: 0 5
+
+ServerProfilerWindow < UIWidget
+  id: profilerWindow
+  visible: false
+  anchors.left: diagnosticWindow.right
+  anchors.top: diagnosticWindow.top
+  anchors.bottom: diagnosticWindow.bottom
+  width: 800
+  background-color: #111
+  text-wrap: true
+  text-align: topLeft
+  text-offset: 174 2
+  layout: verticalBox
+    spacing: 4
+    align: topLeft
+  padding: 2
+  padding-right: 630
+
+  ProfilerCheckBox
+    id: showFullPaths
+    text: Show full paths
+    checked: true
+    @slot onCheckedChange: refreshProfile()
+
+  ProfilerCheckBox
+    id: showModuleLines
+    text: Show module line
+    @slot onCheckedChange: refreshProfile()
+
+  ProfilerCheckBox
+    id: showVMStates
+    text: Show VM states
+    @slot onCheckedChange: refreshProfile()
+
+  ProfilerCheckBox
+    id: showVMZones
+    text: Show zones
+    @slot onCheckedChange: refreshProfile()
+
+  ProfilerCheckBox
+    id: showSampleCounts
+    text: Show sample counts
+    @slot onCheckedChange: refreshProfile()
+
+  ProfilerLabel
+    text: Stack depth
+  ProfilerTextEdit
+    id: stackDepth
+    text: 4
+    @slot onTextChange: refreshProfile()
+
+  ProfilerLabel
+    text: Inverse stack depth
+  ProfilerTextEdit
+    id: inverseStackDepth
+    text: 0
+    @slot onTextChange: refreshProfile()
+
+  ProfilerLabel
+    text: Minimum percentage (%)
+  ProfilerTextEdit
+    id: minimumPercentage
+    text: 2
+    @slot onTextChange: refreshProfile()
+
+  ProfilerLabel
+    text: Sample interval (ms)
+  ProfilerTextEdit
+    id: sampleInterval
+    text: 1
+    @slot onTextChange: refreshProfile()
+
+  ProfilerLabel
+    text: Update interval (ms)
+  ProfilerTextEdit
+    id: updateInterval
+    text: 3000
+    @slot onTextChange: refreshProfile()

@@ -1,0 +1,13 @@
+ExpandableMenu < UIExpandableMenu
+  layout: anchor
+    fit-children: true
+  @slot onClick: self:toggle()
+  @forward-state checked
+  @forward-state hover
+
+HorizontalExpandablePanel < Panel
+  visible: false
+  clipping: true
+  layout: horizontalBox
+    spacing: 4sp
+    align: topLeft

@@ -1,0 +1,117 @@
+NavButton < TabButton
+  height: 100%
+  margin-right: 2.7%
+  text-padding-bottom: 0
+
+ResetsMainPanel < Panel
+  id: mainPanel
+  anchors.fill: parent
+
+  Panel
+    @bind self: e_tabBar
+    id: tabBar
+    height: 50sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 30sp
+    auto-focus: none
+    layout: horizontalBox
+      spacing: 0.5em
+      fit-children: true
+    @slot onChildFocusChange: function(...) onChildFocusChange(...) end
+
+    NavButton
+      id: reset
+      !text: tr('Clan Selection')
+      !tooltip: tr('Clan Selection \nYou\'ll be able to choose a new clan for your character')
+
+    NavButton
+      id: currentTeam
+      !text: tr('Current Team')
+      !tooltip: tr('Current Team\nSee and change your current team')
+      visible: false
+
+    NavButton
+      id: manage
+      !text: tr('Manage Teams')
+      !tooltip: tr('Manage Teams\nOpen a configuration window where you can view and edit all your previously saved teams')
+      visible: false
+
+    NavButton
+      id: publicResets
+      !text: tr('Public Teams')
+      !tooltip: tr('Public Teams\nOpen a list to see all the public teams saved')
+      visible: false
+
+  ResizableLabel
+    id: remainigResetsLabel
+    !text: tr('Remaining Resets')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 100sp
+    margin-top: 20sp
+
+  ResizableLabel
+    @bind self: e_remainingResets
+    id: remainigResets
+    anchors.horizontalCenter: remainigResetsLabel.horizontalCenter
+    anchors.verticalCenter: currentClanImage.verticalCenter
+    color: table-header-text-idle
+
+  ResizableLabel
+    id: currentClanLabel
+    !text: tr('Current Clan')
+    anchors.verticalCenter: remainigResetsLabel.verticalCenter
+    anchors.right: remainigResetsLabel.left
+    margin-right: 50sp
+
+  ImageFixed
+    @bind self: e_currentClan
+    id: currentClanImage
+    size: 35sp 35sp
+    anchors.top: currentClanLabel.bottom
+    anchors.horizontalCenter: currentClanLabel.horizontalCenter
+    margin-top: 5sp
+
+  Panel
+    @bind self: e_contentPanel
+    id: contentPanel
+    anchors.top: tabBar.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+    ResetClanWindow
+      @bind self: e_resetClanWindow
+      id: reset
+      visible: false
+
+      $focus:
+        visible: true
+
+    CurrentTeamWindow
+      @bind self: e_currentTeam
+      id: currentTeam
+      anchors.fill: parent
+      visible: false
+
+      $focus:
+        visible: true
+
+    ManagementWindow
+      @bind self: e_manageWindow
+      id: manage
+      anchors.fill: parent
+      visible: false
+
+      $focus:
+        visible: true
+
+    PublicResetsWindow
+      @bind self: e_publicResetsWindow
+      id: publicResets
+      anchors.fill: parent
+      visible: false
+
+      $focus:
+        visible: true

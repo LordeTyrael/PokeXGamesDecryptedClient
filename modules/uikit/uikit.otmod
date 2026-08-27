@@ -1,0 +1,8 @@
+Module
+  name: uikit
+  sandboxed: true
+  scripts: [ uikit ]
+  dependencies:
+    - uilib
+  @onLoad: init()
+  @onUnload: terminate()

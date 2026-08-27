@@ -1,0 +1,94 @@
+ClanItemBox < ShopItemBox
+  size: 275sp 155sp
+
+  Image.hover-parent-on
+    id: clanStatus
+    anchors.top: parent.top
+    anchors.right: parent.right
+    visible: false
+    phantom: false
+    image-source: /assets/images_ui/game/shop/active
+    image-align: left
+    image-auto-resize: true
+    image-color: pallet-idle
+    $on:
+      image-color: pallet-hover
+    $changed:
+      image-source: /assets/images_ui/game/shop/inactive
+
+ClanImage < UIWidget
+  size: 151sp 356sp
+  phantom: true
+  border-width: 1
+
+ClanButton < UIButton
+  size: 110sp 330sp
+  margin-left: 0sp
+  margin-right: 0sp
+  image-color: #aaaaaa
+  fixed-size: true
+
+  $hover:
+    image-color: white
+
+ClanName < ResizableLabel
+  text-align: center
+
+ClanDesc < PanelBordered
+  font-auto-resize: true
+  font-size: 0.8em
+  text-wrap: true
+  text-align: center
+  text-padding: 8sp
+
+ShopClansPanel < Panel
+  id: clansPanel
+  opacity: 0
+  $focus:
+    opacity: 1
+
+  ShopPanel
+    id: chooseClanPanel
+    anchors.fill: parent
+    opacity: 1
+
+  Panel
+    id: clanInfoPanel
+    anchors.fill: parent
+    visible: false
+
+    ClanImage
+      id: clanImage
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    ClanName
+      id: clanName
+      anchors.top: clanImage.top
+      anchors.left: clanImage.right
+      anchors.right: parent.right
+      color: text-highlight-idle
+
+    ClanDesc
+      id: clanDesc
+      anchors.left: clanImage.right
+      anchors.top: clanName.bottom
+      anchors.right: parent.right
+      margin: 2sp 0sp 10sp 10sp
+      height: 150sp
+
+    Panel
+      id: buttonList
+      anchors.top: clanDesc.bottom
+      anchors.left: clanDesc.left
+      anchors.right: parent.right
+      anchors.bottom: clanImage.bottom
+      layout: flow
+        align: bottom
+        spacing: 15sp 2sp
+
+    BlueButton
+      !text: tr('Back')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      @slot onClick: viewClan()

@@ -1,0 +1,112 @@
+NumpadButton < SmallBlueBorderButton
+  font-size: 1em
+  @slot onClick: |
+    self: getParent():getParent():getFocusedChild():addText(self:getText())
+
+DepotPasswordTextEdit < PasswordEdit
+  height: 30sp
+  editable: false
+  max-length: 8
+
+PasswordNumPad < Panel
+  focusable: false
+  layout: flow
+    align: top
+    spacing: 10sp 5sp
+    fit-children: true
+
+  NumpadButton
+    text: 1
+  NumpadButton
+    text: 2
+  NumpadButton
+    text: 3
+  NumpadButton
+    text: 4
+  NumpadButton
+    text: 5
+  NumpadButton
+    text: 6
+  NumpadButton
+    text: 7
+  NumpadButton
+    text: 8
+  NumpadButton
+    text: 9
+  NumpadButton
+    id: buttonCancel
+    icon-source: @FontAwesome-flat-1em-xf55a
+    !tooltip: tr('Delete')
+    @slot onClick: onClickBackspace()
+  NumpadButton
+    text: 0
+  NumpadButton
+    id: buttonOk
+    !tooltip: tr('Ok')
+
+    UIWidget
+      size: 1em 1em
+      anchors.centerIn: parent
+      icon-source: @FontAwesome-flat-1em-xf3be
+      rotation: 90
+      phantom: true
+
+
+
+DepotPasswordWindow < MainWindowThin
+  width: 395sp
+  id: depotPasswordWindow
+  padding-top: 22sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: onClickCancel()
+
+  SmallWindowHeader
+    !text: tr('Pokémon Center locker')
+
+  WindowBody
+    anchors.bottom: none
+    layout: verticalBox
+      align: topLeft
+      fit-children: true
+
+    Label
+      id: currentPasswordLabel
+      margin-top: 7sp
+      !text: tr('Current password')
+
+    DepotPasswordTextEdit
+      id: currentPassword
+
+    Label
+      id: newPasswordLabel
+      margin-top: 7sp
+      !text: tr('New password')
+
+    DepotPasswordTextEdit
+      id: newPassword
+
+    Label
+      id: confirmPasswordLabel
+      margin-top: 7sp
+      !text: tr('Confirm new password')
+
+    DepotPasswordTextEdit
+      id: confirmPassword
+
+    PasswordNumPad
+      margin-top: 10sp
+      id: passwordNumPad
+
+    TextHandButton
+      id: recoverPassword
+      !text: tr('Lost password?')
+      height: 29sp
+      margin-top: 10sp
+      margin-left: 100sp
+      margin-right: 100sp
+      @slot onClick: resetPassword()
+      color: pallet-blue-idle
+      $hover:
+        color: pallet-blue-hover

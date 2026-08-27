@@ -1,0 +1,7 @@
+Module
+  name: game_topmenu
+  scripts: [ topmenu ]
+  dependencies: [ menu_game, uikit ]
+  sandboxed: true
+  @onLoad: init()
+  @onUnload: terminate()

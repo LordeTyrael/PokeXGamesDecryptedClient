@@ -1,0 +1,7 @@
+Module
+  name: game_tutorial
+  sandboxed: true
+  dependencies: [ menu_game, game_minimap, game_topmenu, uikit ]
+  scripts: [ const, tutorial ]
+  @onLoad: init()
+  @onUnload: terminate()

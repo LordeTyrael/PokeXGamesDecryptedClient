@@ -1,0 +1,7 @@
+Module
+  name: menu_updater
+  sandboxed: true
+  scripts: [ const, menu_updater ]
+  dependencies: [ uilib ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,71 @@
+FloorGroupItem < UIItem
+  size: 32sp 32sp
+  virtual: true
+  item-id: 424
+  @field hideLook: true
+
+FloorItem < Item.hover-hand
+  virtual: true
+  phantom: false
+  item-id: 424
+  @field hideLook: true
+
+  $focus:
+    border-color: pallet-blue-focus
+    border-width: 2sp
+
+HouseFloorWindow < MainWindow
+  size: 465sp 417sp
+  visible: false
+  @slot onEscape: closeWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('House Floor')
+
+  WindowBody
+    id: windowBody
+    margin-top: 5sp
+
+    ScrollablePanel
+      id: items
+      anchors.top: parent.top
+      anchors.bottom: confirm.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-right: 10sp
+      margin-bottom: 10sp
+      vertical-scrollbar: scrollBar
+      layout: flow
+        align: topLeft
+        spacing: 5sp 1sp
+
+    VerticalScrollBar
+      id: scrollBar
+      anchors.top: items.top
+      anchors.bottom: items.bottom
+      anchors.left: items.right
+      step: 28
+      pixels-scroll: true
+
+    BlueSmallButton
+      !text: tr('View')
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      margin-right: 5sp
+      @slot onClick: requestViewFloor()
+
+    BlueSmallButton
+      id: confirm
+      !text: tr('Confirm')
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      margin-right: 5sp
+      @slot onClick: requestChangeFloor()
+
+    BlueSmallButton
+      !text: tr('Reset')
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 5sp
+      @slot onClick: requestResetFloor()

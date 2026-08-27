@@ -1,0 +1,917 @@
+RewardsPanel < ScrollablePanel
+  !height: REWARD_ITEM_SIZE * 2
+  layout: flow
+    align: topLeft
+
+RewardItemParticles < ItemParticles
+  anchors.centerIn: parent
+
+RewardItem < PlainItem
+  !width: REWARD_ITEM_SIZE
+  !height: REWARD_ITEM_SIZE
+  padding: 3sp
+  color: pallet-inactive
+  @field baseTooltip: '%s\n%s'
+  @field hideLook: true
+  @slot onHoverChange: |
+    function(self, hovered)
+      local possibleRewardsLabel = self:getParent():getSiblingWidget('possibleRewardsLabel')
+      if possibleRewardsLabel then
+        possibleRewardsLabel:setOn(hovered)
+      end
+    end
+
+  $changed:
+    *accelerated @animation color: 2s -1 alternate
+      - pallet-hover
+      - pallet-orange-idle
+
+ListRewardItem < RewardItem
+  !width: REWARD_ITEM_SIZE_LOWER
+  !height: REWARD_ITEM_SIZE_LOWER
+  padding: 2sp
+
+TeamPanel < Panel
+  background-color: #14141433
+  border-color: #111
+  border-width: 1sp
+
+TeamPanelButton < TextIconButton
+  height: 6em
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin: 1sp
+  font-size: 1em
+  font-style: bold
+  icon-source: @FontAwesome-flat-2em-xf067
+  icon-offset-y: -0.6em
+  text-padding-top: 2.3em
+  background-color: #040404aa
+
+  $hover:
+    background-color: #111a
+  @transition background-color: 0.2s cubic ease-out
+
+TeamPlayerPanel < Panel.hover-on
+  height: 4em
+  padding-left: 1em
+  phantom: false
+  background-color: textlist-row-bg-hover
+
+  $!hover !on:
+    background-color: alpha
+  @transition background-color: 0.2s cubic ease-out
+
+  ImageFixed
+    id: clan
+    size: 40sp 40sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-blackglowed-2em-xf128
+    icon-color: alpha
+
+    $changed:
+      icon-color: text-dark-idle
+
+  ResizableLabel
+    id: name
+    anchors.left: prev.right
+    anchors.bottom: prev.verticalCenter
+    anchors.verticalCenter: none
+    margin-left: 10sp
+    icon-source: @FontAwesome-blackrounded-1em-xf521
+    icon-align: left
+    icon-color: alpha
+    icon-offset-x: 0
+    text-padding-left: 5sp
+    text-align: left
+
+    $checked:
+      icon-color: #BF7E00
+      text-padding-left: 1.85em
+    $changed:
+      anchors.bottom: none
+      anchors.verticalCenter: prev.verticalCenter
+      color: text-dark-idle
+
+  ResizableLabel
+    id: level
+    anchors.top: clan.verticalCenter
+    anchors.left: prev.left
+    visible: false
+    color: text-light-idle
+    text-padding-left: 5sp
+    @field baseText: tr('Level %d')
+
+TeamInvitationPanel < TeamPlayerPanel.hover-hand.sound-drop-02-click
+  @slotRet onDoubleClick: sendJoinTeam(self.teamUid)
+
+  IconButton.hover-parent-on
+    id: join
+    !tooltip: tr('Join team')
+    size: 1.5em 1.5em
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 1em
+    icon-source: @FontAwesome-blackrounded-1.5em-xf00c
+    icon-color: alpha
+    @slot onClick: sendJoinTeam(self:getParent().teamUid)
+
+    $on:
+      icon-color: pallet-green-idle
+    $hover:
+      icon-color: pallet-green-hover
+
+TeamMemberPanel < TeamPlayerPanel
+  @slot onHoverChange: function (self, hovered) self:child('remove'):setOn(hovered) end
+
+  IconButton.hover-parent-on
+    id: remove
+    !tooltip: tr('Kick player')
+    size: 1em 1em
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 1em
+    icon-source: @FontAwesome-blackrounded-1em-xf05e
+    icon-color: alpha
+    @slot onClick: sendRemovePlayer(self:getParent().playerName)
+
+    $on:
+      icon-color: danger
+    $hover:
+      icon-color: danger-lighter
+
+SideTeamMemberPanel < TeamMemberPanel
+  padding-left: 0
+  phantom: true
+  @slot onSetup: self:child('remove'):hide()
+
+DungeonTeamSizeIcon < UIWidget
+  size: 1em 1em
+  phantom: true
+  icon-source: @FontAwesome-blackrounded-1em-xf007
+
+DungeonLabel < ResizableLabel
+  font-style: rounded
+
+DungeonPlaceholder < UIWidget
+  height: 110sp
+  visible: false
+  @slot onFirstDraw: onDungeonFirstDraw(self)
+  @slot onHoverChange: function(self, hovered) self:setOn(hovered) end
+
+Dungeon < Panel.hover-hand.sound-click-01
+  height: 110sp
+  phantom: false
+  image-color: pallet-hover
+  icon-size: 26sp 81sp
+  icon-align: right
+  icon-color: pallet-hover
+  border-width: 2sp
+  layout: anchor
+  @slot onHoverChange: function(self, hovered) self:setOn(hovered) end
+  @forward-state focus
+  @forward-state on
+
+  $!hover !focus !on:
+    border-width: 0
+    icon-color: #555
+    image-color: #555
+  @transition icon-color: 0.2s cubic ease-out
+  @transition image-color: 0.2s cubic ease-out
+
+  Panel
+    id: infoPanel
+    anchors.fill: parent
+    margin: 5sp 15sp
+    focusable: false
+    opacity: 1
+    @forward-state focus
+    @forward-state on
+
+    $disabled:
+      opacity: 0
+    @transition opacity: 0.5s cubic ease-out
+
+    DungeonLabel.h5
+      id: title
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 30sp
+
+      $focus:
+        color: pallet-blue-hover
+      @transition color: 0.2s cubic ease-out
+
+    Panel
+      id: teamSize
+      height: 1em
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 5sp
+      margin-left: 2sp
+      font-style: rounded
+      layout: horizontalBox
+        align: left
+        fit-children: true
+        spacing: 2sp
+
+    DungeonLabel
+      id: teamSizeLabel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-left: 5sp
+
+      $!on:
+        color: alpha
+      @transition color: 0.2s cubic ease-out
+
+    DungeonLabel
+      id: freeRoomLabel
+      anchors.top: prev.bottom
+      anchors.left: teamSize.left
+      margin-top: 5sp
+      color: text-light-idle
+      font-style: italicrounded
+      opacity: 1
+      @field baseText: tr('%d/%d rooms in use')
+
+      $changed:
+        color: pallet-red-hover
+      $!on:
+        opacity: 0
+      @transition opacity: 0.2s cubic ease-out
+
+    BorderedFlatProgressBar
+      id: freeRoom
+      size: 16sp 72sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      padding: 3sp
+      background-border-radius: 8sp
+      @slot onSetup: |
+        self:child('overlay'):setBackgroundBorderRadius(dpunittopixels('5sp'))
+        self:child('overlayBg'):setBackgroundBorderRadius(dpunittopixels('5sp'))
+
+    FavoriteButton
+      id: favorite
+      !tooltip: tr('Add to your favorites')
+      size: 1.2em 1.2em
+      anchors.verticalCenter: title.verticalCenter
+      anchors.left: title.right
+      margin-left: 10sp
+      icon-source: @FontAwesome-regularblackrounded-1.2em-xf005
+      icon-color: pallet-idle
+      @slot onClick: toggleFavorite(self)
+      @slot onHoverChange: function (self, hovered) self:getParent():getParent():setOn(hovered) end
+
+      $checked:
+        !tooltip: tr('Remove from your favorites')
+        icon-source: @FontAwesome-blackrounded-1.2em-xf005
+        icon-color: pallet-yellow-idle
+      $hover:
+        icon-color: pallet-yellow-hover
+      $!on !hover !checked:
+        icon-color: alpha
+
+    OptionButton
+      id: rewards
+      !tooltip: tr('Rewards')
+      size: 1.5em 1.5em
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-top: 1sp
+      margin-left: 10sp
+      icon-source: /assets/images_ui/game/chest
+      icon-color: pallet-idle
+      icon-size: 1.5em 1.5em
+      @slot onClick: requestDungeonRewards(self:getParent():getParent())
+      @slot onHoverChange: function (self, hovered) self:getParent():getParent():setOn(hovered) end
+
+      $hover:
+        icon-color: #b78654
+      $!on !hover:
+        icon-color: alpha
+
+  Panel
+    id: rewardsOverlay
+    anchors.fill: parent
+    padding: 10sp
+    enabled: false
+    phantom: false
+    background-color: #000d
+    opacity: 1
+
+    $disabled:
+      opacity: 0
+    @transition opacity: 0.5s cubic ease-out
+
+    TextPaginationButton
+      !text: tr('Back')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: alpha
+      icon-source: @FontAwesome-normal-1.3em-xf053
+      icon-align: left
+      font-style: light
+      font-size: 1.2em
+      text-auto-resize: true
+      text-padding-left: 1.1em
+      @slot onClick: self:getParent():disable() self:getParent():getSiblingWidget('infoPanel'):enable()
+
+    ResizableLabel
+      id: rewardsTitle
+      !text: tr('Possible Rewards')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      icon-source: /assets/images_ui/game/chest
+      icon-align: left
+      icon-color: #b78654
+      icon-size: 1.5em 1.5em
+      font-style: rounded
+      text-padding-left: 2em
+
+    RewardsPanel
+      id: rewardsItemPanel
+      !height: REWARD_ITEM_SIZE_LOWER * 2
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 15sp
+      margin-left: 20sp
+      margin-right: 20sp
+      vertical-scrollbar: rewardsPanelScrollBar
+      layout: flow
+        align: top
+
+    VerticalScrollBar
+      id: rewardsPanelScrollBar
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 4sp
+      step: 38sp
+
+    LabelHtml
+      id: rewardExp
+      anchors.top: rewardsTitle.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      @field baseText: '<center><font size="0.75"><i>+<highlight>%s</highlight> ' .. tr('Experience'):lower() .. '</i></font></center>'
+
+KeyPanel < Panel
+  size: 70sp 34sp
+  anchors.verticalCenter: prev.verticalCenter
+
+  PlainItem
+    id: keyPreview
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+
+  Label
+    id: value
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    font-auto-resize: true
+    text-align: left
+
+    $!on:
+      color: text-light-inactive
+
+DifficultyButton < RadioTabButton
+  font-size: 0.9em
+  font-style: normal
+  text-align: center
+  enabled: false
+
+  $checked:
+    font-size: 1em
+
+QueueTeamSizeIcon < UIWidget
+  size: 2em 2em
+  phantom: true
+  icon-source: @FontAwesome-normal-2em-xf007
+  icon-color: #444
+
+  $on:
+    icon-source: @FontAwesome-glowed-2em-xf007
+    icon-color: white
+
+SideQueueTeamSizeIcon < QueueTeamSizeIcon
+  size: 1.4em 1.4em
+  icon-source: @FontAwesome-normal-1.4em-xf007
+
+  $on:
+    icon-source: @FontAwesome-glowed-1.4em-xf007
+
+MemberPopup < HeadlessWindow
+  anchors.fill: none
+  visible: false
+  opacity: 0.9
+  padding: 15sp
+  background-color: #000e
+  layout: anchor
+    fit-children: true
+
+  Panel
+    id: infoPanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    padding-right: 5sp
+    layout: anchor
+      fit-children: true
+
+    Panel
+      id: textPanel
+      anchors.top: parent.top
+      anchors.right: parent.right
+      layout: anchor
+        fit-children: true
+
+      ResizableLabel
+        id: name
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.verticalCenter
+
+      ResizableLabel
+        id: level
+        anchors.top: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        @field baseText: tr('Level %d')
+
+    ImageFixed
+      id: clanIcon
+      size: 40sp 40sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: textPanel.left
+      margin-right: 15sp
+      image-source: /assets/images/clans/trainer
+
+MemberOutfit < UICreature
+  // kept as UICreature to keep intended size
+  size: 64sp 64sp
+  phantom: false
+  fixed-creature-size: true
+  @slot onHoverChange: function(...) _onOutfitHoverChange(...) end
+
+QueueOverlay < UIWidget
+  padding: 50sp
+  background-color: #000000e8
+  opacity: 0
+
+  $on:
+    opacity: 1
+  @transition opacity: 250ms cubic ease-out
+
+  IconButton
+    id: minimize
+    !tooltip: tr('Minimize queue')
+    size: 40sp 40sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-40sp-xf066
+    @slot onClick: self:getParent():off() e_dungeonMainWindowBody:setCustomState('queueHidden', true)
+
+  ResizableLabel.h2
+    id: dungeonName
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Panel
+    id: teamSize
+    height: 2em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 10sp
+    font-style: rounded
+    layout: horizontalBox
+      align: left
+      fit-children: true
+      spacing: 0.5em
+
+  RewardsPanel
+    id: rewardsPanel
+    @bind self: e_queueRewardsPanel
+    width: 343sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 10sp
+    phantom: false
+    vertical-scrollbar: rewardsPanelScrollBar
+    @slot onHoverChange: |
+      function(self, hovered)
+        self:getSiblingWidget('possibleRewardsLabel'):setOn(hovered)
+      end
+    @slot onSetup: |
+      connect(self:getLayout(), 'onNumRowsChange', function(self, rows)
+        if e_queueRewardExp then
+          e_queueRewardExp:setChanged(rows <= 1)
+        end
+      end)
+
+  VerticalScrollBar
+    id: rewardsPanelScrollBar
+    anchors.top: prev.top
+    anchors.left: prev.right
+    anchors.bottom: prev.bottom
+    margin-left: 4sp
+    step: 38sp
+
+  LabelHtml
+    id: rewardExp
+    @bind self: e_queueRewardExp
+    height: 1.5em
+    anchors.top: rewardsPanel.bottom
+    anchors.left: rewardsPanel.left
+    margin-left: 5sp
+    page-horizontal-auto-resize: true
+    @field baseText: '<font size="2"><i>+<highlight>%s</highlight> ' .. tr('Experience'):lower() .. '</i></font>'
+
+    $changed:
+      anchors.top: rewardsPanel.verticalCenter
+
+  ResizableLabel
+    id: possibleRewardsLabel
+    !text: tr('Possible Rewards')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    font-style: italic
+
+    $!on:
+      color: alpha
+    @transition color: 0.2s cubic ease-out
+
+  Panel.h3
+    id: stopwatchPanel
+    @bind self: e_stopwatchPanel
+    text: --:--
+    size: 200sp 150sp
+    anchors.top: rewardsPanel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 60sp
+    border-width: 2sp
+    border-color: white
+
+  SmallButton
+    id: cancelQueue
+    !text: tr('Cancel')
+    anchors.verticalCenter: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    @slot onClick: sendLeaveQueue()
+
+  Panel
+    id: membersPanel
+    @bind self: e_queueMembersPanel
+    height: 64sp
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    layout: flow
+      align: top
+      spacing: 10sp 10sp
+
+SideQueuePanel < Panel
+  IconButton
+    id: maximize
+    !tooltip: tr('Maximize queue')
+    size: 28sp 28sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-28sp-xf065
+    @slot onClick: e_queueOverlay:on() e_dungeonMainWindowBody:setCustomState('queueHidden', false)
+
+  Label.h4
+    id: dungeonName
+    height: 2em
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: parent.left
+    anchors.right: prev.left
+    margin-left: 2sp
+    margin-right: 5sp
+    font-auto-resize: true
+    text-align: left
+
+  Panel
+    id: teamSize
+    height: 1.4em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 5sp
+    layout: horizontalBox
+      align: left
+      fit-children: true
+      spacing: 0.5em
+
+  ScrollablePanel
+    id: dungeonQueue
+    @bind self: e_dungeonQueue
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 1em
+    margin-bottom: 5em
+    vertical-scrollbar: dungeonQueueScrollBar
+    layout: verticalBox
+      align: topLeft
+
+  VerticalScrollBar
+    id: dungeonQueueScrollBar
+    anchors.top: prev.top
+    anchors.right: prev.right
+    anchors.bottom: prev.bottom
+    pixels-scroll: true
+    step: 4em
+
+  Panel.h3
+    id: sideStopwatchPanel
+    @bind self: e_sideStopwatchPanel
+    text: --:--
+    height: 4em
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    border-width: 1sp
+    border-color: white
+
+DungeonWindow < MainWindow
+  id: dungeonMainWindow
+  size: 740sp 604sp
+  visible: false
+  @slot onEnter: return _onEnter()
+  @slot onEscape: return _onEscape()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Dimensional Zone')
+    @slot onSetup: self:child('closeButton').onClick = closeDungeonMainWindow
+
+    UIWidget.button-transition-icon-color
+      id: iconExplanation
+      size: 24sp 24sp
+      !tooltip: tr('To access Mystery Dungeons window you must be outside the waiting room.')
+      anchors.verticalCenter: closeButton.verticalCenter
+      anchors.right: closeButton.left
+      margin-right: 5sp
+      icon-source: @FontAwesome-regularblackrounded-26sp-xf05a
+      icon-color: pallet-idle
+      focusable: false
+
+  WindowBody
+    id: windowBody
+    @bind self: e_dungeonMainWindowBody
+    @custom-state queueHidden: false
+    @forward-state queueHidden
+
+    Panel
+      id: difficultiesPanel
+      @bind self: e_difficultiesPanel
+      height: 3em
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      layout: horizontalBox
+        align: center
+        spacing: 1.25em
+
+      DifficultyButton
+        id: beginner
+        @bind self: e_beginnerBtn
+        @field baseText: '%d-%d\n' .. tr('Beginner')
+        @field difficulty: 1
+
+      DifficultyButton
+        id: talented
+        @bind self: e_talentedBtn
+        @field baseText: '%d-%d\n' ..  tr('Talented')
+        @field difficulty: 2
+
+      DifficultyButton
+        id: intermediate
+        @bind self: e_intermediateBtn
+        @field baseText: '%d-%d\n' .. tr('Intermediate')
+        @field difficulty: 3
+
+      DifficultyButton
+        id: advanced
+        @bind self: e_advancedBtn
+        @field baseText: '%d-%d\n' .. tr('Advanced')
+        @field difficulty: 4
+
+      DifficultyButton
+        id: expert
+        @bind self: e_expertBtn
+        @field baseText: '%d+\n' .. tr('Expert')
+        @field difficulty: 5
+
+      DifficultyButton
+        id: master
+        @bind self: e_masterBtn
+        @field baseText: '-\n' .. tr('Master')
+        @field difficulty: 6
+
+      DifficultyButton
+        id: event
+        @bind self: e_eventBtn
+        @field baseText: '%d-%d\n' .. tr('Event')
+        @field difficulty: 7
+
+    ScrollablePanel.h6
+      id: dungeonsPanel
+      @bind self: e_dungeonsPanel
+      !text: tr('No dungeon currently available in this difficulty')
+      width: 392sp
+      anchors.top: difficultiesPanel.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      margin-bottom: 60sp
+      color: alpha
+      text-align: center
+      vertical-scrollbar: dungeonsScrollBar
+      layout: verticalBox
+        align: top
+        spacing: 2sp
+      @slot onChildFocusChange: function(...) onChangeDungeon(...) end
+
+      $changed:
+        color: text-light-placeholder
+
+    VerticalScrollBar
+      id: dungeonsScrollBar
+      anchors.top: dungeonsPanel.top
+      anchors.left: dungeonsPanel.right
+      anchors.bottom: dungeonsPanel.bottom
+      step: 112sp
+      margin-left: 4sp
+
+    TeamPanel
+      id: dungeonInvitations
+      @bind self: e_dungeonInvitations
+      !text: tr('No invites')
+      width: 250sp
+      anchors.top: dungeonsPanel.top
+      anchors.right: parent.right
+      anchors.bottom: dungeonsPanel.bottom
+      color: text-light-placeholder
+      text-align: center
+      text-padding-bottom: 6em
+
+      $changed:
+        color: alpha
+
+      ItalicLabel
+        id: placeholder
+        @bind self: e_dungeonInvitationsPlaceholder
+        !text: '[' .. tr('Press Insert to create a new team') .. ']'
+        anchors.fill: parent
+        margin-left: 15sp
+        margin-right: 15sp
+        color: text-light-placeholder
+        font-auto-resize: true
+        font-size: 0.75em
+        text-align: center
+        text-padding-bottom: 3.5em
+
+      ScrollablePanel
+        id: invitations
+        anchors.fill: parent
+        margin: 1sp 1sp 6em 1sp
+        vertical-scrollbar: invitationsScrollBar
+        layout: verticalBox
+          align: topLeft
+
+      VerticalScrollBar
+        id: invitationsScrollBar
+        anchors.top: prev.top
+        anchors.right: prev.right
+        anchors.bottom: prev.bottom
+        margin: 4sp
+        step: 4em
+
+      TeamPanelButton
+        id: createTeam
+        !text: tr('Create Team')
+        @slot onClick: sendCreateTeam()
+
+    TeamPanel
+      id: dungeonTeam
+      @bind self: e_dungeonTeam
+      anchors.fill: dungeonInvitations
+      visible: false
+
+      ScrollablePanel
+        id: teamPlayers
+        anchors.fill: parent
+        margin: 1sp 1sp 6em 1sp
+        vertical-scrollbar: teamPlayersScrollBar
+        layout: verticalBox
+          align: topLeft
+
+      VerticalScrollBar
+        id: teamPlayersScrollBar
+        anchors.top: prev.top
+        anchors.right: prev.right
+        anchors.bottom: prev.bottom
+        margin: 4sp
+        step: 4em
+
+      TeamPanelButton
+        id: invitePlayer
+        @bind self: e_invitePlayerBtn
+        !text: tr('Invite Player')
+        @slot onClick: openInviteWindow()
+
+    VisiblePaginationButton
+      id: leaveTeam
+      size: 24sp 24sp
+      !tooltip: tr('Leave Team')
+      anchors.right: parent.right
+      anchors.bottom: dungeonInvitations.top
+      margin-bottom: 3sp
+      visible: false
+      icon-source: @FontAwesome-flat-24sp-xf2f5
+      @slot onClick: sendLeaveTeam()
+
+    SideQueuePanel
+      id: sideQueuePanel
+      @bind self: e_sideQueuePanel
+      anchors.fill: dungeonInvitations
+      visible: false
+      @custom-state queueHidden: false
+
+      $queueHidden:
+        visible: true
+
+    SquareButton
+      id: findGroupBtn
+      @bind self: e_findGroupBtn
+      !text: tr('Play')
+      anchors.left: dungeonTeam.left
+      anchors.right: dungeonTeam.right
+      anchors.bottom: parent.bottom
+      visible: true
+      @custom-state queueHidden: false
+      @slot onClick: findGroup()
+
+      $queueHidden:
+        visible: false
+
+    RedSquareButton
+      id: cancelQueueBtn
+      @bind self: e_cancelQueueBtn
+      !text: tr('Cancel')
+      anchors.fill: prev
+      visible: false
+      @custom-state queueHidden: false
+      @slot onClick: sendLeaveQueue()
+
+      $queueHidden:
+        visible: true
+
+    IconButton
+      id: rankBtn
+      @bind self: e_rankBtn
+      !tooltip: tr('Ranking')
+      size: 28sp 36sp
+      anchors.right: dungeonsPanel.right
+      anchors.bottom: parent.bottom
+      icon-source: /assets/images_ui/game/medal
+      icon-size: 28sp 36sp
+      @slot onClick: requestRankWindow()
+
+    KeyPanel
+      id: bronze
+      anchors.left: parent.left
+
+    KeyPanel
+      id: silver
+      anchors.left: prev.right
+      margin-left: 10sp
+
+    KeyPanel
+      id: gold
+      anchors.left: prev.right
+      margin-left: 10sp
+
+    KeyPanel
+      id: crystal
+      anchors.left: prev.right
+      margin-left: 10sp
+
+  QueueOverlay
+    id: queueOverlay
+    @bind self: e_queueOverlay
+    anchors.fill: parent
+    @slot onSetup: |
+      local parent = self:getParent()
+      self:setMarginTop(-parent:getPaddingTop())
+      self:setMarginLeft(-parent:getPaddingLeft())
+      self:setMarginRight(-parent:getPaddingRight())
+      self:setMarginBottom(-parent:getPaddingBottom())
+      self:bindKeyDown('Escape', function(self) self:off() return true end)

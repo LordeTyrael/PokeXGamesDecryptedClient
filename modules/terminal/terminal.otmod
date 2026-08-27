@@ -1,0 +1,7 @@
+Module
+  name: terminal
+  scripts: [ terminal ]
+  dependencies: [ uilib ]
+  sandboxed: true
+  @onLoad: init()
+  @onUnload: terminate()

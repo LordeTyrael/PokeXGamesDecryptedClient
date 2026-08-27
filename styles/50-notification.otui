@@ -1,0 +1,130 @@
+NotificationBaseWindow < UIWidget.hover-hand.hover-on.sound-drop-02-click
+  size: 240sp 60sp
+  padding: 0 15sp 10sp 15sp
+  image-source: /assets/images_ui/notification
+  @custom-state fixed false
+  @forward-state changed
+  @forward-state checked
+  @forward-state fixed
+
+  $changed:
+    height: 70sp
+    padding: 0 5sp
+    image-source:
+    background-color: alpha
+  $changed on:
+    background-color: #fff2
+  @transition background-color: 0.3s cubic ease-out
+
+  UIWidget
+    id: timer
+    size: 165sp 5sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -3sp
+    background-border-radius: 3sp
+    background-color: #438dfb
+    visible: false
+
+  IconButton.hover-parent-on
+    id: dismiss
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 9sp
+    opacity: 0
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    @custom-state fixed false
+
+    $on !fixed:
+      opacity: 1
+    @transition opacity: 0.3s cubic ease-out
+
+  UIWidget
+    id: unread
+    size: 10sp 10sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: -5sp
+    icon-source: @FontAwesome-flat-10sp-xf111
+    icon-color: danger
+    opacity: 0
+    phantom: true
+
+    $changed checked:
+      opacity: 1
+    $checked-in:
+      @transition opacity: 1s cubic ease-out
+    $checked-out:
+      @transition opacity: 1s,1s cubic ease-out
+
+NotificationWindow < NotificationBaseWindow
+  Label
+    id: icon
+    width: 35sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 10sp
+    margin-left: -1sp
+    icon-align: center
+    icon-color: #f1b904
+
+    $changed:
+      margin-top: 0
+      margin-left: 0
+
+  Label
+    id: title
+    anchors.bottom: prev.verticalCenter
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 8sp
+    margin-right: 12sp
+    font-style: bold
+    color: white
+
+    $changed:
+      anchors.bottom: next.top
+
+  ItalicLabel
+    id: description
+    anchors.top: icon.verticalCenter
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin-left: 8sp
+
+    $changed:
+      anchors.top: none
+      anchors.verticalCenter: icon.verticalCenter
+      color: text-light-idle
+
+  ItalicLabel
+    id: timeLapsed
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    font-style: italic
+    font-size: 0.8em
+
+  IconButton.hover-parent-on
+    id: pin
+    size: 16sp 16sp
+    anchors.verticalCenter: title.verticalCenter
+    anchors.right: title.right
+    margin-right: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf08d
+    icon-color: danger
+    rotation: 45
+    visible: false
+    !tooltip: tr('This notification is pinned. It will remain until clicked or dismissed.')
+    @slot onClick: emit(self:getParent(), 'onClick')
+    @custom-state fixed false
+
+    $fixed:
+      visible: true
+      !tooltip: tr('This notification is pinned. It can\'t be dismissed.')
+    $hover:
+      icon-color: danger-lighter
+    $pressed:
+      icon-color: danger-darker

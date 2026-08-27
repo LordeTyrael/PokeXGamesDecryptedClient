@@ -1,0 +1,7 @@
+Module
+  name: diagnostic
+  sandboxed: true
+  dependencies: [ uilib ]
+  scripts: [ diagnostic ]
+  @onLoad: init()
+  @onUnload: terminate()

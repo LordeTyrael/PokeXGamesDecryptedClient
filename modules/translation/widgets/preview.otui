@@ -1,0 +1,134 @@
+PreviewPanel < TranslationPanel
+  FlatPanel
+    anchors.fill: parent
+    padding: 6sp
+    margin: 6sp
+
+    Label
+      !text: tr('Source text')
+      font-style: bold
+      anchors.top: parent.top
+      anchors.left: parent.left
+      text-horizontal-auto-resize: true
+
+    UIButton
+      id: previewCopyButton
+      @bind self: e_previewCopyButton
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !tooltip: tr('Copy to clipboard')
+      icon-source: @FontAwesome-rounded-16sp-xf0ea
+      icon-color: #aaaaaa
+      margin-top: -6sp
+      @slot onClick: function(self) g_window.setClipboardText(e_phraseTextHTML.fixedPhrase) self:on() end
+      cursor: none
+      $hover !disabled !on:
+        cursor: hand
+
+      $on:
+        tooltip:
+        icon-source: @FontAwesome-rounded-16sp-xf00c
+
+    UIButton.hover-hand
+      id: deletePhraseButton
+      @bind self: e_cancelReportButton
+      size: 32sp 32sp
+      !tooltip: tr('Cancel report')
+      anchors.top: parent.top
+      anchors.right: next.left
+      icon-source: @FontAwesome-rounded-24sp-xf00d
+      icon-color: #ff7a5d
+      margin-top: -6sp
+      margin-right: 6sp
+      visible: false
+      @slot onClick: _onCancelReport()
+
+    UIButton.hover-hand
+      id: returnButton
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      !tooltip: tr('Return')
+      icon-source: @FontAwesome-rounded-16sp-xf060
+      icon-color: #aaaaaa
+      margin-top: -6sp
+      @slot onClick: showGuesses()
+
+    UIScrollArea
+      id: phraseScrollPanel
+      anchors.top: phraseScrollbar.top
+      anchors.left: parent.left
+      anchors.right: phraseScrollbar.left
+      anchors.bottom: translationLabel.top
+      margin-bottom: 6sp
+      background-color: alpha
+      vertical-scrollbar: phraseScrollbar
+
+      HtmlLabel
+        @bind self: e_phraseTextHTML
+        anchors.fill: parent
+        anchors.bottom: none
+        page-vertical-auto-resize: true
+        background-color: alpha
+        text-wrap: true
+        color: #aaaaaa
+
+    VerticalScrollBar
+      id: phraseScrollbar
+      anchors.top: returnButton.bottom
+      anchors.right: parent.right
+      anchors.bottom: translationLabel.top
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    Label
+      id: translationLabel
+      @bind self: e_translationLabelPreview
+      anchors.top: parent.verticalCenter
+      anchors.left: parent.left
+      margin-top: 6sp
+      text-auto-resize: true
+      font-style: bold
+
+    UIButton.hover-hand
+      id: infoButton
+      @bind self: e_previewInfoButton
+      size: 32sp 32sp
+      anchors.top: parent.verticalCenter
+      anchors.left: prev.right
+      icon-source: @FontAwesome-rounded-16sp-xf05a
+      icon-color: #4b8bf5
+      visible: false
+
+    UIScrollArea
+      id: scrollpanel
+      anchors.top: scrollbar.top
+      anchors.left: parent.left
+      anchors.right: scrollbar.left
+      anchors.bottom: parent.bottom
+      margin-top: 6sp
+      background-color: alpha
+      vertical-scrollbar: scrollbar
+
+      HtmlLabel
+        id: translationText
+        @bind self: e_translationTextHTML
+        anchors.fill: parent
+        anchors.bottom: none
+        page-vertical-auto-resize: true
+        text-wrap: true
+
+    VerticalScrollBar
+      id: scrollbar
+      anchors.top: infoButton.bottom
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0

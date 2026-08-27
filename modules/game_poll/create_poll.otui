@@ -1,0 +1,444 @@
+PollMessageLabel < Label
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  margin-top: 5sp
+  size: 105sp 20sp
+  text-align: left
+
+PollTextTitle < TextEdit
+  height: 1.5em
+  text-wrap: true
+  anchors.verticalCenter: prev.verticalCenter
+  anchors.left: prev.right
+  width: 190sp
+  text-padding: 4sp
+  max-length: 1024
+
+PollTextMessage < TextEdit
+  height: 3em
+  text-wrap: true
+  anchors.top: prev.top
+  anchors.left: prev.right
+  anchors.bottom: prev.bottom
+  margin-bottom: -30sp
+  width: 190sp
+  text-padding: 4sp
+  max-length: 1024
+
+PollOption < RemoveableTextListLabel
+  IconButton.hover-parent-on
+    id: remove
+    size: 18sp 18sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: remove.left
+    margin-right: 5sp
+    opacity: 1
+    icon-source: @FontAwesome-flat-12sp-xf303
+    !tooltip: tr('Edit')
+    @transition color: 200ms
+    @slot onClick: function(self) editOption(self:getParent()) end
+
+    $disabled:
+      opacity: 0
+    $!hover !on:
+      opacity: 0
+
+  @slot onSetup: connect(self:child('remove'), 'onClick', function() removeOption(self) end)
+
+CreatePollWindow < MainWindow
+  size: 650sp 630sp
+  visible: false
+  @slot onEscape: closeCreatePollWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Create Poll')
+
+  WindowBody
+    id: windowBody
+    margin-top: 5sp
+
+    PollMessageLabel
+      !text: tr('Title PT') .. ':'
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    PollTextTitle
+      id: textTitlePt
+
+    PollMessageLabel
+      !text: tr('Question PT') .. ':'
+
+    PollTextMessage
+      id: textMessagePt
+
+    PollMessageLabel
+      !text: tr('Title EN') .. ':'
+
+    PollTextTitle
+      id: textTitleEn
+
+    PollMessageLabel
+      !text: tr('Question EN') .. ':'
+
+    PollTextMessage
+      id: textMessageEn
+
+    PollMessageLabel
+      !text: tr('Title ES') .. ':'
+
+    PollTextTitle
+      id: textTitleEs
+
+    PollMessageLabel
+      !text: tr('Question ES') .. ':'
+
+    PollTextMessage
+      id: textMessageEs
+
+    PollMessageLabel
+      !text: tr('Answer type') .. ':'
+      margin-top: 8sp
+
+    ComboBox
+      id: surveyType
+      size: 190sp 1.8em
+      anchors.left: prev.right
+      anchors.verticalCenter: prev.verticalCenter
+      text-padding-left: 10sp
+
+    Label
+      !text: ('Player Level') .. ':'
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      text-auto-resize: true
+      margin-bottom: 20sp
+      margin-top: 20sp
+
+    SpinBox
+      id: minLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: surveyType.left
+      width: 65sp
+      @slot onSetup: self:setMaximum(999) self:setMinimum(1)
+
+    SpinBox
+      id: maxLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      width: 65sp
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(999) self:setMinimum(1) self:setValue(999)
+
+    Label
+      !text: ('Profession Level') .. ':'
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      text-auto-resize: true
+      margin-top: 20sp
+
+    SpinBox
+      id: minProfLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      width: 65sp
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(120) self:setMinimum(0)
+
+    SpinBox
+      id: maxProfLevel
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      width: 65sp
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(120) self:setMinimum(0) self:setValue(120)
+
+    Label
+      !text: ('Storage type') .. ':'
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      text-auto-resize: true
+      margin-top: 10sp
+
+    ComboBox
+      id: manageStorage
+      size: 190sp 1.8em
+      anchors.left: minLevel.left
+      anchors.verticalCenter: prev.verticalCenter
+      text-padding-left: 10sp
+
+    Panel
+      id: npcStagePanel
+      anchors.top: manageStorage.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      anchors.bottom: createPollButton.top
+      visible: false
+
+      Label
+        id: labelSpawnNameValue
+        !text: ('Spawn Name') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text-auto-resize: true
+        margin-top: 10sp
+
+      TextEdit
+        id: npcStageSpawnName
+        size: 190sp 1.8em
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: labelSpawnNameValue.right
+        text-wrap: false
+        text-padding: 4sp
+        margin-left: 20sp
+        max-length: 250
+
+      Label
+        id: labelNpcStageValue
+        !text: ('Minimum stage') .. ':'
+        anchors.top: labelSpawnNameValue.top
+        anchors.left: prev.right
+        text-auto-resize: true
+        margin-left: 10sp
+
+      SpinBox
+        id: npcStageValue
+        width: 65sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 10sp
+        @slot onSetup: self:setMaximum(999) self:setMinimum(0)
+
+    Panel
+      id: stringStoragePanel
+      anchors.top: manageStorage.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      anchors.bottom: createPollButton.top
+      visible: false
+
+      Label
+        id: labelQuestValue
+        !text: ('Quest') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10sp
+        text-align: left
+        text-auto-resize: true
+
+      TextEdit
+        id: questValue
+        size: 100sp 1.8em
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 10sp
+        text-wrap: false
+        text-padding: 4sp
+        max-length: 30
+
+      Label
+        id: labelActionValue
+        !text: ('Action') .. ':'
+        anchors.top: labelQuestValue.top
+        anchors.left: prev.right
+        text-auto-resize: true
+        margin-left: 10sp
+
+      TextEdit
+        id: actionValue
+        size: 100sp 1.8em
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        text-wrap: false
+        text-padding: 4sp
+        margin-left: 10sp
+        max-length: 30
+
+      Label
+        id: labelStageValue
+        !text: ('Stage') .. ':'
+        anchors.top: labelQuestValue.top
+        anchors.left: prev.right
+        text-auto-resize: true
+        margin-left: 10sp
+
+      TextEdit
+        id: stageValue
+        size: 100sp 1.8em
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        text-wrap: false
+        text-padding: 4sp
+        margin-left: 10sp
+        max-length: 30
+
+      Label
+        id: labelStorageValue
+        !text: ('Minimum stage') .. ':'
+        anchors.top: labelQuestValue.bottom
+        anchors.left: parent.left
+        text-auto-resize: true
+        margin-top: 20sp
+
+      SpinBox
+        id: playerStorageValue
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        width: 65sp
+        margin-left: 10sp
+        @slot onSetup: self:setMaximum(999) self:setMinimum(0)
+
+    Panel
+      id: numberStoragePanel
+      anchors.top: manageStorage.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      anchors.bottom: createPollButton.top
+      visible: false
+
+      Label
+        id: labelNumberStorageId
+        !text: ('Storage Number') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+        text-auto-resize: true
+        margin-top: 10sp
+
+      TextEdit
+        id: numberStorageId
+        size: 190sp 1.8em
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: labelNumberStorageId.right
+        text-wrap: false
+        text-padding: 4sp
+        margin-left: 10sp
+        max-length: 30
+
+      Label
+        id: labelNumberStorageIdValue
+        !text: ('Minimum value') .. ':'
+        anchors.top: labelNumberStorageId.top
+        anchors.left: prev.right
+        text-auto-resize: true
+        margin-left: 10sp
+
+      SpinBox
+        id: numberStorageIdValue
+        width: 65sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 10sp
+        @slot onSetup: self:setMaximum(999) self:setMinimum(0)
+
+    Label
+      id: daysLabel
+      !text: tr('Days') .. ':'
+      anchors.top: parent.top
+      anchors.left: textTitlePt.right
+      text-auto-resize: true
+      margin-left: 10sp
+      margin-top: 5sp
+
+    SpinBox
+      id: days
+      width: 65sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-left: 10sp
+      @slot onSetup: self:setMaximum(999) self:setMinimum(1)
+
+    BlueSmallButton
+      id: serversButton
+      width: 100sp
+      !text: tr('Servers')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: parent.right
+      margin-left: 10sp
+      @slot onClick: editServers()
+
+    Label
+      id: optionsLabel
+      !text: tr('Options') .. ':'
+      anchors.top: prev.bottom
+      anchors.left: daysLabel.left
+      margin-top: 8sp
+
+    TextList
+      id: options
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: next.left
+      anchors.bottom: textMessageEs.bottom
+      margin-top: 8sp
+      vertical-scrollbar: optionsScrollBar
+
+    VisibleVerticalScrollBar
+      id: optionsScrollBar
+      anchors.top: optionsLabel.bottom
+      anchors.right: parent.right
+      anchors.bottom: textMessageEs.bottom
+      margin-top: 8sp
+      step: 14sp
+      pixels-scroll: true
+
+    ItalicLabel
+      id: emptyOptionsLabel
+      anchors.centerIn: options
+      !text: tr('Empty')
+
+    HandButton
+      id: addButton
+      !text: '+ ' .. tr('Add option')
+      anchors.top: options.bottom
+      anchors.horizontalCenter: options.horizontalCenter
+      margin-top: 4sp
+      text-auto-resize: true
+      font-size: 1.3em
+      @slot onClick: addOption()
+
+    BlueSmallButton
+      id: clansButton
+      width: 100sp
+      !text: tr('Clans')
+      anchors.right: parent.right
+      anchors.top: prev.bottom
+      margin-top: 20sp
+      margin-right: 20sp
+      @slot onClick: editClans()
+
+    BlueSmallButton
+      id: professionsButton
+      width: 100sp
+      !text: tr('Professions')
+      anchors.right: prev.left
+      anchors.top: prev.top
+      margin-right: 10sp
+      @slot onClick: editProfessions()
+
+    BlueSmallButton
+      !text: tr('Import poll')
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      margin-right: 10sp
+      @slot onClick: importPoll()
+
+    BlueSmallButton
+      !text: tr('Export poll')
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      margin-right: 10sp
+      @slot onClick: exportPoll()
+
+    BlueSmallButton
+      id: createPollButton
+      !text: tr('Create new poll')
+      anchors.right: next.left
+      anchors.bottom: next.bottom
+      margin-right: 10sp
+      @slot onClick: confirmCreatePoll()
+
+    SmallButton
+      !text: tr('Abort last poll')
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      @slot onClick: abortPoll()

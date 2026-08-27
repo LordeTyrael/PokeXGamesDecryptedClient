@@ -1,0 +1,363 @@
+PassRewardLock < PassRewardLockBase
+  image-source: images/lock
+
+PassRewardClaimed < PassRewardClaimedBase
+  image-source: images/claimed
+
+PassReward < PassRewardBase
+  PassRewardLock
+
+  PassRewardClaimed
+
+PremiumPassReward < PremiumPassRewardBase
+  PassRewardLock
+
+  PassRewardClaimed
+
+GroupMissionsButton < IconButton
+  !tooltip: tr('Group missions')
+  anchors.top: parent.top
+  anchors.right: parent.right
+  icon-source: @FontAwesome-blackrounded-16sp-xf5fd
+  icon-color: pallet-blue-idle
+  checked: true
+  @slot onClick: toggleGroupMissions()
+
+  $hover:
+    icon-color: pallet-blue-hover
+  $pressed:
+    icon-color: pallet-blue-pressed
+  $checked:
+    !tooltip: tr('Ungroup missions')
+    icon-source: @FontAwesome-regularblackrounded-16sp-xf5fd
+    icon-color: pallet-blue-idle
+
+ClaimAllButton < IconButton
+  id: claimAll
+  anchors.top: parent.top
+  anchors.right: parent.right
+  icon-source: @FontAwesome-blackrounded-16sp-xf256
+  icon-color: pallet-blue-idle
+  @slot onClick: claimAll()
+
+  $hover:
+    icon-color: pallet-blue-hover
+  $pressed:
+    icon-color: pallet-blue-pressed
+
+FreePassLabel < ResizableLabel
+  !text: tr('Free'):utf8upper()
+  anchors.top: parent.top
+  anchors.left: parent.left
+  font-style: rounded
+
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 5sp
+
+PremiumPassLabel < ResizableLabel
+  !text: tr('Premium'):utf8upper()
+  anchors.top: parent.top
+  anchors.left: parent.left
+  color: pallet-blue-hover
+  font-style: rounded
+
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 5sp
+
+PassPanel < Panel
+  height: 100sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 0
+  layout: horizontalBox
+    fit-children: true
+    fixed-children: true
+    spacing: 15sp
+
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 2sp
+
+PassTimeRemainingLabel < ResizableLabel
+  id: timeRemainingLabel
+  text: --
+  anchors.verticalCenter: timeLabel.verticalCenter
+  anchors.left: timeLabel.right
+  margin-left: 5sp
+  color: pallet-blue-idle
+
+PassBuyButton < BlueButton
+  id: buyButton
+  !text: tr('Buy Pass'):utf8upper()
+  anchors.bottom: parent.bottom
+  anchors.right: parent.right
+  @slot onClick: buyPass()
+
+  $changed:
+    !text: tr('Game Pass Purchased'):utf8upper()
+
+PassClaimOldButton < BlueButton
+  id: claimOldButton
+  !text: tr('Claim Previous Prizes'):utf8upper()
+  anchors.bottom: buyButton.bottom
+  anchors.right: buyButton.left
+  margin-right: 5sp
+  visible: false
+  @slot onClick: claimOldPrizes()
+
+PassTabBar < TabBarHorizontal
+  height: 2em
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.top: timeLabel.bottom
+  margin-top: 10sp
+  layout: horizontalBox
+    align: center
+    spacing: 0
+
+PassTabBarPanel < TabBarPanel
+  anchors.fill: parent
+  image-source: images/panel-border
+  image-border: 9
+  padding: 9
+
+PassTabBarButton < MoveableTabBarButton
+  image-source: images/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+
+  @transition image-color: 0.2s cubic ease-out
+
+PassMission < PassMissionBase
+
+GamePassWindow < MainWindow
+  size: 760sp 570sp
+  visible: false
+  @slot onEscape: close()
+
+  WindowHeader
+    !text: tr('Game Pass')
+
+  WindowBody
+    ResizableLabel
+      id: descriptionLabel
+      !text: tr('Win points during the event and claim your rewards!')
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    ResizableLabel
+      id: timeLabel
+      !text: tr('Ends in')
+      anchors.top: descriptionLabel.bottom
+      anchors.left: descriptionLabel.left
+      margin-top: 10sp
+
+      $changed:
+        !text: tr('You can claim the previous pass rewards within')
+
+    PassTimeRemainingLabel
+
+    Panel
+      id: noPassPanel
+      anchors.fill: tabBarContent
+      phantom-children: true
+      visible: false
+
+      ItalicLabel.h4
+        !text: tr('No game pass available')
+        anchors.centerIn: parent
+        margin-right: 50sp
+        text-auto-resize: true
+
+      UIWidget
+        size: 200sp 200sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        image-source: images/no-pass
+
+    PassTabBar
+      id: tabBar
+      content-widget: tabBarContent
+
+      PassTabBarButton
+        id: passesTabBarPanel
+        !text: tr('Rewards')
+
+        $hover !disabled !focus:
+          image-color: pallet-purple-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-purple-disabled
+          color: text-light-focus
+
+      PassTabBarButton
+        id: missionsTabBarPanel
+        !text: tr('Missions')
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+      PassTabBarButton
+        @bind self: e_seasonMissionsButton
+        id: seasonMissionsTabBarPanel
+        !text: tr('Season Missions')
+        visible: false
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+    Panel
+      id: tabBarContent
+      anchors.top: tabBar.bottom
+      anchors.bottom: buyButton.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 20sp
+      padding: 0 10sp 0 10sp
+
+      PassTabBarPanel
+        id: passesTabBarPanel
+        image-color: pallet-purple-disabled
+
+        ScrollablePanel
+          id: passesScrollablePanel
+          anchors.top: parent.top
+          anchors.bottom: passesPanelScrollBar.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-bottom: 5sp
+          horizontal-scrollbar: passesPanelScrollBar
+
+          Panel
+            id: passesPanel
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            layout: anchor
+              fit-children: true
+
+            PassPanel
+
+            PassPanel
+
+        HorizontalScrollBar
+          id: passesPanelScrollBar
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          step: 70sp
+
+        ClaimAllButton
+          !tooltip: tr('Claim all')
+
+      PassTabBarPanel
+        id: missionsTabBarPanel
+        image-color: pallet-blue-focus
+
+        ScrollablePanel
+          id: missionsScrollablePanel
+          anchors.top: parent.top
+          anchors.bottom: missionsPanelScrollBar.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-bottom: 5sp
+          horizontal-scrollbar: missionsPanelScrollBar
+
+          Panel
+            id: missionsPanel
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            layout: anchor
+              fit-children: true
+
+            PassPanel
+              id: upperMissions
+
+            PassPanel
+              id: bottomMissions
+
+        HorizontalScrollBar
+          id: missionsPanelScrollBar
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          step: 70sp
+
+        GroupMissionsButton
+          id: groupMissions
+
+      PassTabBarPanel
+        id: seasonMissionsTabBarPanel
+        image-color: pallet-blue-focus
+
+        ScrollablePanel
+          id: seasonMissionsScrollablePanel
+          anchors.top: parent.top
+          anchors.bottom: seasonMissionsPanelScrollBar.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-bottom: 5sp
+          horizontal-scrollbar: seasonMissionsPanelScrollBar
+
+          Panel
+            id: seasonMissionsPanel
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            layout: anchor
+              fit-children: true
+
+            PassPanel
+              id: upperMissions
+
+            PassPanel
+              id: bottomMissions
+
+        HorizontalScrollBar
+          id: seasonMissionsPanelScrollBar
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          step: 70sp
+
+        GroupMissionsButton
+          id: groupSeasonMissions
+
+    Panel
+      id: progressPanel
+      anchors.verticalCenter: buyButton.verticalCenter
+      anchors.left: parent.left
+      layout: anchor
+        fit-children: true
+
+      ResizableLabel
+        id: passLevelLabel
+        !text: tr('Pass level %s', 0)
+        anchors.top: parent.top
+        anchors.left: parent.left
+        @field baseText: tr('Pass level %s')
+
+      PassProgressBar
+
+    PassClaimOldButton
+
+    PassBuyButton
+
+  PassLandingPageBase
+    id: loadingPanel
+    visible: false
+
+    UIWidget
+      anchors.centerIn: parent
+      image-source: /assets/images_ui/loading
+      image-auto-resize: true

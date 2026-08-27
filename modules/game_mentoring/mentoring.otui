@@ -1,0 +1,124 @@
+MentoringWindow < MainWindow
+  visible: false
+  size: 700sp 645sp
+  @slot onEscape: |
+    sendCloseWindow()
+    closeMentoringWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Student Mentoring')
+
+  WindowBody
+    id: windowBody
+
+    Label
+      id: studentsLabel
+      !text: tr('Students')
+      anchors.top: parent.top
+      anchors.horizontalCenter: students.horizontalCenter
+      text-auto-resize: true
+
+    Label
+      id: missionsLabel
+      !text: tr('Missions')
+      anchors.top: parent.top
+      anchors.horizontalCenter: missions.horizontalCenter
+      text-auto-resize: true
+
+    TextList
+      id: students
+      width: 240sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 1.3em
+      margin-bottom: 35sp
+      padding: 1sp
+      focusable: false
+      vertical-scrollbar: studentsScrollBar
+      layout: verticalBox
+        align: top
+        spacing: 5sp
+
+    VerticalScrollBar
+      id: studentsScrollBar
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.bottom: parent.bottom
+      margin-left: 2sp
+      margin-bottom: 35sp
+      step: 14
+      pixels-scroll: true
+
+    TextList
+      id: missions
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.right: missionsScrollBar.left
+      anchors.bottom: parent.bottom
+      padding: 1sp
+      focusable: false
+      margin-left: 10sp
+      margin-bottom: 35sp
+      vertical-scrollbar: missionsScrollBar
+      layout: verticalBox
+        align: top
+        spacing: 5sp
+
+    VerticalScrollBar
+      id: missionsScrollBar
+      anchors.top: students.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 2sp
+      margin-bottom: 35sp
+      step: 14
+      pixels-scroll: true
+
+    CheckBox
+      id: notification
+      !text: tr('Receive notifications')
+      anchors.top: prev.bottom
+      anchors.left: students.left
+      margin-top: 10sp
+      @slot onCheckedChange: onNotificationChanged()
+
+    UIWidget
+      id: academicIcon
+      size: 30sp 30sp
+      !tooltip: tr('Academic Missions')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-left: 5sp
+      icon-source: @FontAwesome-regularblackrounded-22sp-xf19d
+      icon-color: pallet-idle
+
+    ResizableLabel
+      id: academicInfo
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-left: 5sp
+
+    SquareButton
+      id: collectLoot
+      size: 200sp 30sp
+      !text: tr('Collect Loot')
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.horizontalCenter: missions.horizontalCenter
+      color: white
+      border-color: #0004
+      border-width: 2sp
+      font-size: 1em
+      font-style: rounded
+      @slot onClick: sendCollectLoot()
+      @forward-state on
+
+      $disabled:
+        color: #93a6d8
+      $on:
+        image-source: /assets/images_ui/button_square_gray
+        image-color: pallet-green-idle
+      $hover on:
+        image-color: pallet-green-hover
+

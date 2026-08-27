@@ -1,0 +1,131 @@
+DiagnosticPlot < UIPlot
+  id: plot
+  anchors.fill: parent
+  margin-left: 90sp
+  plot-capacity: 600
+
+DiagnosticLabel < Label
+  id: legend
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  font-size: 0.75em
+  text-offset: 2sp 0sp
+  width: 90sp
+
+DiagnosticPanel < Panel
+  visible: false
+  height: 76sp
+  border-color: #2f2f2f
+  border-width: 2sp
+  background-color: pallet-a-3
+  padding: 2sp 2sp
+  $!first:
+    margin-top: -2sp
+
+DiagnosticInfoLabel < Label
+  visible: false
+  text-vertical-auto-resize: true
+
+DiagnosticWindow < UIWidget
+  id: diagnosticWindow
+  visible: false
+  phantom: true
+  focusable: false
+  anchors.left: parent.left
+  anchors.top: parent.top
+  width: 800sp
+  background-color: pallet-a-4
+  border-width: 2sp
+  border-color: #2f2f2f
+  layout: verticalBox
+    fit-children: true
+    align: topLeft
+
+  DiagnosticInfoLabel
+    margin: 4sp 6sp
+    id: serverInfo
+    font-size: 0.8em
+
+    BorderedTextHandButton
+      id: luaProfileButton
+      anchors.top: parent.top
+      anchors.right: parent.right
+      text: Start Lua profiler
+      text-auto-resize: true
+      text-wrap: true
+      @slot onClick: modules.game_diagnostic.toggleLuaProfile()
+
+
+  DiagnosticPanel
+    visible: true
+    DiagnosticLabel
+    DiagnosticPlot
+      plot-capacity: 1200
+      plot-auto-update-delay: 50
+      color: #ff0000
+      @slot onUpdateTimeData: |
+        self:pushData(g_painter.getPartialFps())
+        self:getParent():getChildById('legend'):setText(string.format('FPS\nLST %.2f\nMAX %.2f\nMIN %.2f\nAVG %.2f', self:getDataLast(), self:getDataMax(), self:getDataMin(), self:getDataAverage()))
+
+  DiagnosticPanel
+    visible: true
+    DiagnosticLabel
+    DiagnosticPlot
+      plot-capacity: 1200
+      plot-auto-update-delay: 50
+      color: #00ff00
+      @slot onUpdateTimeData: |
+        if g_game.getPing() <= 0 then return end
+        self:pushData(g_game.getPing())
+        self:getParent():getChildById('legend'):setText(string.format('Ping\nLST: %.2f\nMAX: %.2f\nAVG: %.2f\nMIN: %.2f', self:getDataLast(), self:getDataMax(), self:getDataAverage(), self:getDataMin()))
+
+  DiagnosticPanel
+    id: serverLag
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #00ff88
+
+  DiagnosticPanel
+    id: luaMem
+    DiagnosticLabel
+    DiagnosticPlot
+      plot-fill: true
+      color: #3366FF
+
+  DiagnosticPanel
+    id: event
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #0066ff
+  DiagnosticPanel
+    id: lua
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #ff00ff
+  DiagnosticPanel
+    id: sql
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #ffff00
+
+  DiagnosticPanel
+    id: eventcount
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #0066ff
+  DiagnosticPanel
+    id: luacount
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #ff00ff
+  DiagnosticPanel
+    id: sqlcount
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #ffff00
+  DiagnosticPanel
+    id: schedulecount
+    DiagnosticLabel
+    DiagnosticPlot
+      color: #FFFFFF

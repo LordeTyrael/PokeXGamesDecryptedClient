@@ -1,0 +1,60 @@
+StoryWindow < UIWidget
+  id: storyWindow
+  background-color: black
+  anchors.fill: parent
+  visible: false
+
+  TextHandButton
+    !text: tr('Skip')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-right: 10sp
+    text-auto-resize: true
+    text-padding-right: 30sp
+    font-style: bold
+    font-size: 1.5em
+    color: pallet-yellow-idle
+    @slot onClick: onClickSkip()
+    @forward-state hover
+    @forward-state pressed
+
+    $hover:
+      color: pallet-yellow-hover
+    $pressed:
+      color: pallet-yellow-pressed
+
+    UIWidget
+      size: 20sp 20sp
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      background-color: pallet-yellow-idle
+      background-border-radius: 10sp
+      icon-source: @FontAwesome-flat-14sp-xf04e
+      icon-color: black
+      phantom: true
+
+      $hover:
+        background-color: pallet-yellow-hover
+      $pressed:
+        background-color: pallet-yellow-pressed
+
+  UIWidget
+    id: storyImage
+    height: 70%
+    anchors.fill: parent
+    anchors.bottom: none
+    image-aspect-ratio: keep
+    margin: 80sp 0sp 80sp 0sp
+
+  Label
+    id: storyLabel
+    anchors.fill: storyImage
+    anchors.top: storyImage.bottom
+    anchors.bottom: parent.bottom
+    margin-top: 5sp
+    margin-left: 20sp
+    font-style: bold
+    font-size: 2em
+    text-align: center
+    text-wrap: true

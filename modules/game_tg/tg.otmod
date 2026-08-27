@@ -1,0 +1,7 @@
+Module
+  name: game_tg
+  sandboxed: true
+  scripts: [ const, tg, reset, current_team, manage, public_resets ]
+  dependencies: [ menu_game, game_shop, game_duel ]
+  @onLoad: init()
+  @onUnload: terminate()

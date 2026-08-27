@@ -1,0 +1,104 @@
+CapsuleWidget < UIButton.sound-drop-02-click.hover-hand
+  size: 96sp 96sp
+  icon-source: @FontAwesome-flat-96sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  focusable: true
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('96sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIEffect
+    id: capsuleEffect
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    effect-id: 1341
+    phantom: true
+    image-color: white
+
+    $on:
+      image-color: #666
+
+  UIEffect
+    id: pokeballEffect
+    size: 32sp 96sp
+    anchors.bottom: parent.bottom
+    anchors.right: prev.right
+    effect-id: 189
+    phantom: true
+    image-color: white
+
+    $on:
+      image-color: #666
+
+  ImageFixed
+    id: locked
+    size: 16sp 16sp
+    anchors.top: capsuleEffect.top
+    anchors.left: capsuleEffect.left
+    margin-left: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    @field baseText: tr('You need to unlock this %s to use it')
+    @field baseColorText: tr('To unlock this capsule, you need at least one of these paints:\n %s')
+
+BallPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  Panel
+    id: ballPanel
+    anchors.fill: parent
+    margin-left: 20sp
+
+    Panel
+      id: capsulePanel
+      anchors.fill: parent
+
+      Label
+        id: capsuleLabel
+        !text: tr('Capsule')
+        margin-top: 10sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font-size: 1.2em
+        text-align: center
+        text-auto-resize: true
+
+      Panel
+        id: capsuleBallPanel
+        height: 320sp
+        margin-top: 10sp
+        margin-left: 30sp
+        margin-right: 40sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeCapsuleFocus(...) end
+        layout: flow
+          spacing: 10sp 10sp
+          align: topLeft
+
+      PageNavPanel
+        id: pageNavPanel
+        anchors.top: capsuleBallPanel.bottom
+        anchors.horizontalCenter: capsuleBallPanel.horizontalCenter
+        margin-top: 10sp
+        layout: anchor
+          fit-horizontal-children: true
+        @field onNavCallback: function(str) changePage(str, CAPSULES_IDENTIFIER) end

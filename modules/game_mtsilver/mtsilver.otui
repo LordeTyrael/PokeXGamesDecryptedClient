@@ -1,0 +1,406 @@
+DifficultyPanel < UIWidget.hover-on
+  Image
+    id: bgImage
+    anchors.fill: parent
+    image-source: images/background
+    image-clip: 0 0 175 350
+    opacity: 0.3
+    @custom-state fierce
+    @forward-state fierce
+    @transition opacity: 0.5s
+
+    $on:
+      opacity: 0.8
+    $fierce:
+      image-clip: 175 0 175 350
+
+  UIWidget.hover-parent-on.phantom
+    id: border
+    anchors.fill: parent
+    border-width: 2
+    border-color: alpha
+    image-border: 2
+    @transition border-color: 500ms cubic ease-out
+
+    $on:
+      border-color: pallet-blue-hover
+
+  Label.hover-parent-on
+    id: difficultyTitle
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 24sp
+    !font-size: math.min(24, dpunittopixels('1.2em'))
+    text-align: center
+    color: #cccccc
+    @transition font-size: 500ms cubic ease-out
+    @transition color: 500ms cubic ease-out
+
+    $!on:
+      !font-size: math.min(24, dpunittopixels('1.2em'))
+    $on:
+      !font-size: math.min(28, dpunittopixels('1.4em'))
+      color: white
+
+  Label.hover-parent-on
+    id: difficultyDescription
+    anchors.top: difficultyTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    font-size: 0.7em
+    text-align: center
+    text-vertical-auto-resize: true
+    text-wrap: true
+    color: #cccccc
+    @transition color: 500ms cubic ease-out
+
+    $on:
+      color: white
+
+  ImageFixed.hover-parent-on
+    id: enterFixed
+    size: 166sp 45sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 38sp
+    image-source: images/enter-static
+    image-size: 128sp 35sp
+    image-aspect-ratio: keep
+    z-index: 1
+    @transition image-size: 500ms cubic ease-out
+
+    $on:
+      image-size: 160sp 44sp
+
+  ImageButton.hover-parent-on
+    id: enterButton
+    size: 166sp 45sp
+    anchors.fill: enterFixed
+    image-source: images/enter-glow
+    image-size: 128sp 35sp
+    image-aspect-ratio: keep
+    opacity: 0.01
+    z-index: 2
+    @transition opacity: 500ms cubic ease-out
+    @transition image-size: 500ms cubic ease-out
+    @slot onClick: onClickEnter(self)
+
+    $on:
+      image-size: 160sp 44sp
+    $hover:
+      opacity: 1
+
+  ImageFixed
+    id: locked
+    size: 166sp 45sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 38sp
+    image-source: images/enter-locked
+    image-size: 128sp 35sp
+    image-aspect-ratio: keep
+    visible: false
+    z-index: 1
+
+PokemonWidget < UIWidget
+  size: 38sp 42sp
+  border-width: 1
+  image-border: 2
+  border-color: #4c4c4c
+  background-color: black
+  @transition background-color: 400ms cubic ease-out
+  @transition border-color: 400ms cubic ease-out
+  @forward-state hover
+
+  $checked:
+    border-color: pallet-blue-idle
+  $hover:
+    background-color: #ffffff4d
+  $hover !checked:
+    border-color: white
+
+  UIWidget.phantom
+    id: locked
+    size: 16sp 16sp
+    anchors.centerIn: parent
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-color: pallet-gray-pressed
+    visible: false
+    @forward-state hover
+    @transition icon-color: 400ms cubic ease-out
+
+    $hover:
+      icon-color: black
+
+  ImageFixed.phantom
+    id: pokemonImage
+    size: 36sp 40sp
+    anchors.centerIn: parent
+    image-aspect-ratio: keep
+
+ItemWidget < UIWidget
+  size: 32sp 32sp
+  @forward-state hover
+
+  PlainItem
+    id: item
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    phantom: true
+    @field hideLook: true
+
+  UIWidget.phantom
+    id: hasItem
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 2sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-12sp-xf00d
+    icon-color: pallet-red-idle
+
+    $changed:
+      icon-source: @FontAwesome-blackrounded-12sp-xf00c
+      icon-color: success-lighter
+
+MtSilverMainWindow < MainWindow
+  id: infosMainWindow
+  size: 450sp 690sp
+  visible: false
+  @slot onEscape: return onEscape()
+
+  SmallWindowHeader
+    text: Mt. Silver
+
+  WindowBody
+    Panel.hover-on
+      id: joinPanel
+      height: 350sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      phantom: false
+
+      UIWidget.phantom
+        id: backgroundImage
+        anchors.fill: parent
+        background-color: black
+
+      Panel.hover-parent-on
+        id: difficultyPanel
+        anchors.fill: parent
+        phantom: false
+
+        DifficultyPanel
+          @bind self: e_serenePanel
+          id: serenePanel
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.horizontalCenter
+          @custom-state fierce false
+          @forward-state fierce
+
+          ImageFixed.hover-parent-on
+            id: pokemonImage
+            size: 180sp 240sp
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            image-source: images/pupitar
+            image-size: 160sp 190sp
+            image-offset-x: -40sp
+            image-offset-y: 15
+            rotation: -20
+            clipping: true
+            @transition image-size: 500ms cubic ease-out
+            @transition image-offset-x: 500ms cubic ease-out
+            @transition image-offset-y: 500ms cubic ease-out
+
+            $on:
+              image-size: 200sp 240sp
+              image-offset-x: 0
+              image-offset-y: 0
+
+        DifficultyPanel
+          @bind self: e_fiercePanel
+          id: fiercePanel
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: serenePanel.right
+          anchors.right: parent.right
+          margin-left: 1sp
+          @custom-state fierce true
+          @forward-state fierce
+
+          ImageFixed.hover-parent-on
+            id: pokemonImage
+            size: 190sp 285sp
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            image-source: images/tyranitar
+            image-size: 245sp 245sp
+            image-offset-x: 60sp
+            image-offset-y: 30sp
+            clipping: true
+            @transition image-size: 500ms cubic ease-out
+            @transition image-offset-x: 500ms cubic ease-out
+            @transition image-offset-y: 500ms cubic ease-out
+
+            $on:
+              image-size: 285sp 285sp
+              image-offset-x: 30sp
+              image-offset-y: 15sp
+
+    Panel
+      @bind self: e_npcPanel
+      id: npcPanel
+      anchors.top: joinPanel.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      ImageFixed
+        id: npcImage
+        size: 110sp 110sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 4sp
+        image-source: images/minerWeekly
+        image-aspect-ratio: keep
+
+      Label
+        id: npcName
+        width: 60%
+        anchors.top: parent.top
+        anchors.left: npcImage.right
+        anchors.right: tooltip.left
+        margin-top: 4sp
+        margin-left: 10sp
+        margin-right: 2sp
+        color: #47B5FF
+        font-style: rounded
+        font-auto-resize: true
+        text-align: left
+
+      UIWidget
+        id: tooltip
+        size: 16sp 16sp
+        anchors.top: parent.top
+        anchors.right: parent.right
+        margin-top: 8sp
+        icon-source: @FontAwesome-regular-16sp-xf059
+        icon-color: #47B5FF
+        tooltip-delay: 0
+
+        $hover:
+          icon-color: pallet-blue-lighter
+
+      Label
+        id: npcMessage
+        anchors.top: npcName.bottom
+        anchors.bottom: npcImage.bottom
+        anchors.left: npcName.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        margin-bottom: 2sp
+        font-auto-resize: true
+        text-wrap: true
+
+      ResizableLabel
+        @bind self: e_listIndexLabel
+        id: listIndexLabel
+        anchors.bottom: pokemonPanel.top
+        anchors.horizontalCenter: pokemonPanel.horizontalCenter
+        margin-bottom: 2sp
+        font-size: 0.8em
+        color: pallet-gray-hover
+        @field baseText: tr('List %d')
+
+      Panel
+        @bind self: e_pokemonPanel
+        id: pokemonPanel
+        size: 234sp 42sp
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin-left: 15sp
+        layout: horizontalBox
+          align: left
+          spacing: 1sp
+
+      IconButtonFlat
+        @bind self: e_nextListButton
+        id: nextListButton
+        size: 12sp 12sp
+        !tooltip: tr('Next list')
+        anchors.verticalCenter: pokemonPanel.verticalCenter
+        anchors.left: pokemonPanel.right
+        margin-left: 2sp
+        icon-source: @FontAwesome-flat-12sp-xf105
+        @slot onClick: changeList(1)
+
+      IconButtonFlat
+        @bind self: e_previousListButton
+        id: previousListButton
+        size: 12sp 12sp
+        !tooltip: tr('Previous list')
+        anchors.verticalCenter: pokemonPanel.verticalCenter
+        anchors.right: pokemonPanel.left
+        margin-right: 2sp
+        icon-source: @FontAwesome-flat-12sp-xf104
+        @slot onClick: changeList(-1)
+
+      Label
+        @bind self: e_changeDescriptionLabel
+        id: changeDescription
+        width: 55%
+        anchors.top: npcImage.bottom
+        anchors.bottom: listIndexLabel.top
+        anchors.left: pokemonPanel.left
+        margin-top: 3sp
+        color: #999999
+        font-auto-resize: true
+        text-wrap: true
+        text-align: left
+
+        $changed:
+          width: 95%
+
+      Panel
+        @bind self: e_itemsPanel
+        id: itemsPanel
+        size: 108sp 32sp
+        anchors.verticalCenter: changeDescription.verticalCenter
+        anchors.left: changeDescription.right
+        margin-left: 12sp
+        layout: horizontalBox
+          align: left
+          spacing: 4sp
+
+      IconButton
+        id: itemsButton
+        size: 20sp 20sp
+        anchors.verticalCenter: changeDescription.verticalCenter
+        anchors.left: itemsPanel.right
+        margin-left: 8sp
+        icon-source: @FontAwesome-regular-20sp-xf058
+        icon-color: pallet-gray-idle
+        @slot onClick: onClickBuyButton(self)
+
+      SmallButton
+        @bind self: e_changeListButton
+        id: changeListButton
+        size: 90sp 30sp
+        !text: tr('Change')
+        anchors.verticalCenter: pokemonPanel.verticalCenter
+        anchors.left: pokemonPanel.right
+        margin-left: 30sp
+        image-source: /assets/images_ui/button_blue
+        @slot onClick: onClickChangeListButton(self)
+
+        $disabled !checked:
+          !text: tr('Locked')
+          image-source: /assets/images_ui/button_gray
+        $disabled checked:
+          !text: tr('Change')

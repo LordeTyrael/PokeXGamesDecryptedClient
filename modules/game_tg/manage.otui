@@ -1,0 +1,230 @@
+InfoTableContentRow < TGTableRow
+  @forward-state on
+  @forward-state checked
+
+  TGTableLabel
+    id: image
+    anchors.left: parent.horizontalGrid-0/17
+    anchors.right: parent.horizontalGrid-2/17
+    image-size: 32sp 32sp
+
+  TGTableLabel
+    id: name
+    anchors.left: parent.horizontalGrid-2/17
+    anchors.right: parent.horizontalGrid-7/17
+
+  Panel.hover-parent-on
+    id: activeHelds
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalGrid-7/17
+    anchors.right: parent.horizontalGrid-12/17
+    padding: 10% 0 10% 30%
+    visible: true
+    layout: horizontalBox
+      align: left
+      spacing: 10sp
+
+  Panel.hover-parent-on
+    id: inactiveHelds
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalGrid-12/17
+    anchors.right: parent.horizontalGrid-17/17
+    padding: 10% 0 10% 30%
+    visible: true
+    layout: horizontalBox
+      align: left
+      spacing: 10sp
+
+SavedReset < HandButton
+  height: 50sp
+  image-align: left
+  image-size: 36sp 36sp
+  image-offset-x: 5sp
+  image-color: pallet-idle
+  text-align: left
+  text-offset-x: 50sp
+  font-size: 1em
+  color: pallet-idle
+  font-auto-resize: true
+  focusable: true
+  phantom: false
+
+  $focus:
+    image-color: pallet-focus
+    color: pallet-focus
+    font-size: 1.6em
+    font-auto-resize: true
+
+  $hover:
+    image-color: pallet-hover
+    color: pallet-hover
+
+  $pressed:
+    image-color: pallet-pressed
+    color: pallet-pressed
+
+ManagementWindow < Panel
+  anchors.fill: parent
+  padding: 0 50sp 50sp 50sp
+  visible: false
+  @slot onVisibilityChange: function(self, visible) onManagementVisibilityChange(visible) end
+
+  FlatPanel
+    id: leftPanel
+    width: 350sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 20sp
+    text-offset-y: -100sp
+
+    ScrollablePanel
+      id: savedResetsList
+      anchors.top: next.top
+      anchors.bottom: next.bottom
+      anchors.left: parent.left
+      anchors.right: next.left
+      margin-right: 2sp
+      padding: 5sp 5sp 5sp 5sp
+      vertical-scrollbar: savedResetsScrollBar
+      auto-focus: none
+      layout: verticalBox
+        align: top
+        spacing: 2sp
+      @slot onChildFocusChange: function(self, focusedChild, oldFocused, reason) onChangeSavedReset(focusedChild, reason) end
+
+    VerticalScrollBar
+      id: savedResetsScrollBar
+      anchors.top: parent.top
+      anchors.bottom: saveButton.top
+      anchors.right: parent.right
+      margin-right: 2sp
+      margin-bottom: 10sp
+      step: 20sp
+      pixels-scroll: true
+
+    BlueButton
+      id: saveButton
+      !text: tr('Save New Reset')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 10sp
+      @slot onClick: saveReset()
+
+  FlatPanel
+    id: rightPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: leftPanel.right
+    margin-top: 20sp
+    margin-left: 30sp
+
+    FlatHeadPanel
+      id: info
+      anchors.top: parent.top
+      anchors.bottom: buttonsPanel.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 20sp 20sp 10sp 20sp
+
+      TGTableHeader
+        id: infoHeader
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        TGTableHeaderLabel
+          id: headerImage
+          anchors.left: parent.horizontalGrid-0/17
+          anchors.right: parent.horizontalGrid-2/17
+
+        TGTableHeaderLabel
+          id: headerName
+          !text: tr('Name')
+          anchors.left: parent.horizontalGrid-2/17
+          anchors.right: parent.horizontalGrid-7/17
+
+        TGTableHeaderLabel
+          id: headerActiveHelds
+          !text: tr('Active Held Items')
+          anchors.left: parent.horizontalGrid-7/17
+          anchors.right: parent.horizontalGrid-12/17
+          visible: true
+
+        TGTableHeaderLabel
+          id: headerInactiveHelds
+          !text: tr('Inactive Held Items')
+          anchors.left: parent.horizontalGrid-12/17
+          anchors.right: parent.horizontalGrid-17/17
+          visible: true
+
+      ScrollablePanel
+        id: infoContent
+        anchors.top: next.top
+        anchors.left: infoHeader.left
+        anchors.right: next.left
+        anchors.bottom: next.bottom
+        margin-right: 2sp
+        vertical-scrollbar: infoContentScroll
+        layout: verticalBox
+          align: top
+        @forward-state checked
+
+      VerticalScrollBar
+        id: infoContentScroll
+        anchors.top: infoHeader.bottom
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 2sp
+        step: 53sp
+
+    Panel
+      id: buttonsPanel
+      height: 38sp
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 15sp
+      layout: horizontalBox
+        align: center
+        spacing: 10sp
+      @forward-state checked
+
+      BlueSmallButton
+        !text: tr('Load')
+        !tooltip: tr('Load the selected reset. \nWarning: This option will override your current clan and purchases.')
+        enabled: true
+        @slot onClick: loadReset()
+
+        $checked:
+          enabled: false
+
+      BlueSmallButton
+        !text: tr('Publish')
+        !tooltip: tr('Post your reset so everyone can see and use it.')
+        enabled: true
+        @slot onClick: publishReset()
+
+        $checked:
+          enabled: false
+
+      BlueSmallButton
+        !text: tr('Update')
+        !tooltip: tr('Saves your current clan and purchases replacing the selected reset. \nWarning: This action can\'t be undone.')
+        enabled: true
+        @slot onClick: updateReset()
+
+        $checked:
+          enabled: false
+
+      SmallButton
+        !text: tr('Delete')
+        !tooltip: tr('Deletes the selected reset. \nWarning: This action can\'t be undone.')
+        enabled: true
+        @slot onClick: deleteReset()
+
+        $checked:
+          enabled: false

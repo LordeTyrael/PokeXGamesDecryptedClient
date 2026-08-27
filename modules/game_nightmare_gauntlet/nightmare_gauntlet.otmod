@@ -1,0 +1,7 @@
+Module
+  name: game_nightmare_gauntlet
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ nightmare_gauntlet ]
+  @onLoad: init()
+  @onUnload: terminate()

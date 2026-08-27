@@ -1,0 +1,95 @@
+ServerButton < HandButton
+  size: 100sp 100sp
+  @slot onClick: chooseServer(self.serverId, self.serverName, self.serverType)
+  @forward-state pressed
+  @forward-state hover
+  @forward-state disabled
+
+  IconButton
+    id: icon
+    size: 50sp 50sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    icon-source: @FontAwesome-blackrounded-50sp-xf57d
+    phantom: true
+
+  Label
+    id: name
+    height: 20sp
+    anchors.top: icon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    font-auto-resize: true
+    text-align: center
+    color: pallet-idle
+
+    $hover:
+      color: pallet-hover
+    $pressed:
+      color: pallet-pressed
+    $disabled:
+      color: pallet-disabled
+
+  UIWidget
+    id: lotation
+    !tooltip: tr('Current population')
+    anchors.top: name.bottom
+    anchors.horizontalCenter: name.horizontalCenter
+    margin-top: 5sp
+    icon-source: @FontAwesome-flat-12sp-xf0c0
+    icon-align: left
+    icon-color: pallet-idle
+    icon-offset-y: -1sp
+    text-offset-x: 20sp
+    text-padding-right: 5sp
+    text-align: left
+    text-auto-resize: true
+    font-size: 0.8em
+
+AvailableServersWindow < MainWindow
+  id: availableServersWindow
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: closeTransferWindow() return true
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Available Servers')
+
+  WindowBody
+    id: windowBody
+    minimum-width: 400sp
+    anchors.bottom: none
+    anchors.right: none
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-children: true
+
+    Panel
+      id: serversPanel
+      height: 100sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin: 10sp 20sp 0 20sp
+      layout: horizontalBox
+        fit-children: true
+        spacing: 40sp
+
+    ResizableLabel
+      id: informationLabel
+      !text: tr('Click on the server that you want to join')
+      anchors.top: serversPanel.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15sp
+      font-style: italic
+
+    ResizableLabel
+      id: informationLabel
+      !text: tr('Remember, you cannot transfer to very crowded servers')
+      anchors.top: informationLabel.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      font-style: italic
+      font-size: 0.9em

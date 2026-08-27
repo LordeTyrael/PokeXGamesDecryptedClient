@@ -1,0 +1,75 @@
+ElevatorButton < IconButton.h1
+  height: 3em
+  icon-source: @FontAwesome-blackrounded-2em-xf111
+  icon-align: center
+  icon-offset-x: -1.5em
+  font-style: rounded
+  text-align: center
+  text-offset-x: 3em
+  @slot onClick: onSelectFloor(tonumber(self:getText()))
+
+  $on:
+    icon-source: @FontAwesome-glowed-2em-xf111
+    icon-color: pallet-green-idle
+
+ElevatorWindow < MainWindowHeadless
+  id: elevatorWindow
+  !text: tr("Elevator")
+  width: 10em
+  visible: false
+  layout: verticalBox
+    fit-children: true
+  @slot onEscape: hideElevatorWindow()
+  @forward-state on
+
+  ElevatorButton
+    text: 5
+  ElevatorButton
+    text: 4
+  ElevatorButton
+    text: 3
+  ElevatorButton
+    text: 2
+  ElevatorButton
+    text: 1
+
+GeneralElevatorButton < UIWidget
+  height: 3em
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  margin-top: 10sp
+  layout: anchor
+    fit-children: true
+
+  $first:
+    anchors.top: parent.top
+    margin-top: 0
+
+  IconButton
+    id: button
+    size: 2em 2em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-blackrounded-2em-xf111
+    icon-align: center
+    @slot onClick: Elevator.onSelectFloor(self:getParent().index)
+
+    $changed:
+      icon-color: pallet-green-idle
+
+  ResizableLabel
+    id: label
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: button.right
+    margin-left: 5sp
+    font-style: rounded
+    text-align: left
+    font-size: 1.2em
+
+GeneralElevatorWindow < MainWindowHeadless
+  id: GeneralElevatorWindow
+  !text: tr("Elevator")
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: Elevator.closeElevator()

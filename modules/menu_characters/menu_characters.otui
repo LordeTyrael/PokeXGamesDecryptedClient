@@ -1,0 +1,456 @@
+CharacterCell < HandButton.hover-on
+  size: 180sp 180sp
+  padding: 2sp
+  focusable: true
+  background-color: #222a
+  border-width: 2sp
+  border-color: #282828
+  color: #ddd
+  @slot onClick: onCharacterClick(self)
+  @slotRet onDoubleClick: onCharacterDoubleClick(self)
+  @custom-state windowed false
+  @forward-state changed
+  @forward-state focus
+  @forward-state on
+  @forward-state windowed
+
+  $changed:
+    focusable: false
+  $changed windowed:
+    visible: false
+  $focus:
+    color: white
+    border-color: #529afc
+    border-color-right: #4D75F9
+    border-color-bottom: #4277fa
+  $hover !focus:
+    border-color: #555
+  @transition border-color: 250ms cubic ease-out
+
+  Panel
+    id: avatarBorder
+    anchors.fill: parent
+    clipping: true
+    focusable: false
+    @forward-state focus
+    @forward-state changed
+    @forward-state on
+
+    ImageFixed
+      id: avatar
+      anchors.fill: parent
+      margin: -8sp
+      color: #ffffff
+      font-size: 5.3em
+
+      $!focus !on:
+        margin: 0
+      $changed:
+        image-color: #000
+        !text: '+'
+      $changed !on:
+        color: #fff2
+      @transition color: 250ms cubic ease-out
+      @transition margin: 250ms cubic ease-out
+
+  FavoriteButton.hover-parent-on
+    id: favorite
+    size: 26sp 26sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 18sp 8sp 0 0
+    phantom: false
+    icon-source: @FontAwesome-regularblackglowed-26sp-xf005
+    opacity: 0
+    @slot onClick: toggleFavorite(self:getParent(), not self:isChecked())
+
+    $checked:
+      icon-source: @FontAwesome-blackglowed-26sp-xf005
+      icon-color: pallet-yellow-idle
+      opacity: 1
+    $hover:
+      icon-color: pallet-yellow-hover
+    $on !checked:
+      opacity: 0.5
+    $hover:
+      opacity: 1
+    $!focus:
+      phantom: true
+    $!focus !checked:
+      height: 0
+      margin-top: 8sp
+      opacity: 0
+    @transition opacity: 0.2s cubic ease-out
+    @transition margin-top: 0.5s cubic ease-out
+
+  HandButton.hover-parent-on
+    id: transfer
+    size: 26sp 26sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 10sp
+    icon-source: @FontAwesome-blackglowed-24sp-xf57d
+    icon-color: #fff
+    opacity: 1e-12
+    visible: false
+    phantom: false
+    @slot onClick: openTransferCharacter()
+    @custom-state windowed false
+
+    $on !disabled !windowed:
+      opacity: 0.5
+    $hover !disabled !windowed:
+      opacity: 1
+    $!focus:
+      opacity: 0.5
+      phantom: true
+    $hidden:
+      size: 0 0
+      margin-top: 0
+    @transition opacity: 0.2s cubic ease-out
+
+  HandButton.hover-parent-on
+    id: edit
+    size: 26sp 26sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 10sp
+    icon-source: @FontAwesome-blackglowed-24sp-xf4ff
+    icon-color: #fff
+    opacity: 0
+    @slot onClick: openChooseComment()
+    @custom-state windowed false
+
+    $on !disabled !windowed:
+      opacity: 0.5
+    $hover !disabled !windowed:
+      opacity: 1
+    $!focus:
+      opacity: 0
+    @transition opacity: 0.2s cubic ease-out
+
+  Label
+    id: name
+    height: 24sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 15sp
+    margin-left: 7sp
+    font-size: 1em
+    font-style: rounded
+    text-align: bottomLeft
+    font-resize-to-fit-width: 132sp
+
+  Image
+    id: clan
+    size: 40sp 40sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin: 5sp
+    image-auto-resize: false
+
+  ResizableLabel
+    id: level
+    anchors.left: prev.right
+    anchors.verticalCenter: prev.verticalCenter
+    margin-left: 3sp
+    font-size: 0.9em
+    font-style: rounded
+
+  Label
+    id: world
+    anchors.top: parent.top
+    anchors.left: level.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    margin-right: 10sp
+    margin-bottom: 15sp
+    font-size: 0.9em
+    font-style: rounded
+    text-align: bottomRight
+    font-auto-resize: true
+
+  Image
+    id: head
+    height: 14sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: -2sp
+    image-source: /assets/images_ui/gheadblue
+    image-auto-resize: false
+    opacity: 0
+
+    $focus:
+      opacity: 1
+
+  Panel
+    id: overlay
+    height: 90sp
+    text-align: center
+    anchors.fill: parent
+    background-color: #0006
+    opacity: 1
+
+    $focus:
+      opacity: 0
+    @transition opacity: 250ms cubic ease-out
+
+CharacterPokePanel < RelativeFlatPokePanel
+  $!first:
+    margin-left: 0.55%
+  $!last:
+    margin-right: 0.55%
+
+MenuCharacters < Panel.on-fade
+  id: menu_characters
+  anchors.fill: parent
+  margin-top: 130sp
+  margin-bottom: 5sp
+  focusable: true
+  @custom-state windowed false
+  @forward-state windowed
+
+  $!on:
+    focusable: false
+  $windowed:
+    margin-top: 0
+    margin-bottom: 0
+  $on-out !windowed:
+    @sound 250ms ui/transition_01
+
+  HeadPanel.resize-widget-to-fit
+    id: selectPanel
+    width: 760sp
+    anchors.centerIn: parent
+    focusable: true
+    @field maxHeight: dpunittopixels('532sp')
+    @field relativeMarginBottom: 0.25
+    @custom-state windowed false
+    @forward-state windowed
+
+    $windowed:
+      phantom: false
+
+    ResizableLabel
+      id: title
+      !text: tr('Select Character')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3%
+      font-size: 1.5em
+      font-style: rounded
+
+    HorizontalSeparator
+      id: titleSeparator
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 12%
+
+    IconButton
+      id: maintenanceButton
+      !tooltip: tr('Maintenance Alert')
+      size: 50sp 50sp
+      anchors.bottom: title.bottom
+      anchors.left: parent.left
+      margin-bottom: -15sp
+      margin-left: 40sp
+      icon-color: warning
+      icon-source: @FontAwesome-flat-50sp-xf071
+      visible: false
+      @slot onClick: showMaintenanceAlert()
+
+      $hover:
+        icon-color: warning-lighter
+      $pressed:
+        icon-color: warning-darker
+
+    HandButton.button-transition-image-color
+      id: tgButton
+      size: 196sp 70sp
+      anchors.bottom: title.bottom
+      anchors.right: parent.right
+      margin-bottom: -15sp
+      margin-right: 40sp
+      image-source: images/icon
+      @forward-state checked
+      @forward-state on
+      @slot onClick: showTGMenu()
+
+      Label
+        id: text
+        !text: tr('Subscribe'):utf8upper()
+        anchors.fill: parent
+        margin: 30sp 18sp 15sp 95sp
+        text-align: center
+        font-size: 0.9em
+        font-style: italic
+        font-auto-resize: true
+
+        $checked:
+          !text: tr('Opens soon'):utf8upper()
+        $on:
+          !text: tr('Available'):utf8upper()
+
+    HandButton.button-transition-image-color
+      id: preregisterButton
+      size: 196sp 70sp
+      anchors.bottom: title.bottom
+      anchors.right: parent.right
+      margin-bottom: -15sp
+      margin-right: 40sp
+      image-source: images/johto/icon
+      @forward-state checked
+      @forward-state on
+      @slot onClick: showJohtoPreregister()
+
+      Label
+        id: text
+        !text: tr('Subscribe'):utf8upper()
+        anchors.fill: parent
+        margin: 30sp 18sp 15sp 95sp
+        text-align: center
+        font-size: 0.9em
+        font-style: italic
+        font-auto-resize: true
+
+        $checked:
+          !text: tr('Confirmed'):utf8upper()
+
+    ScrollablePanel
+      id: charactersPanelScroll
+      height: 180sp
+      anchors.top: titleSeparator.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5%
+      margin-left: 40sp
+      margin-right: 40sp
+      horizontal-scrollbar: charactersPanelScrollBar
+      opacity: 1
+      @slot onKeyText: function(self, ...) return onCharacterListKeyText(self, ...) end
+      @custom-state windowed false
+      @forward-state windowed
+
+      $!on:
+        opacity: 0
+      $checked:
+        margin-left: 90sp
+        margin-right: 80sp
+      @transition opacity: 0.5s cubic
+
+      Panel
+        id: charactersPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        auto-focus: none
+        layout: horizontalBox
+          align: topLeft
+          fit-children: true
+          spacing: 20sp
+        @slot onChildFocusChange: function(self, child) selectCharacter(child) end
+        @custom-state windowed false
+        @forward-state windowed
+
+    HorizontalScrollBar
+      id: charactersPanelScrollBar
+      anchors.top: charactersPanelScroll.bottom
+      anchors.left: charactersPanelScroll.left
+      anchors.right: charactersPanelScroll.right
+      margin-top: 2%
+      step: 100sp
+
+    SearchEdit
+      id: charactersSearch
+      anchors.top: charactersPanelScroll.top
+      anchors.right: charactersPanelScroll.right
+      opacity: 1e-12
+      phantom: true
+      focusable: false
+      @slot onKeyDown: function(self, ...) return onCharacterSearchKeyDown(self, ...) end
+      @slot onTextChange: function(self, ...) return onCharacterSearchTextChange(self, ...) end
+
+      $on:
+        opacity: 1
+        phantom: false
+        focusable: true
+      @transition opacity: 200ms cubic ease-out
+
+    Panel
+      id: pokesPanel
+      anchors.top: charactersPanelScrollBar.bottom
+      anchors.left: charactersPanelScroll.left
+      anchors.right: charactersPanelScroll.right
+      anchors.bottom: next.top
+      margin-top: 3%
+      margin-bottom: 3.4%
+      focusable: false
+      layout: horizontalBox
+      @repeat 6 CharacterPokePanel
+
+    HorizontalSeparator
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: next.top
+      margin-bottom: 3.4%
+
+    BlueLongButton
+      id: buttonGo
+      !text: tr('GO!')
+      height: 12.1%
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-bottom: 3.2%
+      visible: true
+      @slot onClick: openGame(true)
+      @custom-state windowed false
+
+      $windowed:
+        visible: false
+
+    BlueButton
+      id: buttonChange
+      !text: tr('Confirm')
+      height: 10.96%
+      anchors.right: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-right: 1.5%
+      margin-bottom: 3.2%
+      visible: false
+      @slot onClick: openGame(false, true)
+      @custom-state windowed false
+
+      $windowed:
+        visible: true
+
+    RedButton
+      id: buttonCancel
+      !text: tr('Cancel')
+      height: 10.96%
+      anchors.left: parent.horizontalCenter
+      anchors.bottom: prev.bottom
+      margin-left: 1.5%
+      visible: false
+      @slot onClick: close()
+      @custom-state windowed false
+
+      $windowed:
+        visible: true
+
+    ResizableLabel
+      id: vipDays
+      @bind self: e_vipDays
+      anchors.left: parent.left
+      anchors.verticalCenter: prev.verticalCenter
+      margin-left: 40sp
+      visible: false
+      color: pallet-green-idle
+      text-align: center
+      @field baseText: tr('VIP Account') .. '\n' .. tr('%d days')
+      @custom-state windowed
+
+      $changed:
+        color: pallet-red-idle
+      $windowed:
+        visible: true

@@ -1,0 +1,64 @@
+RVLabel < Label
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+  $first:
+    anchors.top: parent.top
+
+  $!first:
+    margin-top: 10sp
+    anchors.top: prev.bottom
+
+RVTextEdit < TextEdit
+  margin-top: 2sp
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+  $first:
+    anchors.top: parent.top
+
+  $!first:
+    anchors.top: prev.bottom
+
+.rvhide
+  visible: false
+
+  $hidden:
+    height: 0
+    margin-top: 0
+
+RuleViolationWindow < MainWindowHeadless
+  id: ruleViolationWindow
+  size: 400sp 320sp
+  !text: tr('Rule Violation')
+  visible: false
+  @slot onEnter: return true
+  @slot onEscape: hide()
+
+  RVLabel
+    !text: tr('Name') .. ':'
+
+  RVTextEdit
+    id: nameText
+    multiline: false
+
+  RVLabel
+    !text: tr('Comment') .. ':'
+
+  RVTextEdit
+    id: commentText
+    height: 100sp
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: hide()
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: report()

@@ -1,0 +1,66 @@
+BuyNowWindow < MainWindowThin
+  size: 420sp 250sp
+  !text: tr('Buy Now')
+  padding-top: 77sp
+  visible: false
+  @slot onEnter: |
+    if s_allowEnterPurchase then
+      requestBuyNow()
+    end
+    return true
+  @slot onEscape: |
+    showMarketWindow()
+    self:hide()
+    return true
+
+  PlainItem
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 12sp
+    focusable: false
+    virtual: true
+
+  CountSlider
+    id: count
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: prev.verticalCenter
+    margin-right: 6sp
+    margin-bottom: -16sp
+    @field unitPrice: 1
+    @field onValueChangeCallback: |
+      function(self, value)
+        self:getSiblingWidget('item'):setItemCount(value)
+        self:getSiblingWidget('price'):setText(tr('Total Price: %s', '$' .. tr(value * self.unitPrice)))
+      end
+
+  ResizableLabel
+    id: price
+    !text: tr('Total Price:')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: next.top
+    margin-bottom: 15sp
+
+  CheckBox
+    id: enableEnter
+    !text: tr('Allow purchase with the \"Enter\" key')
+    !tooltip: tr('By checking this, the \"Enter\" key can be used to confirm this and future purchases. This configuration will be saved, so make sure you don\'t press this key by mistake next time.')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: next.top
+    margin-bottom: 15sp
+    @slot onCheckedChange: function(self, checked) setAllowEnterPurchase(checked) end
+
+  BlueSmallButton
+    !text: tr('Buy')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    @slot onClick: requestBuyNow()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

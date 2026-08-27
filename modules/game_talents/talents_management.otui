@@ -1,0 +1,402 @@
+NavButton < TabButton
+  text-padding-bottom: 0
+
+FakeTreeImage < ImageFixed
+  size: 650sp 432sp
+  image-aspect-ratio: keep
+  visible: false
+  opacity: 0.6
+  @transition opacity: 1000ms cubic ease-out
+
+  $checked:
+    opacity: 0
+
+TreeImage < UIWidget.sound-drop-02-click.hover-hand
+  size: 650sp 432sp
+  image-aspect-ratio: keep
+  phantom: false
+  opacity: 1
+  @transition opacity: 1000ms cubic ease-out
+
+  $checked:
+    opacity: 0
+
+PresetWidget < PressableRowPanel.hover-on
+  !tooltip: ''
+  phantom: false
+  opacity: 0.6
+  @custom-state activePreset false
+  @forward-state focus
+  @forward-state checked
+  @forward-state activePreset
+  @slot onFocusChange: function(...) _onChangePresetFocus(...) end
+  layout: anchor
+    fit-horizontal-children: true
+
+  $focus:
+    opacity: 1
+  $disabled:
+    opacity: 0.3
+  $activePreset:
+    !tooltip: tr('Current Star Path')
+
+  ResizableLabel
+    id: name
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-align: left
+    font-style: bold
+    font-size: 1.2em
+
+    $focus:
+      color: pallet-yellow-idle
+      font-size: 1.5em
+
+  UIWidget.phantom
+    id: activePresetIcon
+    size: 20sp 20sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    icon-source: @FontAwesome-normal-20sp-xf005
+    icon-color: pallet-yellow-idle
+    visible: false
+    @custom-state activePreset
+
+    $activePreset:
+      visible: true
+
+BonusDescriptionWidget < LabelHtml
+  opacity: 1
+  page-vertical-auto-resize: true
+
+  $changed:
+    opacity: 0.5
+
+NavPanel < Panel
+  height: 120sp
+  margin-top: -120sp
+  background-color: #000a
+  border-color: #000c
+  border-width-bottom: 1sp
+  @forward-state checked
+
+  $on:
+    margin-top: 0
+  @transition margin-top: 1s cubic ease-out
+
+  TextIconButton
+    id: backButton
+    !text: tr('Exit')
+    height: 40sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 2%
+    text-padding-left: 40sp
+    text-horizontal-auto-resize: true
+    font-style: light
+    font-size: 2em
+    icon-source: @FontAwesome-normal-40sp-xf053
+    icon-align: left
+    @slot onClick: hideTalentManagement()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-40sp-xf053
+
+    $checked:
+      !text: tr('Back')
+
+  ScrollablePanel
+    @bind self: e_presetPanel
+    id: presetPanel
+    size: 360sp 90sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    auto-focus: none
+    horizontal-scrollbar: presetsScrollBar
+    @forward-state checked
+    layout: horizontalBox
+      spacing: 15sp
+      align: left
+
+  HorizontalScrollBar
+    id: presetsScrollBar
+    anchors.top: presetPanel.bottom
+    anchors.left: presetPanel.left
+    anchors.right: presetPanel.right
+    margin-top: 2sp
+    step: 21sp
+
+  UIWidget
+    @bind self: e_noPresetWarning
+    size: 25sp 25sp
+    id: noPresetWarning
+    !tooltip: tr('No Star Path selected')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: presetPanel.left
+    margin-right: 15sp
+    icon-source: @FontAwesome-thin-25sp-xf071
+    icon-color: pallet-red-idle
+    visible: false
+
+  UIWidget
+    @bind self: e_talentPointsLabel
+    id: talentPointsLabel
+    height: 40sp
+    !tooltip: tr('Constellation Points')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 70sp
+    text-align: left
+    text-offset-x: 70sp
+    text-auto-resize: true
+    font-style: bold
+    font-size: 2em
+    icon-source: images/hoverball
+    icon-align: left
+    phantom: false
+
+  UIWidget
+    @bind self: e_specialPointsLabel
+    id: specialTalentPointsLabel
+    height: 40sp
+    !tooltip: tr('Special Points')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: talentPointsLabel.left
+    margin-right: 20sp
+    text-align: left
+    text-offset-x: 70sp
+    text-auto-resize: true
+    font-style: bold
+    font-size: 2em
+    icon-source: images/hoverball_special
+    icon-align: left
+    phantom: false
+
+  UIWidget
+    @bind self: e_talentTreeInformation
+    id: talentTreeInformation
+    size: 30sp 30sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: specialTalentPointsLabel.left
+    margin-right: 30sp
+    icon-source: @FontAwesome-thin-30sp-xf05a
+    @field baseText: tr('Star Signs Information\n\nConstellation Points are obtained through special achievements, which can be viewed in the achievements interface.\nPlayers can purchase extra Star Path slots in the diamond shop.\nUnlocking a Special Point requires spending %s Constellation Points in the corresponding constellation.\nA Star Path must be selected to activate the bonuses the first time each character is used.\nThere is a fixed cost of %s per spent point to reset, or %s per spent point to change the active Star Path.')
+
+ContentPanel < ScrollablePanel
+  phantom: true
+  @transition opacity: 1000ms cubic ease-out
+  @forward-state checked
+
+  Panel
+    @bind self: e_treePanel
+    id: treesPanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20sp
+    auto-focus: none
+    @forward-state checked
+    layout: anchor
+      fit-children: true
+
+    TreeImage
+      id: treeImage1
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: treeImage2.left
+      opacity: 0.6
+      @slot onClick: function(self) changeFocusedTree(self, 'margin-left', 4) end
+
+    TreeImage
+      @bind self: e_centerLegendaryImage
+      id: treeImage2
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      opacity: 1
+      @slot onClick: function(self) setTalentTree(self.treeIdentifier) end
+
+    TreeImage
+      id: treeImage3
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: treeImage2.right
+      opacity: 0.6
+      @slot onClick: function(self) changeFocusedTree(self, 'margin-right', 5) end
+
+  Panel.phantom
+    @bind self: e_fakeTreePanel
+    id: fakeTreesPanel
+    anchors.top: treesPanel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    visible: false
+    @forward-state checked
+    layout: anchor
+      fit-children: true
+
+    FakeTreeImage
+      id: treeImage1
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: treeImage2.left
+
+    FakeTreeImage
+      id: treeImage2
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      opacity: 1
+
+    FakeTreeImage
+      id: treeImage3
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: treeImage2.right
+
+    FakeTreeImage
+      id: treeImage4
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: treeImage3.right
+
+    FakeTreeImage
+      id: treeImage5
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: treeImage1.left
+
+  FlatPanel
+    id: infoPanel
+    size: 800sp 420sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 15sp
+    opacity: 1
+    @transition opacity: 1000ms cubic ease-out
+
+    $checked:
+      opacity: 0
+
+    ResizableLabel.h4
+      id: titleBonus
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      font-style: rounded
+      @field baseText: tr('Bonuses unlocked in Star Path %s')
+
+    ScrollablePanel
+      @bind self: e_bonusListPanel
+      id: bonusesPanel
+      anchors.top: bonusesScrollBar.top
+      anchors.bottom: bonusesScrollBar.bottom
+      anchors.left: parent.left
+      anchors.right: bonusesScrollBar.left
+      vertical-scrollbar: bonusesScrollBar
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+
+    VerticalScrollBar
+      id: bonusesScrollBar
+      anchors.top: titleBonus.bottom
+      anchors.bottom: saveButton.top
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-bottom: 20sp
+      margin-right: 2sp
+      step: 21sp
+
+    BlueButton
+      @bind self: e_changePresetButton
+      id: saveButton
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 10sp
+      !text: tr('Use Star Path')
+      @slot onClick: onClickChangePreset()
+
+    IconButton.hover-hand
+      @bind self: e_resetButton
+      id: resetButton
+      size: 30sp 30sp
+      !tooltip: tr('Reset Star Path')
+      anchors.verticalCenter: saveButton.verticalCenter
+      anchors.left: saveButton.right
+      margin-left: 15sp
+      icon-source: @FontAwesome-blackrounded-30sp-xe5d1
+      icon-align: center
+      icon-color: pallet-yellow-idle
+      enabled: false
+      @slot onClick: resetTalents()
+
+TalentManagementPanel < Panel
+  id: talentManagementPanel
+  anchors.fill: parent
+  background-color: alpha
+  image-source: images/background
+  image-aspect-ratio: keep-by-expanding
+  phantom: false
+  visible: false
+  @field onFocusBlurGameMap: true
+  @forward-state on
+  @forward-state checked
+  @slot onKeyDown: function(...) return onKeyDown(...) end
+
+  $on:
+    visible: true
+    opacity: 1
+  $on-in:
+    @transition visible: 1ms
+
+  Panel
+    @bind self: e_transitionBackground
+    id: transitionBackground
+    anchors.fill: parent
+    image-source: images/background
+    image-aspect-ratio: keep-by-expanding
+    image-blend-mode: add
+    phantom: true
+
+    $on:
+      visible: true
+    $on-in:
+      @transition visible: 1ms
+    $on-out:
+      @transition visible: 0.5s cubic ease-out
+
+  NavPanel
+    id: navPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  ContentPanel
+    @bind self: e_contentPanel
+    id: contentPanel
+    anchors.top: navPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: contentScrollBar.left
+    vertical-scrollbar: contentScrollBar
+
+  VerticalScrollBar
+    id: contentScrollBar
+    anchors.top: navPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 20sp
+    margin-bottom: 20sp
+    margin-right: 2sp
+    step: 21sp
+
+  TalentTree
+    @bind self: e_talentTree
+    id: talentTree
+    anchors.top: navPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    visible: false
+
+  UIParticles.on-fade
+    @bind self: e_talentTreeEffects
+    id: particles
+    anchors.fill: parent
+    effect-aspect-ratio: keep-by-expanding
+    emitting: false
+    phantom: true
+    auto-clear: true
+    $on:
+      emitting: true

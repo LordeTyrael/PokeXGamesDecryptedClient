@@ -1,0 +1,78 @@
+DifficultyButton < RadioTabButton
+  font-size: 1em
+  font-style: normal
+  text-align: center
+
+  $checked:
+    font-size: 1em
+
+GenericJoinDungeonWindow < MainWindow
+  layout: anchor
+    fit-children: true
+  visible: false
+  @slot onEnter: return onEnter()
+  @slot onEscape: return onEscape()
+
+  SmallWindowHeader
+    id: windowHeader
+    anchors.right: windowBody.right
+    !text: tr("Select Difficulty")
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    anchors.right: none
+    padding-left: 20sp
+    layout: anchor
+      fit-children: true
+
+    UIWidget
+      id: theme
+      @bind self: e_theme
+      size: 128sp 128sp
+      anchors.right: difficultiesPanel.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 10sp
+
+      $hidden:
+        size: 64sp 64sp
+      $checked:
+        margin-right: 0
+        anchors.right: none
+        anchors.horizontalCenter: parent.horizontalCenter
+
+    UIOutfit
+      id: outfitTheme
+      size: 64sp 64sp
+      anchors.verticalCenter: theme.verticalCenter
+      anchors.horizontalCenter: theme.horizontalCenter
+      phantom: true
+
+    Label
+      id: text
+      @bind self: e_genericDungeonName
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      font-size: 1.5em
+      font-style: bold
+      text-auto-resize: true
+
+    Panel
+      id: difficultiesPanel
+      @bind self: e_difficultiesPanel
+      height: 3em
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 10sp
+      layout: horizontalBox
+        align: left
+        spacing: 1.25em
+        fit-children: true
+
+    SquareButton
+      id: joinButton
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: theme.bottom
+      margin-top: 10sp
+      !text: tr('Join')
+      @slot onClick: onClickJoin()

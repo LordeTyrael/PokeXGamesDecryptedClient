@@ -1,0 +1,66 @@
+SkinWidget < UIWidget.hover-hand
+  size: 95sp 245sp
+  border-color: alpha
+  border-width: 2sp
+  color: white
+  image-aspect-ratio: keep
+  image-align: top
+  image-color: white
+  font-auto-resize: true
+  font-size: 1em
+  font-style: rounded
+  text-align: bottom
+  text-padding-bottom: 2sp
+
+  $!hover !focus:
+    color: pallet-unfocus
+    image-color: pallet-unfocus
+  $hover:
+    border-color: white
+  $focus:
+    border-color: pallet-blue-idle
+
+SkinsWindow < MainWindowHeadless
+  id: skinsWindow
+  size: 600sp 500sp
+  !text: tr('Select Skin')
+  visible: false
+  @slot onEnter: confirmSkin()
+  @slot onEscape: self:hide() updateSkin()
+
+  ScrollablePanel
+    id: skinsPanel
+    anchors.top: skinsScrollBar.top
+    anchors.bottom: skinsScrollBar.bottom
+    anchors.left: parent.left
+    anchors.right: skinsScrollBar.left
+    vertical-scrollbar: skinsScrollBar
+    layout: flow
+      align: topLeft
+      spacing: 15sp 15sp
+    @slot onChildFocusChange: function(self, focused) if focused then updateSkin(focused:getId()) end end
+
+  VerticalScrollBar
+    id: skinsScrollBar
+    anchors.top: parent.top
+    anchors.bottom: confirm.top
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    step: 50sp
+    pixels-scroll: true
+
+  BlueSmallButton
+    id: confirm
+    !text: tr('Confirm')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

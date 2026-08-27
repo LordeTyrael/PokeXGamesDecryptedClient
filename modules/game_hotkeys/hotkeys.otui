@@ -1,0 +1,224 @@
+CustomHotkeyButton < IconButton.hover-parent-on
+  size: 18sp 18sp
+
+  $!on !hover:
+    icon-color: alpha
+  $on-in:
+    @transition icon-color: 150ms,150ms cubic ease-out
+  $on-out:
+    @transition icon-color: 1ms,150ms cubic ease-out
+
+CustomNameTableColumn < UIWidget.hover-on
+  focusable: false
+  background-color: #fff3
+  color: text-light-hover
+  font-size: 0.9em
+  text-align: left
+  text-padding-left: 66sp
+  text-padding-right: 30sp
+  @forward-state on
+
+  $!hover !on:
+    background-color: alpha
+    color: text-light-idle
+    text-padding-left: 36sp
+  @transition background-color: 0.3s cubic ease-out
+  @transition color: 0.3s cubic ease-out
+  @transition text-padding-left: 0.3s cubic ease-out
+
+  CustomHotkeyButton
+    id: deleteButton
+    !tooltip: tr('Delete Message')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 11sp
+    icon-source: @FontAwesome-flat-18sp-xf2ed
+
+  CustomHotkeyButton
+    id: editButton
+    !tooltip: tr('Edit Message')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    margin-left: 10sp
+    icon-source: @FontAwesome-flat-18sp-xf303
+
+Table < UITable
+  phantom: true
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #00000044
+  padding: 1
+  layout: verticalBox
+    align: top
+
+TableData < UIScrollArea
+  margin-top: 34sp
+  layout: verticalBox
+    align: top
+  padding: 2
+
+TableRow < UITableRow
+  height: 28sp
+  focusable: false
+  phantom: true
+  visible: false
+  text-wrap: true
+  font-family: Lato
+  font-style: normal
+  font-size: 0.9em
+  color: text-light-inactive
+  background-color: table-row-bg-secondary
+  layout: horizontalBox
+    align: left
+
+  $alternate:
+    background-color: table-row-bg-primary
+
+NameTableColumn < UIWidget.phantom
+  color: text-light-idle
+  font-size: 0.9em
+  text-align: left
+  text-padding-left: 4sp
+
+TableColumn < NameTableColumn.hover-hand.hover-on.sound-drop-02-click
+  __class: UIButton
+  phantom: false
+  background-color: alpha
+  text-align: center
+  @slot onTextChange: function(self, text) self:child('labelEmpty'):setChecked(text ~= '') end
+  @forward-state on
+
+  $checked:
+    color: pallet-green-idle
+  $hover:
+    background-color: #fff3
+  $hover checked:
+    color: pallet-green-hover
+  $hover !checked:
+    color: text-light-hover
+  @transition color: 0.2s cubic ease-out
+  @transition background-color: 0.2s cubic ease-out
+
+  ResizableLabel
+    id: labelEmpty
+    !text: tr('<none>')
+    anchors.centerIn: parent
+    color: #aaa6
+
+    $checked:
+      color: alpha
+    $on !checked:
+      color: #ccc6
+
+TableHeaderRow < ResizableLabel
+  focusable: false
+  layout: horizontalBox
+    align: left
+  height: 34sp
+  text-auto-resize: false
+
+TableHeaderColumn < UITableHeaderColumn
+  color: table-header-text-idle
+  height: 34sp
+  focusable: true
+  text-padding: 0sp 4sp
+  font-family: Lato
+  font-style: normal
+  font-size: 1em
+  padding: 7sp 14sp 7sp 14sp
+  enabled: false
+  focusable: false
+  opacity: 1
+  background-color: #22222222
+
+HotkeysWindow < MainWindow
+  id: hotkeysWindow
+  width: 944sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Hotkeys')
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    auto-focus: none
+    layout: anchor
+      fit-vertical-children: true
+
+    PlainComboBox
+      id: profileBox
+      @bind self: e_profileCombo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      font-auto-resize: true
+      icon-source: @FontAwesome-blackglowed-1.4em-xf007
+      text-padding-left: 2.75em
+      text-padding-right: 5sp
+      @slot onOptionEdit: function(...) onOptionEdit(...) end
+
+      $hover:
+        icon-source: @FontAwesome-glowed-1.4em-xf007
+
+    IconButton
+      id: editProfiles
+      !tooltip: tr('Edit profiles')
+      anchors.left: prev.right
+      anchors.verticalCenter: prev.verticalCenter
+      margin-left: 5sp
+      icon-source: @FontAwesome-blackglowed-1.5em-xf013
+      @slot onClick: showProfiles()
+
+      $hover:
+        icon-source: @FontAwesome-glowed-1.5em-xf013
+
+    SearchEdit
+      id: search
+      @bind self: e_searchEdit
+      !placeholder: tr('Search action...')
+      anchors.verticalCenter: profileBox.verticalCenter
+      anchors.right: table.right
+      @slot onTextChange: function(...) onSearchTextChange(...) end
+
+    Table
+      id: table
+      @bind self: e_table
+      height: 405sp
+      anchors.top: profileBox.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      margin-right: 15sp
+
+    TableData
+      id: tableContainer
+      vertical-scrollbar: tableScrollBar
+      anchors.fill: table
+
+    VisibleVerticalScrollBar
+      id: tableScrollBar
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      margin: 1 0
+      step: 28sp
+      pixels-scroll: true
+
+    RedButton
+      !text: tr('Reset All')
+      anchors.top: table.bottom
+      anchors.right: parent.right
+      margin-top: 10sp
+      @slot onClick: resetAll()
+
+    BlueButton
+      !text: tr('Add Message')
+      anchors.top: prev.top
+      anchors.right: prev.left
+      margin-right: 14sp
+      @slot onClick: beginAssignCustom()

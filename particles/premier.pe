@@ -1,0 +1,29 @@
+Particle
+  name: premier-particle
+
+  duration: 0.8
+  velocity: 0
+  acceleration: 0
+  colors:
+    - 0.00 ; #00000000
+    - 0.40 ; #000075ff
+    - 0.80 ; #0000ff00
+  sizes:
+    - 0.00 ; 5 5
+  texture: /particles/particle
+  composition-mode: normal
+
+Effect
+  name: premier-effect
+  description: Pokemon premier effect
+  layer: 0
+
+  System
+    position: 32 32
+
+    Emitter
+      duration: -1
+      image: outfit
+      burst-rate: 2
+      burst-count: 1
+      particle-type: premier-particle

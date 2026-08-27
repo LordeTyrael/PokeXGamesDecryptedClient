@@ -1,0 +1,43 @@
+// pallet 0   => primary color (middle brigth/dark)
+// pallet 1-4 => from brigther to darker
+
+//pallet-a-0: #2E4272
+//pallet-a-1: #547AD2
+//pallet-a-2: #547AD2
+//pallet-a-3: #3E5B9B
+//pallet-a-4: #0D121F
+
+pallet-a-0: #151516
+pallet-a-1: #2c2c2d
+pallet-a-2: #434344
+pallet-a-3: #5b5b5b
+pallet-a-4: #727273
+
+success: #398439
+success-lighter: #4db34d
+info: #5bc0de
+info-lighter: #95d6e9
+warning: #eea236
+warning-lighter: #f3bd72
+danger: #c12e2a
+danger-lighter: #da5c58
+
+text-light-idle: #ddd
+text-light-hover: #fff
+text-light-pressed: #fff
+text-light-focus: #D8E7F0
+
+text-dark-idle: #222
+text-dark-hover: #111
+
+button-idle: pallet-a-3
+button-hover: pallet-a-2
+button-pressed: pallet-a-2
+button-focus: #1f3670
+
+edit-idle: #eee
+edit-fg: pallet-a-4
+
+window-bg: pallet-a-0
+window-border: #4a4e54
+panel-bg: #161b26

@@ -1,0 +1,507 @@
+TVChannel < HandButton.on-fade
+  size: 23% 40%
+  margin: 4% 0% 0% 1.5%
+  background-color: #000d
+  @custom-state parenthover
+  @forward-state on
+  @forward-state parenthover
+  @slot onHoverChange: function(self, hovered) self:setCustomState('parenthover', hovered) end
+  @slot onClick: watchChannel(self.channel)
+
+  $disabled on:
+    opacity: 0.8
+
+  Panel
+    id: previewMap
+    anchors.fill: parent
+    clipping: true
+    background-color: #0008
+    icon-source: @FontAwesome-normal-40sp-xf023
+    icon-color: alpha
+    icon-offset-y: 10sp
+    @custom-state parenthover
+    @forward-state checked
+    @forward-state parenthover
+
+    $changed:
+      background-color: #000a
+      icon-color: pallet-idle
+
+    ImageFixed
+      id: mapImage
+      anchors.fill: parent
+      margin: 0
+      image-aspect-ratio: keep-by-expanding
+      opacity: 0
+      @custom-state parenthover
+
+      $checked:
+        opacity: 1
+      $parenthover:
+        margin: -20sp
+      @transition margin: 250ms cubic ease-out
+      @transition opacity: 500ms cubic ease-out
+
+    UIGameMap.phantom
+      id: mapView
+      anchors.fill: prev
+      visible: false
+
+  Panel
+    id: previewOverlay
+    anchors.fill: previewMap
+    image-source: /assets/images_ui/square_border
+    image-border: 2
+    image-color: #000a
+    image-repeated: true
+    @forward-state checked
+
+    $changed:
+      image-color: white
+      image-source: /assets/images_ui/square_border_yellow
+
+    ResizableLabel
+      id: loading
+      anchors.centerIn: parent
+      icon-source: @FontAwesome-rounded-26sp-xf071
+      icon-size: 26sp 26sp
+      icon-align: left
+      font-size: 1.1em
+      text-padding-left: 30sp
+      visible: true
+      @custom-state loading true
+
+      $checked:
+        visible: false
+        !text: ''
+      $loading:
+        !text: tr('Loading...')
+        icon-source: @FontAwesome-rounded-26sp-xf110
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4.5% 5% 0 5%
+    font-auto-resize: true
+    font-style: rounded
+
+  Label
+    id: desc
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    color: text-dark-idle
+    font-size: 0.9em
+    font-style: rounded
+
+  Label
+    id: viewers
+    height: 2em
+    anchors.right: previewMap.right
+    anchors.bottom: previewMap.bottom
+    margin: 3%
+    color: #d5dfe1
+    font-style: rounded
+    icon-source: @FontAwesome-rounded-1.5em-xf06e
+    icon-align: right
+    icon-color: #d5dfe1
+    text-align: left
+    text-horizontal-auto-resize: true
+    text-padding-right: 2em
+
+  Label
+    id: world
+    height: 2em
+    anchors.left: previewMap.left
+    anchors.bottom: previewMap.bottom
+    margin: 3%
+    color: #d5dfe1
+    font-style: rounded
+    icon-source: @FontAwesome-rounded-1.5em-xf0ac
+    icon-align: left
+    icon-color: #d5dfe1
+    text-align: right
+    text-horizontal-auto-resize: true
+    text-padding-left: 1.9em
+
+  UIWidget
+    id: watchOverlay
+    !text: tr('Watch'):upper()
+    anchors.fill: parent
+    phantom: true
+    background-color: #0008
+    icon-source: @FontAwesome-glowed-1.65em-xf04b
+    icon-align: center
+    icon-offset-x: -3em
+    font-size: 1.65em
+    text-align: center
+    text-padding-left: 2.4em
+    opacity: 0
+    @custom-state parenthover
+
+    $parenthover:
+      opacity: 1
+    @transition opacity: 250ms cubic ease-out
+
+  FavoriteButton
+    id: favorite
+    size: 1.5em 1.5em
+    anchors.right: name.right
+    anchors.verticalCenter: name.bottom
+    icon-color: pallet-yellow-idle
+    icon-source: @FontAwesome-rounded-1.5em-xf005
+    visible: false
+    @slot onClick: onClickRemoveFavorite(self)
+
+    $hover:
+      icon-color: pallet-yellow-hover
+    $pressed:
+      icon-color: pallet-yellow-pressed
+
+  ImageFixed
+    id: highlighted
+    !text: tr('promoted stream'):upper()
+    anchors.top: viewers.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    image-source: images/promoted_image
+    color: black
+    text-align: left
+    text-offset-x: 10sp
+    font-auto-resize: true
+    font-style: mediumitalic
+    visible: false
+
+WatchPaginationButton < PaginationButton
+  size: 80sp 200sp
+  enabled: false
+  icon-size: 96sp 96sp
+  icon-source: @FontAwesome-blackglowed-96sp-xf054
+  $hover:
+    icon-source: @FontAwesome-glowed-96sp-xf054
+
+MenuWatch < TransitionableMenu.sound-transition-01-on-out
+  id: menu_tvs
+  anchors.top: menu_navbar.bottom
+  auto-focus: last
+
+  Panel
+    @bind self: e_streamsPanel
+    id: streamsPanel
+    height: 30%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 30sp
+    background-color: stream-store-bg-fade
+    @forward-state changed
+
+    ResizableLabel
+      id: titleStreams
+      !text: tr('Live channels we think you\'ll like!')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20sp
+      margin-left: 5.2%
+      font-size: 1.3em
+      font-style: bold
+      color: black
+
+    RefreshButton
+      id: refreshStreams
+      size: 24sp 24sp
+      anchors.verticalCenter: titleStreams.verticalCenter
+      anchors.left: titleStreams.right
+      margin-left: 15sp
+      icon-source: @FontAwesome-flat-24sp-xf021
+      icon-color: black
+      @slot onClick: requestStreamsList()
+
+      $hover:
+        icon-color: stream-store-bg-hover
+      $pressed:
+        icon-color: stream-store-bg-pressed
+
+    Panel
+      @bind self: e_userPanel
+      id: userPanel
+      anchors.right: parent.right
+      anchors.left: refreshStreams.right
+      anchors.verticalCenter: refreshStreams.verticalCenter
+      margin-left: 10sp
+      margin-right: 5.2%
+      layout: anchor
+        fit-vertical-children: true
+      @forward-state changed
+      @slot onGeometryChange: |
+        function(self)
+          local loginLabel = self:rchild('loginLabel')
+          loginLabel:clearText()
+          loginLabel:setHeight(1)
+          loginLabel:setHTML(loginLabel.baseText)
+        end
+
+      UIHtml
+        @bind self: e_loginLabel
+        id: loginLabel
+        !html: tr('<a href="loginTwitch">Log in with your Twitch account</a> and earn points to exchange for exclusive rewards.')
+        anchors.right: parent.right
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        font-size: 1.1em
+        page-vertical-auto-resize: true
+        phantom: false
+        visible : true
+        css: |
+          html {
+            font-family: Lato;
+            display: block;
+            height:100%;
+            width:100%;
+            text-align: right;
+            color: #000000;
+          }
+
+          a:link {
+            color: #3cf;
+            cursor: hand;
+          }
+        @field baseText: tr('<a href="loginTwitch">Log in with your Twitch account</a> and earn points to exchange for exclusive rewards.')
+        @slot onElementClick: function(...) return onElementClickLoginLabel(...) end
+
+        $changed:
+          visible: false
+
+      IconButton
+        id: storeInfo
+        size: 18sp 18sp
+        anchors.right: loginLabel.right
+        anchors.verticalCenter: loginLabel.verticalCenter
+        icon-source: @FontAwesome-rounded-18sp-xf05a
+        icon-color: black
+        visible: false
+        @slot onClick: modules.menu_streamstore.showStreamStoreInformation()
+
+        $hover:
+          icon-color: stream-store-bg-hover
+        $pressed:
+          icon-color: stream-store-bg-pressed
+        //$changed:
+          //visible: true
+        $hidden:
+          size: 0 0
+
+      IconButton
+        id: storeButton
+        !tooltip: tr('Enter store')
+        size: 24sp 24sp
+        anchors.right: storeInfo.left
+        anchors.verticalCenter: loginLabel.verticalCenter
+        margin-right: 15sp
+        icon-source: @FontAwesome-flat-22sp-xf07a
+        icon-color: black
+        visible: false
+        @slot onClick: g_states:setState('menu_streamstore')
+
+        $hover:
+          icon-color: stream-store-bg-hover
+        $pressed:
+          icon-color: stream-store-bg-pressed
+        $changed:
+          visible: true
+
+      UIWidget
+        id: userCoins
+        height: 32sp
+        anchors.right: storeButton.left
+        anchors.verticalCenter: loginLabel.verticalCenter
+        margin-right: 20sp
+        icon-source: @FontAwesome-flat-18sp-xf51e
+        icon-color: black
+        icon-align: left
+        icon-offset-x: 5sp
+        color: black
+        text-padding-right: 5sp
+        text-align: left
+        text-offset-x: 35sp
+        text-horizontal-auto-resize: true
+        font-size: 1.1em
+        font-style: bold
+        visible: false
+
+        //$changed:
+          //visible: true
+        $hidden:
+          size: 0 0
+          text-horizontal-auto-resize: false
+          margin-right: 0
+
+      UIWidget
+        id: username
+        height: 32sp
+        anchors.right: userCoins.left
+        anchors.verticalCenter: loginLabel.verticalCenter
+        margin-right: 20sp
+        icon-source: @FontAwesome-flat-16sp-xf007
+        icon-color: black
+        icon-align: left
+        icon-offset-x: 5sp
+        color: black
+        text-padding-right: 5sp
+        text-align: left
+        text-offset-x: 35sp
+        text-horizontal-auto-resize: true
+        font-size: 1.1em
+        font-style: bold
+        visible: false
+
+        $changed:
+          visible: true
+
+      IconButton
+        id: leaveAccount
+        !tooltip: tr('Logout')
+        size: 32sp 32sp
+        anchors.right: username.left
+        anchors.verticalCenter: username.verticalCenter
+        margin-right: 10sp
+        icon-source: @FontAwesome-flat-22sp-xe668
+        icon-color: black
+        visible: false
+        @slot onClick: g_platform.openUrl(LOGIN_SITE_LINK)
+
+        $hover:
+          icon-color: stream-store-bg-hover
+        $pressed:
+          icon-color: stream-store-bg-pressed
+        $changed:
+          visible: true
+
+    Panel.h5
+      @bind self: e_streamsContent
+      id: streamsContent
+      anchors.top: titleStreams.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 20sp 5.2% 15sp 5.2%
+      font-style: rounded
+      layout: horizontalBox
+        align: left
+
+    LeftSemiCircleButton
+      @bind self: e_nextStreamsButton
+      id: nextStreams
+      size: 50sp 120sp
+      anchors.verticalCenter: streamsContent.verticalCenter
+      anchors.left: streamsContent.right
+      margin-left: 5sp
+      enabled: false
+      @slot onClick: nextStreams()
+
+    RightSemiCircleButton
+      @bind self: e_prevStreamsButton
+      id: prevStreams
+      size: 50sp 120sp
+      anchors.verticalCenter: streamsContent.verticalCenter
+      anchors.right: streamsContent.left
+      margin-right: 5sp
+      enabled: false
+      @slot onClick: prevStreams()
+
+  Panel
+    id: navBar
+    @bind self: e_navBar
+    height: 60sp
+    anchors.top: streamsPanel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    background-color: #000a
+    @slot onChildFocusChange: e_guarder:addEvent(function() emit(self, 'onFocusChange') end)
+    @slot onFocusChange: |
+      if e_channelsPanel and self:getFocusedChild() ~= e_filter then
+        e_channelsPanel:focus()
+      end
+
+    PlainComboBox
+      id: worldCombo
+      @bind self: e_worldCombo
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 5.2%
+      focusable: true
+      icon-source: @FontAwesome-blackglowed-1.5em-xf0ac
+      @slot onOptionEdit: function(...) onWorldComboEdit(...) end
+
+      $hover:
+        icon-source: @FontAwesome-glowed-1.5em-xf0ac
+
+    UIWidget
+      id: warning
+      size: 32sp 32sp
+      !tooltip: tr('The TV is temporarily disabled due to its instability. We are working on the issues, sorry for the inconvenience.')
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.verticalCenter: prev.verticalCenter
+      focusable: false
+      icon-color: warning
+      icon-source: @FontAwesome-normal-26sp-xf071
+      tooltip-delay: 0
+      visible: false
+
+      $hover:
+        icon-color: warning-lighter
+      @transition icon-color: 0.2s cubic ease-out
+
+    SearchEdit
+      id: filter
+      @bind self: e_filter
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      margin-right: 5.2%
+      @slot onTextChange: filterChannels()
+
+    RefreshButton
+      id: refresh
+      @bind self: e_refreshButton
+      size: 28sp 28sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: prev.left
+      margin-right: 20sp
+      focusable: true
+      icon-source: @FontAwesome-blackglowed-28sp-xf021
+      @slot onClick: requestChannelList(true)
+
+  LeftSemiCircleButton
+    id: nextChannels
+    @bind self: e_nextButton
+    size: 50sp 140sp
+    anchors.verticalCenter: channelsPanel.verticalCenter
+    anchors.left: channelsPanel.right
+    margin-left: 5sp
+    @slot onClick: modules.menu_watch.nextChannels()
+
+  RightSemiCircleButton
+    id: prevChannels
+    @bind self: e_prevButton
+    size: 50sp 140sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: channelsPanel.left
+    margin-right: 5sp
+    enabled: false
+    @slot onClick: modules.menu_watch.prevChannels()
+
+  Panel.h2
+    id: channelsPanel
+    @bind self: e_channelsPanel
+    anchors.top: navBar.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 2% 5.2% 5.2% 5.2%
+    font-style: rounded
+    layout: flow
+      align: topLeft

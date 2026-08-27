@@ -1,0 +1,35 @@
+Particle
+  name: nwbrotherhood
+  duration: 4.5
+  size: 1.5 1.5
+  min-velocity: 0.4
+  max-velocity: 0.7
+  min-velocity-angle: 250
+  max-velocity-angle: 290
+  min-scale: 0.05
+  max-scale: 0.2
+  color: #ffe186
+  texture: textures/particle3
+  blend-mode: add
+
+Effect
+  name: background_nightmare_brotherhood
+  requires-accel: true
+
+  System
+    incremental-time: true
+    RectangleEmitter
+      min-position: -1.1 0.8
+      max-position: 1.1 1.1
+      burst-rate: 3
+      burst-count: 2
+      particle-type: nwbrotherhood
+    DampingAffector
+      damping: 0.9
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.3 ; #ffd786
+        -0.5 ; #000000
+        -0.7 ; #ffd786
+        -1.0 ; #000000

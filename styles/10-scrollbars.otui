@@ -1,0 +1,112 @@
+ScrollBar < UIScrollBar
+  image-source: /assets/images_ui/scrollbar
+  image-color: #ffffff16
+  image-border: 2
+  opacity: 1
+
+  *mobile $!checked:
+    opacity: 1e-12
+  $!on:
+    opacity: 0
+  $hover !changed:
+    image-color: #fff3
+  @transition image-color: 0.2s cubic ease-out
+  *mobile @transition opacity: 0.2s cubic ease-out
+  *mobile @slot onValueChange: |
+    if self.alwaysVisible then return false end
+    self:check()
+    self:createOrGetGuarder():rescheduleEvent('uncheck', function() self:uncheck() end, 1000)
+
+ScrollBarButton < UIButton
+  size: 12sp 12sp
+  image-source: /assets/images_ui/scrollbar
+  image-clip: 1 25 15 15
+  image-border: 2
+  image-color: #cccccc
+  opacity: 1
+  $hover:
+    image-color: #ffffff
+  $pressed:
+    image-color: #aaaaaa
+  $disabled:
+    opacity: 0
+
+ScrollBarHorizontalSlider < UIButton
+  id: sliderButton
+  anchors.centerIn: parent
+  size: 57sp 9sp
+  image-source: /assets/images_ui/scrollbar
+  image-clip: 0 68 57 9
+  image-border: 3 6 4 6
+  image-color: #ccc
+  image-repeated: true
+  opacity: 1
+
+  $hover:
+    image-color: #fff
+  $pressed:
+    image-color: #aaa
+  $disabled:
+    opacity: 0
+  @slot onEnabledChange: function(self, enabled) self:getParent():setChanged(not enabled) end
+
+ScrollBarVerticalSlider < ScrollBarHorizontalSlider
+  size: 9sp 57sp
+  image-clip: 42 8 9 57
+  image-border: 6 3 6 4
+
+ScrollBarValueLabel < Label
+  id: valueLabel
+  anchors.fill: parent
+  text-align: center
+  opacity: 1
+  $disabled:
+    opacity: 0
+
+VerticalScrollBar < ScrollBar
+  size: 10sp 39sp
+  image-clip: 42 8 9 57
+  image-border-top: 5
+  image-border-left: 4
+  image-border-right: 3
+  image-border-bottom: 5
+  orientation: vertical
+  pixels-scroll: true
+
+  ScrollBarVerticalSlider
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  ScrollBarValueLabel
+
+HorizontalScrollBar < ScrollBar
+  size: 39sp 10sp
+  image-clip: 0 68 57 9
+  image-border-top: 3
+  image-border-left: 5
+  image-border-right: 5
+  image-border-bottom: 4
+  orientation: horizontal
+  inverted-scroll: true
+
+  ScrollBarHorizontalSlider
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+
+  ScrollBarValueLabel
+
+VisibleVerticalScrollBar < VerticalScrollBar
+  $!on:
+    opacity: 0.5
+
+InvisibleHorizontalScrollBar < UIScrollBar
+  visible: false
+  orientation: horizontal
+  inverted-scroll: true
+  mouse-scroll: false
+
+  ScrollBarHorizontalSlider
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+
+  ScrollBarValueLabel

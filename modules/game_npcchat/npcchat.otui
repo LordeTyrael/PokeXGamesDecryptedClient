@@ -1,0 +1,277 @@
+NpcChatButton < UIButton.hover-hand
+  id: npcChatButton
+  height: 28sp
+  text-wrap: false
+  text-align: left
+  font-family: Lato
+  image-source: images/selection
+  image-color: alpha
+  icon-source: /assets/images_ui/elipse_white_small
+  icon-size: 15sp 15sp
+  icon-align: left
+  icon-offset: 10sp 0sp
+  icon-color: pallet-idle
+  color: text-light-idle
+  focusable: true
+  margin-top: 4sp
+  margin-bottom: 0sp
+  text-offset: 30sp 0sp
+  font-auto-resize: true
+  font-size: 1em
+  tooltip-delay: 0
+  $on:
+    margin-bottom: 4sp
+  $!pressed !focus:
+    icon-source: /assets/images_ui/elipse_black_small
+  $hover:
+    icon-color: pallet-hover
+    image-color: #ffffff59
+  $focus:
+    icon-color: pallet-focus
+    color: text-light-focus
+    image-color: #ffffffcc
+  $changed:
+    image-source: images/selection_red
+
+  @transition image-color: 200ms
+  @transition icon-color: 200ms
+
+  Panel
+    id: items
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-left: 30sp
+    visible: false
+    layout: horizontalBox
+      fit-children: true
+
+  Panel
+    id: creatures
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    visible: false
+    layout: horizontalBox
+      fit-children: true
+
+  NpcChatTextEdit
+    id: textEdit
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    anchors.right: parent.right
+    visible: false
+
+  Label
+    id: countdownLabel
+    size: 40sp 22sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 25sp
+    visible: false
+    icon-source: @FontAwesome-flat-20sp-xf071
+    icon-color: red
+    icon-align: right
+    text-align: left
+    color: red
+
+NpcChatTextEdit < LabelEdit
+  height: 20sp
+  text-padding: 0 3sp
+  !placeholder: tr('type an answer...')
+
+NpcChatTextEditPlaceholder < Placeholder
+  font-family: Lato
+  opacity: 0.6
+
+NpcChatLabel < Html
+  id: npcChatLabel
+  font-size: 0.9em
+  text-align: left
+  text-wrap: true
+  color: white
+  margin-top: 4sp
+  page-vertical-auto-resize: true
+
+NpcRequirementStatus < UIWidget
+  size: 12sp 12sp
+  anchors.top: parent.top
+  anchors.right: parent.right
+  icon-source: @FontAwesome-blackrounded-12sp-xf00d
+  icon-color: red
+  visible: true
+  phantom: true
+
+  $on:
+    icon-source: @FontAwesome-blackrounded-12sp-xf00c
+    icon-color: green
+  $checked:
+    visible: false
+
+NpcChatItem < PlainItem
+  id: npcChatItem
+  tooltip-delay: 0
+
+  @forward-state on
+
+  NpcRequirementStatus
+
+NpcChatCreature < UIOutfit
+  id: npcChatCreature
+  size: 48sp 48sp
+  padding: 1sp
+  tooltip-delay: 0
+
+  @forward-state on
+  @forward-state checked
+
+  UIWidget.phantom
+    id: elementIcon
+    size: 36sp 36sp
+    icon-size: 36sp 36sp
+    anchors.centerIn: parent
+    visible: false
+
+  ResizableLabel
+    id: creatureCount
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 1sp
+    margin-right: 1sp
+    font-style: rounded
+    color: white
+
+  NpcRequirementStatus
+
+NpcOptionCreature < UIOutfit
+  id: npcOptionCreature
+  size: 32sp 32sp
+
+NpcChatBalloon < Panel
+  id: npcChatBalloon
+  width: 600sp
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.top: parent.verticalCenter
+  visible: false
+  phantom: false
+  focusable: true
+  margin-top: 5%
+  padding-bottom: 30sp
+  image-source: /assets/images_ui/panel
+  image-border-top: 12
+  image-border-bottom: 19
+  image-border-left: 15
+  image-border-right: 15
+  image-color: #ffffffe6
+  image-auto-resize: true
+  image-auto-resize-unit: sp
+  layout: anchor
+    fit-vertical-children: true
+
+  UIWidget
+    id: npcIcon
+    size: 66sp 62sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: -20sp
+    margin-top: -20sp
+    @field baseImage: 'images/balloon'
+
+  Label.h4
+    id: npcName
+    anchors.bottom: prev.bottom
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 10sp
+    font-style: bold
+    text-align: left
+    //color: table-header-text-idle
+    color: #47B5FF
+
+  CloseButton
+    id: closeButton
+    size: 20sp 20sp
+    anchors.verticalCenter: npcName.verticalCenter
+    anchors.right: parent.right
+    margin-right: 20sp
+    icon-source: @FontAwesome-flat-20sp-xf00d
+    @slot onClick: endDialog()
+
+  ScrollablePanel
+    id: messagePanel
+    anchors.top: messageScrollBar.top
+    anchors.left: parent.left
+    anchors.right: messageScrollBar.left
+    margin-left: 30sp
+    maximum-height: 500sp
+    vertical-scrollbar: messageScrollBar
+    layout: verticalBox
+      align: topLeft
+      fit-children: true
+
+  VerticalScrollBar
+    id: messageScrollBar
+    height: 500sp
+    anchors.top: closeButton.bottom
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-right: 24sp
+    step: 14sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0sp
+
+  ScrollablePanel
+    id: itemsCreaturesPanel
+    height: 48sp
+    anchors.top: messagePanel.bottom
+    anchors.left: messagePanel.left
+    anchors.right: messageScrollBar.right
+    margin-top: 5sp
+    horizontal-scrollbar: itemsCreaturesScroll
+    layout: horizontalBox
+      align: left
+      fixed-children: true
+
+    $!on:
+      height: 0sp
+      margin-top: 0sp
+
+  HorizontalScrollBar
+    id: itemsCreaturesScroll
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 3sp
+    step: 28sp
+    pixels-scroll: true
+
+    $!on:
+      height: 0sp
+      margin-top: 0sp
+
+  ScrollablePanel
+    id: optionsPanel
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: optionsScrollBar.left
+    margin-top: 10sp
+    vertical-scrollbar: optionsScrollBar
+    auto-focus: none
+    maximum-height: 128sp
+    layout: verticalBox
+      align: topLeft
+      fit-children: true
+
+  VerticalScrollBar
+    id: optionsScrollBar
+    height: 128sp
+    anchors.top: itemsCreaturesScroll.bottom
+    anchors.right: messagePanel.right
+    margin-top: 10sp
+    step: 14sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0sp

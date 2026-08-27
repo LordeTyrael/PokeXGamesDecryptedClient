@@ -1,0 +1,7 @@
+Module
+  name: game_actionbar
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, conditions, profiles, actionbar ]
+  @onLoad: init()
+  @onUnload: terminate()

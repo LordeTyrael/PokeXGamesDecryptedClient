@@ -1,0 +1,8 @@
+Module
+  name: stats
+  scripts: [ const, stats ]
+  dependencies:
+    - gamelib
+  sandboxed: true
+  @onLoad: init()
+  @onUnload: terminate()

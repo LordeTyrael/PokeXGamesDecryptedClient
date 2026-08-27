@@ -1,0 +1,6 @@
+Module
+  name: menu_status
+  sandboxed: true
+  scripts: [ menu_status ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,6 @@
+Module
+  name: menu_navbar
+  sandboxed: true
+  scripts: [ menu_navbar ]
+  @onLoad: init()
+  @onUnload: terminate()

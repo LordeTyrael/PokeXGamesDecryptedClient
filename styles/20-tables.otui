@@ -1,0 +1,57 @@
+Table < UITable
+  layout: verticalBox
+  header-column-style: TableHeaderColumn
+  header-row-style: TableHeaderRow
+  column-style: TableColumn
+  row-style: TableRow
+
+TableData < UIScrollArea
+  layout: verticalBox
+    align: top
+
+TableRow < UITableRow
+  layout: horizontalBox
+  height: 1.5em
+  text-wrap: true
+  focusable: true
+  background-color: table-row-bg-primary
+  border-color: alpha
+  border-width: 1
+
+  $alternate:
+    background-color: table-row-bg-darker
+
+  $focus:
+    border-color: pallet-blue-focus
+
+TableColumn < Label
+  width: 30sp
+  text-align: center
+  text-wrap: true
+  focusable: false
+
+TableHeaderRow < Label
+  layout: horizontalBox
+  focusable: false
+  height: 23sp
+  text-wrap: true
+
+TableHeaderColumn < UITableHeaderColumn
+  height: 23sp
+  enabled: false
+  focusable: false
+  background-color: alpha
+  color: table-header-text-idle
+  text-align: center
+  text-offset: 0 0
+  opacity: 1
+
+  $pressed:
+    text-offset: 1 1
+
+  $disabled:
+    opacity: 0.8
+
+SortableTableHeaderColumn < TableHeaderColumn
+  enabled: true
+  focusable: true

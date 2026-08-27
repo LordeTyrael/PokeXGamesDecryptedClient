@@ -1,0 +1,7 @@
+Module
+  name: game_gamepass
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ gamepass ]
+  @onLoad: init()
+  @onUnload: terminate()

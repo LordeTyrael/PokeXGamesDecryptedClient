@@ -1,0 +1,131 @@
+TableRow < Panel
+  height: 2em
+
+  $alternate:
+    background-color: #0004
+
+TableHeader < Panel
+  height: 2em
+
+TableLabel < Label
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  text-align: center
+  font-size: 1.2em
+
+TableHeaderLabel < TableLabel
+  color: table-header-text-idle
+  font-size: 1.3em
+  text-offset-y: -5sp
+
+WorldsTableContentRow < TableRow
+  TableLabel
+    id: name
+    anchors.left: parent.horizontalGrid-0/4
+    anchors.right: parent.horizontalGrid-1/4
+    !text: world.name:capitalize()
+  TableLabel
+    id: population
+    anchors.left: parent.horizontalGrid-1/4
+    anchors.right: parent.horizontalGrid-2/4
+    !text: PopulationStyles[world.population].text
+    !color: PopulationStyles[world.population].color
+  TableLabel
+    id: age
+    anchors.left: parent.horizontalGrid-2/4
+    anchors.right: parent.horizontalGrid-3/4
+    !text: AgeStyles[age].text
+    !color: AgeStyles[age].color
+  TableLabel
+    id: status
+    anchors.left: parent.horizontalGrid-3/4
+    anchors.right: parent.horizontalGrid-4/4
+    !on: world.online == 1
+    text: OFF
+    color: #FF3300
+    $on:
+      text: ON
+      color: #66FF66
+
+WorldsTab < TabContent.sound-transition-01-focus-out
+  id: worlds
+  anchors.fill: parent
+  opacity: 0.0
+
+  $focus on:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+  FlatHeadPanel
+    id: worldsPanel
+    anchors.top: parent.top
+    anchors.left: parent.horizontalGrid-1/5
+    anchors.right: parent.horizontalGrid-4/5
+    margin-top: 5%
+    layout: anchor
+      fit-vertical-children: true
+
+    TableHeader
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      TableHeaderLabel
+        anchors.left: parent.horizontalGrid-0/4
+        anchors.right: parent.horizontalGrid-1/4
+        !text: tr('World')
+      TableHeaderLabel
+        anchors.left: parent.horizontalGrid-1/4
+        anchors.right: parent.horizontalGrid-2/4
+        !text: tr('Population')
+      TableHeaderLabel
+        anchors.left: parent.horizontalGrid-2/4
+        anchors.right: parent.horizontalGrid-3/4
+        !text: tr('Age')
+      TableHeaderLabel
+        anchors.left: parent.horizontalGrid-3/4
+        anchors.right: parent.horizontalGrid-4/4
+        !text: tr('Status')
+
+    ScrollablePanel
+      id: worldsContentPanel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      vertical-scrollbar: worldsContentScrollBar
+      layout: verticalBox
+        align: top
+        fit-children: true
+      @slot onGeometryChange: |
+        local padding = 20 * 2 -- worldsPanel padding vertical
+        self:setMaximumHeight(self:backwardsGetWidgetById('worlds'):getHeight() * .85 - padding)
+
+      TableRow
+        TableLabel
+          id: name
+          anchors.left: parent.horizontalGrid-0/4
+          anchors.right: parent.horizontalGrid-1/4
+        TableLabel
+          id: population
+          anchors.left: parent.horizontalGrid-1/4
+          anchors.right: parent.horizontalGrid-2/4
+        TableLabel
+          id: age
+          anchors.left: parent.horizontalGrid-2/4
+          anchors.right: parent.horizontalGrid-3/4
+        TableLabel
+          id: status
+          anchors.left: parent.horizontalGrid-3/4
+          anchors.right: parent.horizontalGrid-4/4
+          text: OFF
+          color: #FF3300
+          $on:
+            text: ON
+            color: #66FF66
+
+    VerticalScrollBar
+      id: worldsContentScrollBar
+      anchors.top: prev.top
+      anchors.right: prev.right
+      anchors.bottom: prev.bottom
+      step: 2em

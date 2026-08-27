@@ -1,0 +1,7 @@
+Module
+  name: game_lugia_fortress
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ lugia_fortress, elevator ]
+  @onLoad: init()
+  @onUnload: terminate()

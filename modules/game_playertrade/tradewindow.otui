@@ -1,0 +1,127 @@
+TradeItem < Item
+  tooltip-delay: 0
+
+TradeContainer < ScrollablePanelBordered
+  minimum-height: 76sp
+  maximum-height: 148sp
+  margin-top: 1sp
+  margin-right: 13sp
+  padding: 3sp
+  padding-right: 2sp
+  border-color: alpha
+  border-width: 1
+  layout: flow
+    align: topLeft
+    spacing: 2sp 2sp
+    fit-children: true
+
+TradeLabel < ResizableLabel
+  text-align: left
+  text-padding-left: 2sp
+
+TradeWindow < MainWindowThin
+  id: tradeWindow
+  size: 405sp 390sp
+  padding-top: 18sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @field onFocusBlurGameMap: false
+  @slot onEscape: g_game.rejectTrade() return true
+
+  SmallWindowHeader
+    !text: tr('Trade')
+
+  WindowBody
+    anchors.bottom: none
+    layout: anchor
+      fit-vertical-children: true
+
+    TradeLabel
+      id: ownTradeLabel
+      !text: tr('Your offer')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      color: text-highlight-idle
+
+    TradeContainer
+      id: ownTradeContainer
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      vertical-scrollbar: ownTradeScrollBar
+
+    VisibleVerticalScrollBar
+      id: ownTradeScrollBar
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      step: 36sp
+      pixels-scroll: true
+
+    TradeLabel
+      id: counterTradeLabel
+      anchors.top: ownTradeContainer.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      @field baseText: tr('%s\'s offer')
+
+      $!checked:
+        color: text-light-inactive
+        !text: tr('Pending') .. '...'
+
+    TradeContainer
+      id: counterTradeContainer
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      vertical-scrollbar: counterTradeScrollBar
+
+    VisibleVerticalScrollBar
+      id: counterTradeScrollBar
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      step: 35sp
+      pixels-scroll: true
+
+    Label.h6
+      id: waitingLabel
+      height: 1
+      @bind self: e_waitingLabel
+      anchors.top: counterTradeContainer.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      color: text-light-inactive
+      icon-source: @FontAwesome-normal-0.8em-xf110
+      icon-align: left
+      text-padding-left: 1.2em
+      text-horizontal-auto-resize: true
+      text-vertical-auto-resize: true
+      @field baseText: tr('Waiting for %s to accept the offer')
+
+      $!on:
+        height: 0
+        !text: ''
+        text-vertical-auto-resize: false
+
+    BlueSmallButton
+      id: acceptButton
+      @bind self: e_acceptButton
+      !text: tr('Accept')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 10sp
+      enabled: false
+      font-size: 0.9em
+      @slot onClick: acceptTrade()
+
+    SmallButton
+      id: rejectButton
+      !text: tr('Reject')
+      anchors.top: prev.top
+      anchors.right: parent.right
+      font-size: 0.9em
+      @slot onClick: g_game.rejectTrade()

@@ -1,0 +1,74 @@
+BackgroundLogo < UIWidget
+  id: backgroundLogo
+  height: 80sp
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  margin-bottom: 130sp
+  phantom: true
+  image-source: /assets/images_ui/logo
+  image-aspect-ratio: keep
+
+Loading < UIWidget
+  id: loading
+  anchors.fill: parent
+  background-color: black
+
+  UIWidget
+    id: background
+    anchors.fill: parent
+    image-aspect-ratio: keep-by-expanding
+    *mobile image-color: #444
+
+  *!mobile UIWidget
+    id: backgroundOverlay
+    anchors.fill: parent
+    background-color: #000b
+
+  UIWidget
+    id: loadPanel
+    anchors.fill: parent
+
+    *!mobile UIWidget
+      id: logo
+      size: 574 90
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: next.top
+      margin-bottom: 150
+      image-source: /assets/images_ui/logo
+
+    UIWidget
+      id: loadProgress
+      *!mobile size: 480 16
+      *mobile size: 425sp 16px
+      anchors.centerIn: parent
+      image-source: /assets/images_ui/progressbar_load_bg
+      image-border-left: 10
+      image-border-right: 10
+      image-repeated: true
+
+      UIWidget
+        id: overlay
+        anchors.fill: parent
+        image-source: /assets/images_ui/progressbar_load_overlay
+        image-align: left
+        image-border-left: 9
+        image-border-right: 9
+        image-rect: 0 0 0 16
+        image-repeated: true
+        @field baseRect: '0 0 %d 16'
+        *!mobile @field maxWidth: 480
+        *mobile !@field maxWidth: dpunittopixels('425sp')
+
+    UIWidget
+      id: loadMessage
+      height: 30
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 10sp
+      font-family: Lato
+      font-style: normal
+      *!mobile font-size: 18
+      *mobile font-size: 1em
+      text-align: center

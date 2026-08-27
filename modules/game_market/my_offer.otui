@@ -1,0 +1,54 @@
+MyOfferWindow < MainWindowHeadless
+  size: 224sp 235sp
+  !text: tr('My Offer')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: |
+    self:hide()
+    showMarketWindow()
+
+  UIItem
+    id: item
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    focusable: false
+    virtual: true
+
+  ItalicLabel
+    id: name
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    text-wrap: true
+
+  Panel
+    id: items
+    width: 324sp
+    anchors.top: name.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    margin-bottom: 10sp
+    phantom: false
+    layout: flow
+      align: topLeft
+      spacing: 2sp 2sp
+      fit-children: true
+
+    @repeat 18 OfferItem
+
+  BlueSmallButton
+    !text: tr('Cancel Offer')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: requestCancelMyOffer()
+
+  SmallButton
+    !text: tr('Close')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

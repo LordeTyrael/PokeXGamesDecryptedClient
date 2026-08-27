@@ -1,0 +1,7 @@
+Module
+  name: game_autoloot
+  sandboxed: true
+  dependencies: [ menu_options, menu_game ]
+  scripts: [ const, autoloot ]
+  @onLoad: init()
+  @onUnload: terminate()

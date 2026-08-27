@@ -1,0 +1,443 @@
+BigItem < UIItem
+  size: 64sp 64sp
+
+ComboBoxIcon < UIOutfit
+  !width: dpunittopixelsrounded('23sp') + dpunittopixelsrounded('31sp')
+  !height: dpunittopixelsrounded('23sp') + dpunittopixelsrounded('31sp')
+  show-displacement: true
+  z-index: 3
+
+ComboBoxItem < UIItem
+  !width: dpunittopixelsrounded('23sp') + dpunittopixelsrounded('31sp')
+  !height: dpunittopixelsrounded('23sp') + dpunittopixelsrounded('31sp')
+  virtual: true
+  z-index: 2
+  margin: 0sp 3sp 3sp 1sp
+
+InspectBrowseObjectButton < UIButton
+  !width: dpunittopixelsrounded('32sp') + dpunittopixelsrounded('32sp')
+  !height: dpunittopixelsrounded('32sp') + dpunittopixelsrounded('32sp')
+  background-color: #00000000
+  text-align: center
+  text-wrap: true
+  text-padding-left: 60sp
+  font-auto-resize: true
+  font-size: 0.8em
+  font-style: flat
+  auto-select: false
+
+  $first:
+    auto-select: true
+
+  $hover:
+    background-color: #333333cc
+  $selected:
+    background-color: #555555cc
+  @transition color
+
+  UIWidget
+    id: icon
+    !width: dpunittopixelsrounded('24sp') + dpunittopixelsrounded('32sp')
+    !height: dpunittopixelsrounded('24sp') + dpunittopixelsrounded('32sp')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 5sp
+    margin-left: 10sp
+    margin-bottom: 5sp
+    border-width: 1sp
+    phantom: true
+
+    ComboBoxIcon
+      id: comboBoxCreatureIcon
+      anchors.fill: parent
+      phantom: true
+
+    ComboBoxItem
+      id: comboBoxItemIcon
+      anchors.fill: parent
+      phantom: true
+
+InspectWindowButton < UIButton
+  icon-color: #ddd
+  focusable: false
+
+  $hover:
+    icon-color: #fff
+  @transition icon-color: 0.2s cubic ease-out
+
+StageWindow < MainWindow
+  id: stageWindow
+  size: 250sp 160sp
+  text: "Stage"
+  anchors.centerIn: none
+  background-color: #00000099
+  text-align: top
+  text-padding-top: -15sp
+  font-size: 20sp
+  opacity: 0
+  @transition opacity: 800ms cubic ease-out
+
+  $on:
+    opacity: 1
+
+  SpinBox
+    id: spinBox
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10sp
+    margin-right: 10sp
+    visible: true
+    allow-rotation: true
+
+  HorizontalSeparator
+    anchors.bottom: spinBox.top
+    anchors.left: spinBox.left
+    anchors.right: spinBox.right
+    margin-bottom: 10sp
+
+  Button
+    id: okButton
+    !text: tr('Ok')
+    width: 60sp
+    minimum-width: 80sp
+    anchors.top: spinBox.bottom
+    anchors.right: spinBox.horizontalCenter
+    margin-top: 10sp
+    @slot onClick: onConfirmStageWindow(self:getParent())
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    minimum-width: 80sp
+    width: 60sp
+    anchors.top: okButton.top
+    anchors.left: spinBox.horizontalCenter
+    margin-left: 5sp
+
+
+CreatureWindowLabel < Label
+  size: 30sp 35sp
+  minimum-width: 1
+  margin-right: 100sp
+  margin-left: 10sp
+  text-align: center
+  visible: true
+  text-wrap: false
+  font-auto-resize: true
+  font-size: 1.2em
+  font-style: bold
+
+CreatureSpinBox < SpinBox
+  minimum-width: 1
+  free-position: true
+  size: 90sp 20sp
+  margin-right: 10sp
+  visible: true
+  allow-rotation: true
+
+CreaturePanel < Panel
+  height: 32sp
+
+CreatureWindow < MainWindow
+  id: creatureWindow
+  size: 250sp 272sp
+  text: "Outfit"
+  anchors.centerIn: none
+  background-color: #00000099
+  text-align: top
+  text-padding-top: -10sp
+  font-size: 20sp
+  font-style: rounded
+  opacity: 0
+  @transition opacity: 800ms cubic ease-out
+
+  $on:
+    opacity: 1
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: verticalBox
+      fit-children: true
+      align: top
+
+    HorizontalSeparator
+      id: separator
+      margin-top: 30sp
+
+    CreaturePanel
+      CreatureWindowLabel
+        id: directionLabel
+        text: "Direction: "
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+
+      CreatureSpinBox
+        id: spinBoxDirection
+        anchors.left: directionLabel.right
+        anchors.verticalCenter: directionLabel.verticalCenter
+
+    CreaturePanel
+      CreatureWindowLabel
+        id: frameLabel
+        minimum-width: 1
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        text: "Frame: "
+
+      CreatureSpinBox
+        id: spinBoxFrame
+        anchors.left: frameLabel.right
+        anchors.verticalCenter: frameLabel.verticalCenter
+
+    CreaturePanel
+      CreatureWindowLabel
+        id: displacementX
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        text: "Displacement X: "
+
+      CreatureSpinBox
+        id: spinBoxDispX
+        anchors.left: displacementX.right
+        anchors.verticalCenter: displacementX.verticalCenter
+
+    CreaturePanel
+      CreatureWindowLabel
+        id: displacementY
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        text: "Displacement Y: "
+
+      CreatureSpinBox
+        id: spinBoxDispY
+        anchors.left: displacementY.right
+        anchors.verticalCenter: displacementY.verticalCenter
+
+  Button
+    id: okButton
+    !text: tr('Ok')
+    width: 60sp
+    minimum-width: 80sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-bottom: 10sp
+
+  Button
+    id: cancelButton
+    !text: tr('Cancel')
+    minimum-width: 80sp
+    width: 60sp
+    anchors.bottom: okButton.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+
+    $hidden:
+      width: 0
+
+InspectWindow < MainWindow
+  id: inspectWindow
+  size: 600sp 560sp
+  anchors.centerIn: none
+  background-color: #0000004D
+  padding: 0
+  opacity: 0
+  @slot onEscape: destroyWindows()
+  @transition opacity: 800ms cubic ease-out
+
+  $on:
+    opacity: 1
+
+  Panel
+    id: objectsPanel
+    width: 180sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: closeButton.top
+    margin-top: 52sp
+    margin-left: 24sp
+    margin-bottom: 10sp
+    border-width: 2sp
+    background-color: #3738374D
+    border-width: 2sp
+    border-color: #8d8d8d
+
+    UIScrollArea
+      id: browseList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: browseListScroll.left
+      anchors.bottom: parent.bottom
+      padding: 3sp
+      vertical-scrollbar: browseListScroll
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: browseListScroll
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-bottom: 5sp
+      step: 16sp
+      pixels-scroll: true
+
+      $!on:
+        width: 1sp
+
+  ResizeBorder
+    id: objectsPanel
+    anchors.top: objectsPanel.top
+    anchors.right: objectsPanel.right
+    anchors.bottom: objectsPanel.bottom
+    minimum: 70
+    maximum: 150
+    bound-widget: objectsPanel
+    bound-edge: right
+
+  Panel
+    id: objectPanel
+    anchors.top: objectsPanel.top
+    anchors.left: objectsPanel.right
+    anchors.bottom: closeButton.top
+    anchors.right: parent.right
+    margin-left: 15sp
+    margin-bottom: 10sp
+    margin-right: 20sp
+
+    BigItem
+      id: objectItem
+      virtual: true
+      focusable: false
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 10sp
+      border-width: 2sp
+      border-color: #795d43
+
+    UIOutfit
+      id: objectOutfit
+      focusable: false
+      !width: dpunittopixelsrounded('64sp') + dpunittopixelsrounded('2sp') * 2
+      !height: dpunittopixelsrounded('64sp') + dpunittopixelsrounded('2sp') * 2
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 10sp
+      border-width: 2sp
+      border-color: #795d43
+      creature-smooth: true
+      show-displacement: true
+      visible: false
+
+    Label
+      id: objectName
+      anchors.top: objectOutfit.top
+      anchors.bottom: objectOutfit.bottom
+      anchors.left: objectItem.right
+      anchors.right: parent.right
+      margin-left: 25sp
+      text-align: center
+      text-wrap: true
+      text-padding-left: 10sp
+      text-padding-right: 10sp
+      font-auto-resize: true
+      font-size: 3em
+      font-style: bold
+      background-color: #1a1b1ebf
+      border-width: 2sp
+      border-color: #795d43
+
+    MultilineTextEdit
+      id: objectText
+      margin-top: 15sp
+      image-source:
+      anchors.top: objectItem.bottom
+      anchors.left: parent.left
+      anchors.right: objectName.right
+      anchors.bottom: parent.bottom
+      vertical-scrollbar: textScroll
+      border-width: 2sp
+      background-color: #3738374D
+      text-padding: 10sp
+      border-width: 2sp
+      border-color: #8d8d8d
+      cursor-visible: false
+      editable: false
+      @slot onMouseUp: onClickInspectWindow(self, ...)
+
+      $active:
+        image-source:
+        image-color: white
+
+      $disabled:
+        image-color: #fff8
+
+    VerticalScrollBar
+      id: textScroll
+      anchors.top: objectItem.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-bottom: 5sp
+      step: 16sp
+      pixels-scroll: true
+
+    InspectWindowButton
+      id: warnButton
+      size: 26sp 26sp
+      anchors.right: textScroll.left
+      anchors.verticalCenter: objectName.verticalCenter
+      anchors.top: objectOutfit.top
+      margin-right: 25sp
+      visible: false
+      icon-source: @FontAwesome-blackglowed-32sp-xf06a
+      !tooltip: tr("This thing is in another floor.")
+
+      $hidden:
+        width: 0
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    width: 60sp
+    minimum-width: 80sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 5sp
+    margin-right: 20sp
+    @slot onClick: destroyWindow(self, self:getParent())
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    minimum: 200
+    !maximum: math.max(dpunittopixelsrounded('95rh'), 600)
+    bound-widget: parent
+    bound-edge: bottom
+
+  ResizeBorder
+    id: rightResizeBorder
+    anchors.top: objectsPanel.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    minimum: 300
+    !maximum: math.max(dpunittopixelsrounded('95rw'), 1000)
+    bound-widget: parent
+    bound-edge: right
+
+  CombinedResizeBorder
+    id: bottomRightResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: rightResizeBorder

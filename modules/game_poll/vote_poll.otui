@@ -1,0 +1,110 @@
+VotePollIcon < UIButton.hover-hand
+  image-source: images/icon
+  size: 62sp 62sp
+  anchors.top: parent.top
+  anchors.right: parent.right
+  margin-top: 5sp
+  margin-right: 205sp
+  visible: false
+  @slot onClick: requestVote()
+  image-color: #dddddd
+  $hover:
+    image-color: white
+
+  @transition icon-color: 1s cubic ease-out
+
+VotePollTextListLabel < TextListLabel
+  text-wrap: true
+  text-vertical-auto-resize: true
+
+VoteSlider < ArrowHorizontalSlider
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  width: 140sp
+  show-value: %d
+
+VoteCheckBox < CheckBox
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  margin-right: 5sp
+  checked: false
+  text-horizontal-auto-resize: false
+
+VoteLineEdit < TextEdit
+  max-length: 230
+
+OptionsLabel < Label
+  margin-left: 5sp
+  minimum-height: 34sp
+  phantom: false
+  font-size: 0.9em
+  text-align: left
+  text-wrap: true
+  text-vertical-auto-resize: true
+
+VotePollWindow < MainWindowHeadless
+  !text: tr('Poll')
+  size: 500sp 400sp
+  visible: false
+  @slot onEnter: vote() return true
+  @slot onEscape: later()
+
+  Html
+    id: question
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    phantom: false
+    text-align: left
+    !markdown: ''
+    page-vertical-auto-resize: true
+
+  TextList
+    id: options
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: next.left
+    anchors.bottom: vote.top
+    margin-top: 10sp
+    margin-bottom: 10sp
+    vertical-scrollbar: optionsScrollBar
+    layout: verticalBox
+      align: top
+      spacing: 5sp
+
+  VisibleVerticalScrollBar
+    id: optionsScrollBar
+    anchors.top: question.bottom
+    anchors.right: parent.right
+    anchors.bottom: vote.top
+    margin-top: 10sp
+    margin-bottom: 10sp
+    step: 14
+    pixels-scroll: true
+
+  BlueSmallButton
+    id: vote
+    !text: tr('Vote')
+    anchors.right: later.left
+    anchors.bottom: later.bottom
+    margin-right: 10sp
+    @slot onClick: vote()
+
+    $checked:
+      !text: tr('Next')
+
+  SmallButton
+    id: later
+    !text: tr('Later')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    @slot onClick: later()
+
+  SmallButton
+    id: skip
+    !text: tr('Skip')
+    anchors.left: later.right
+    anchors.bottom: later.bottom
+    margin-left: 10sp
+    @slot onClick: skipVote()

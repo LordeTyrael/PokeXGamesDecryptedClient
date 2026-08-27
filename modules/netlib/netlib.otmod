@@ -1,0 +1,8 @@
+Module
+  name: netlib
+  description: Contains additional net utilities
+
+  @onLoad: |
+    dofile 'const'
+    dofile 'inputmessage'
+    dofile 'outputmessage'

@@ -1,0 +1,61 @@
+HistoryButton < MoveableTabBarButton
+  image-source: /assets/images_ui/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+  $hover:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+
+HistoryPanel < TabBarPanel
+  id: history
+  anchors.fill: parent
+
+  TabBar
+    id: historyTabBar
+    height: 30sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    layout: horizontalBox
+      spacing: 10sp
+    @slot onChildFocusChange: function(...) onChildFocusChange(...) end
+
+    HistoryButton
+      id: market
+      !text: tr('Market History')
+
+    HistoryButton
+      id: requests
+      !text: tr('Request History')
+
+  ScrollablePanel
+    id: content
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: contentScrollBar.left
+    anchors.bottom: parent.bottom
+    margin-top: 5sp
+    padding: 10sp
+    vertical-scrollbar: contentScrollBar
+    font-style: italic
+    color: text-highlight-idle
+    layout: verticalBox
+      align: topLeft
+
+  VerticalScrollBar
+    id: contentScrollBar
+    anchors.top: historyTabBar.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 15sp
+    margin-bottom: 10sp
+    step: 28
+    pixels-scroll: true

@@ -1,0 +1,7 @@
+Module
+  name: game_calendar
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, calendar ]
+  @onLoad: init()
+  @onUnload: terminate()

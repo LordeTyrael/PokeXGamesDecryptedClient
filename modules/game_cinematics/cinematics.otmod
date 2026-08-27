@@ -1,0 +1,7 @@
+Module
+  name: game_cinematics
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ cinematics ]
+  @onLoad: init()
+  @onUnload: terminate()

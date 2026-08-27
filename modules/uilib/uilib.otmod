@@ -1,0 +1,56 @@
+Module
+  name: uilib
+  description: Contains new widgets
+  dependencies: [ stdlib ]
+
+  @onLoad: |
+    g_rootWidget = g_ui.getRootWidget()
+    g_rootStyler = g_ui.getRootStyler()
+    g_styler = g_rootStyler
+
+    dofile 'const'
+    dofile 'uiwidget'
+    dofile 'uiwindow'
+    dofile 'uispinbox'
+    dofile 'uiscrollbar'
+    dofile 'uiscrollarea'
+    dofile 'uitabbar'
+    dofile 'uimovabletabbar'
+    dofile 'uiprogressbar'
+    dofile 'uiprogresscircle'
+    dofile 'uipopupmenu'
+    dofile 'uipopupscrollmenu'
+    dofile 'uimdiwindow'
+    dofile 'uimessagebox'
+    dofile 'uioverlay'
+    dofile 'uifilemanager'
+    dofile 'uicombobox'
+    dofile 'uisplitter'
+    dofile 'uiresizeborder'
+    dofile 'uicombinedresizeborder'
+    dofile 'uimdidock'
+    dofile 'uilabel'
+    dofile 'uitooltip'
+    dofile 'uiinputbox'
+    dofile 'uiimageview'
+    dofile 'uicheckbox'
+    dofile 'uibutton'
+    dofile 'uitextedit'
+    dofile 'uifiledialog'
+    dofile 'uimenu'
+    dofile 'uitable'
+    dofile 'uitree'
+    dofile 'uitreeitem'
+    dofile 'uicolordialog'
+    dofile 'uipopup'
+    dofile 'uiradiogroup'
+    dofile 'uislider'
+    dofile 'uipicker'
+    dofile 'uiwheel'
+    dofile 'uihtml'
+    dofile 'uicalendar'
+
+  @onUnload: |
+    g_rootWidget = nil
+    g_rootStyler = nil
+    g_styler = nil

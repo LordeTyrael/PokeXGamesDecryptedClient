@@ -1,0 +1,25 @@
+.on-fade
+  opacity: 0.0
+  $on:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.visible-fade
+  opacity: 0.0
+  $!hidden:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.focus-fade
+  opacity: 0.0
+  $focus:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.on-fade-in
+  opacity: 0.0
+  @transition opacity: 0.5s cubic
+  $on:
+    opacity: 1.0
+  $on-out:
+    @transition opacity: 1ms cubic

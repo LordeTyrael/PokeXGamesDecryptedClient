@@ -1,0 +1,7 @@
+Module
+  name: scenelib
+  description: Contains scene constants and classes lua extensions
+
+  @onLoad: |
+    dofile 'const'
+    dofile 'coroutine'

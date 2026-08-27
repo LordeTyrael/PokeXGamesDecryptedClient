@@ -1,0 +1,528 @@
+RewardItem < PlainItem
+  @field hideLook: true
+
+ItemRewardPanel < Panel
+  minimum-width: 200sp
+  anchors.top: prev.bottom
+  anchors.left: prev.left
+  margin-top: 5sp
+  padding: 2sp 20sp 2sp 0
+  layout: anchor
+    fit-children: true
+
+  $first:
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 0
+
+  Label
+    id: rankingRewardsItemsLabel
+    width: 120sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 20sp
+
+  Panel
+    id: rankingRewardsItemsPanel
+    height: 50sp
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 35sp
+    padding: 4sp 0 4sp 0
+    phantom: false
+    layout: horizontalBox
+      align: left
+      spacing: 5sp
+      fit-children: true
+
+RankingTabBar < TabBarHorizontal
+  height: 2em
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: horizontalBox
+    spacing: 5sp
+    align: center
+
+RankingItemWidget < PlainItem
+  size: 32sp 32sp
+  icon-size: 26sp 26sp
+  focusable: false
+  virtual: true
+
+SortButton < LegacyTableHeaderColumn
+  enabled: false
+
+PlayerWidget < Panel
+  height: 32sp
+
+  Label
+    id: playerName
+    anchors.centerIn: parent
+    text-align: center
+
+  UIWidget
+    id: playerVocation
+    size: 28sp 28sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: playerName.left
+    margin-right: 5sp
+
+RankingTabBarButton < MoveableTabBarButton
+  image-source: images/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+
+RankingData < Panel.hover-on
+  height: 30sp
+  background-color: table-row-bg-secondary
+  visible: false
+
+  $alternate:
+    background-color: table-row-bg-primary
+
+  Label
+    id: position
+    width: 11%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    color: text-light-inactive
+    text-align: center
+
+  Panel
+    id: players
+    width: 47%
+    anchors.top: parent.top
+    anchors.left: position.right
+    anchors.bottom: parent.bottom
+    layout: verticalBox
+      align: topLeft
+
+  Label
+    id: serverName
+    width: 17%
+    anchors.top: parent.top
+    anchors.left: players.right
+    anchors.bottom: parent.bottom
+    text-align: center
+
+  Label
+    id: completedTime
+    width: 25%
+    anchors.top: parent.top
+    anchors.left: serverName.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    text-align: center
+
+PlayerPanel < TabBarPanel
+  anchors.fill: parent
+
+  Panel
+    id: borderedPanelRanking
+    anchors.fill: parent
+    padding: 9
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    focusable: false
+
+  Panel
+    id: orderPanel
+    height: 28sp
+    anchors.top: borderedPanelRanking.top
+    anchors.left: borderedPanelRanking.left
+    anchors.right: borderedPanelRanking.right
+    margin: 2sp 2sp 0 2sp
+    padding-bottom: 1sp
+    focusable: false
+    layout: horizontalBox
+      align: left
+
+    SortButton
+      id: orderByNumber
+      text: #
+      width: 11%
+
+    SortButton
+      id: orderByName
+      !text: tr('Players')
+      width: 46.5%
+
+    SortButton
+      id: serverButton
+      !text: tr('Server')
+      width: 17%
+
+    SortButton
+      id: timeButton
+      !text: tr('Completed Time')
+      width: 25%
+
+  TextList
+    id: rankingList
+    anchors.top: orderPanel.bottom
+    anchors.left: orderPanel.left
+    anchors.right: orderPanel.right
+    anchors.bottom: borderedPanelRanking.bottom
+    padding-bottom: 3sp
+    vertical-scrollbar: rankingScrollBar
+    layout: verticalBox
+
+  VerticalScrollBar
+    id: rankingScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    margin-top: 2sp
+    margin-right: 2sp
+    margin-bottom: 1sp
+    step: 42sp
+    pixels-scroll: true
+
+    $disabled:
+      image-color: alpha
+
+HeldPanel < Panel
+  layout: horizontalBox
+    align: center
+    spacing: 10sp
+
+PokemonRankingData < Panel
+  height: 32sp
+  background-color: table-row-bg-secondary
+
+  $alternate:
+    background-color: table-row-bg-primary
+
+  Label
+    id: position
+    width: 10%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    color: text-light-inactive
+    text-align: center
+
+  ImageFixed.hover-parent-on
+    id: pokemonImage
+    size: 32 32
+    *max-sp-scale=0.87 size: 32sp 32sp
+    *min-sp-scale=1.01 size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: position.right
+    margin-left: 10sp
+    phantom: false
+    tooltip-delay: 0
+    image-color: #ddd
+
+    $hover:
+      image-color: #fff
+    @transition image-color: 0.2s cubic
+
+  Label
+    id: pokemonName
+    width: 38%
+    anchors.top: parent.top
+    anchors.left: position.right
+    anchors.bottom: parent.bottom
+    text-align: center
+
+  HeldPanel
+    id: heldXPanel
+    height: 32sp
+    width: 13%
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+
+  HeldPanel
+    id: heldYPanel
+    height: 32sp
+    width: 13%
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+
+  HeldPanel
+    id: devicePanel
+    height: 32sp
+    width: 14%
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+
+  HeldPanel
+    id: rolesPanel
+    height: 32sp
+    width: 13%
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+
+PokemonPanel < TabBarPanel
+  anchors.fill: parent
+
+  Panel
+    id: borderedPanelRanking
+    anchors.fill: parent
+    padding: 9
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+    focusable: false
+
+  Panel
+    id: orderPanel
+    height: 28sp
+    anchors.top: borderedPanelRanking.top
+    anchors.left: borderedPanelRanking.left
+    anchors.right: borderedPanelRanking.right
+    margin: 2 2 0 2
+    padding-bottom: 1sp
+    focusable: false
+    layout: horizontalBox
+      align: left
+
+    SortButton
+      id: orderByNumber
+      text: #
+      width: 10%
+
+    SortButton
+      id: orderByName
+      !text: tr('Name')
+      width: 37%
+
+    SortButton
+      id: heldXButton
+      text: Held X
+      width: 13%
+
+    SortButton
+      id: heldYButton
+      text: Held Y
+      width: 13%
+
+    SortButton
+      id: deviceButton
+      text: Device
+      width: 13%
+
+    SortButton
+      id: orderByRoles
+      !text: tr('Roles')
+      width: 13%
+
+  TextList
+    id: rankingList
+    anchors.top: orderPanel.bottom
+    anchors.left: orderPanel.left
+    anchors.right: orderPanel.right
+    anchors.bottom: borderedPanelRanking.bottom
+    padding-bottom: 3sp
+    vertical-scrollbar: pokemonListScrollBar
+    layout: verticalBox
+
+  VerticalScrollBar
+    id: pokemonListScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    margin-top: 2sp
+    margin-right: 2sp
+    margin-bottom: 1sp
+    step: 42sp
+    pixels-scroll: true
+
+    $disabled:
+      image-color: alpha
+
+RankingMainWindow < MainWindow
+  id: dungeonRankingMainWindow
+  size: 760sp 620sp
+  visible: false
+  @slot onEscape: return closeRankingWindow()
+
+  WindowHeader
+    !text: tr('Ranking')
+
+  WindowBody
+    id: windowBody
+
+    IconButton
+      @bind self: e_interfaceButton
+      id: interfaceButton
+      size: 50sp 50sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      icon-source: @FontAwesome-flat-30sp-xf104
+      icon-offset-x: 2sp
+      @slot onClick: onClickToReturnInterface()
+
+    UIWidget
+      @bind self: e_lastUpdate
+      id: lastUpdate
+      size: 30sp 30sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: parent.right
+      icon-source: @FontAwesome-regularblackrounded-22sp-xf059
+      icon-color: pallet-idle
+      !tooltip: tr('Last Update: %s', 0)
+
+      $hover:
+        icon-color: pallet-hover
+
+    UIWidget
+      @bind self: e_rewardsIcon
+      id: rewardsIcon
+      size: 30sp 30sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: prev.left
+      margin-right: 5sp
+      icon-source: @FontAwesome-regularblackrounded-22sp-xf723
+      icon-color: pallet-idle
+      tooltip: ""
+      @slot onHoverChange: function(self, hovered) _showRewardsPanel(hovered) end
+
+      $hover:
+        icon-color: pallet-hover
+      $on:
+        !tooltip: tr("No rewards available for this ranking")
+
+    ScrollComboBox
+      @bind self: e_nameComboBox
+      id: rankingName
+      height: 58
+      anchors.verticalCenter: interfaceButton.verticalCenter
+      anchors.left: interfaceButton.right
+      anchors.right: prev.left
+      margin-top: 5sp
+      margin-left: 80sp
+      margin-right: 50sp
+      font-size: 2em
+      text-align: center
+      mouse-scroll: true
+      icon-size: 64p 50sp
+      @slot onOptionEdit: onChangeRankingName()
+
+    SearchEdit
+      id: searchEditRanking
+      @bind self: e_searchEditRanking
+      width: 200sp
+      anchors.top: rankingName.bottom
+      anchors.left: parent.left
+      margin-top: 15sp
+      @slot onTextChange: onSearchInRanking(self:getText())
+
+    TextComboBox
+      id: difficultyComboBox
+      @bind self: e_difficultyComboBox
+      width: 200sp
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      margin-left: 10sp
+      mouse-scroll: true
+      @slot onOptionEdit: onChangeRankingDifficulty()
+
+    TextComboBox
+      @bind self: e_serverComboBox
+      id: serverComboBox
+      anchors.verticalCenter: difficultyComboBox.verticalCenter
+      anchors.left: difficultyComboBox.right
+      anchors.right: parent.right
+      margin-left: 10sp
+      mouse-scroll: true
+      visible: true
+      @slot onOptionEdit: filterByServer()
+
+    TextComboBox
+      @bind self: e_roleComboBox
+      id: rolesComboBox
+      anchors.verticalCenter: difficultyComboBox.verticalCenter
+      anchors.left: difficultyComboBox.right
+      anchors.right: parent.right
+      margin-left: 10sp
+      mouse-scroll: true
+      visible: false
+      @slot onOptionEdit: filterByRole()
+
+    RankingTabBar
+      id: tabBar
+      @bind self: e_rankingTabBar
+      anchors.top: searchEditRanking.bottom
+      margin-top: 20sp
+      content-widget: tabBarContent
+
+      RankingTabBarButton
+        id: weeklyRankingButton
+        !text: tr('Weekly Ranking')
+        @field type: 'weekly'
+
+      RankingTabBarButton
+        id: rankingButton
+        !text: tr('Seasonal Ranking')
+        @field type: 'season'
+
+      RankingTabBarButton
+        id: pokemonRanking
+        !text: tr('Pokémon Ranking')
+        @field isPokemonRanking: true
+
+    Panel
+      id: tabBarContent
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      PlayerPanel
+        @bind self: e_playerWeeklyPanel
+        id: weeklyRankingButton
+
+      PlayerPanel
+        @bind self: e_playerPanel
+        id: rankingButton
+
+      PokemonPanel
+        @bind self: e_pokemonPanel
+        id: pokemonRanking
+
+RankingRewardsMainWindow < MainWindowHeadless
+  anchors.fill: none
+  anchors.centerIn: none
+  minimum-width: 200sp
+  padding-bottom: 10sp
+  padding-top: 10sp
+  visible: false
+  focusable: false
+  layout: anchor
+    fit-children: true
+
+  Label
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5sp
+    font-size: 1.8em
+    text-align: center
+    !text: tr("Rewards")
+
+  Panel
+    id: rewardsPanel
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    layout: anchor
+      fit-children: true
+
+  ItalicLabel.h6
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    text-auto-resize: true
+    !text: '[' .. tr('Hold shift to inspect') .. ']'

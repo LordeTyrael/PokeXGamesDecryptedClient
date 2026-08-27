@@ -1,0 +1,20 @@
+StatisticsTabPanel < Panel
+  opacity: 0
+  $focus:
+    opacity: 1
+
+  Panel
+    id: contents
+    anchors.fill: parent
+
+  ResizableLabel
+    !text: tr('Category')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 2sp
+
+  PartyComboBox
+    id: optionsStatistics
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    width: 180sp

@@ -1,0 +1,389 @@
+ZoomButton < IconButton
+  size: 25sp 25sp
+
+AnimationSizeInformation < Panel
+  height: 30sp
+  layout: horizontalBox
+    fit-children: true
+    spacing: 8sp
+
+  ZoomButton
+    !tooltip: tr('Zoom in')
+    icon-source: @FontAwesome-flat-20sp-x2b
+    @slot onClick: increasePreviewZoom()
+
+  ZoomButton
+    !tooltip: tr('Zoom out')
+    icon-source: @FontAwesome-flat-20sp-xf068
+    @slot onClick: decreasePreviewZoom()
+
+  ZoomButton
+    !tooltip: tr('Reset zoom')
+    icon-source: @FontAwesome-flat-20sp-xf2ea
+    @slot onClick: resetPreviewZoom()
+
+  ZoomButton
+    !tooltip: tr('Copy current id')
+    icon-source: @FontAwesome-flat-20sp-xf0c5
+    @slot onClick: copyCurrentId()
+
+AnimationViewInformation < Panel
+  layout: verticalBox
+    fit-children: true
+    spacing: 5sp
+
+  Panel
+    @bind self: e_changePreviewLayerPanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Layer:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewLayerTextEdit
+      width: 120sp
+      max-length: 32
+
+  Panel
+    @bind self: e_changePreviewDirectionPanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Direction:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewDirectionTextEdit
+      width: 120sp
+      max-length: 32
+
+  Panel
+    @bind self: e_changePreviewYPatternPanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Y Pattern:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewYPatternTextEdit
+      width: 120sp
+      max-length: 32
+
+  Panel
+    @bind self: e_changePreviewZPatternPanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Z Pattern:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewZPatternTextEdit
+      width: 120sp
+      max-length: 32
+
+  Panel
+    @bind self: e_changePreviewPhasePanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Frame:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewPhaseTextEdit
+      width: 120sp
+      max-length: 32
+      @slot onSetup: self:setMinimum(-1)
+
+    IconButton
+      @bind self: e_changePreviewPhaseResetButton
+      icon-source: @FontAwesome-glowed-18sp-xf0e2
+      size: 30sp 35sp
+      margin-left: 3sp
+      visible: false
+      @slot onClick: resetPreviewPhase()
+
+  Panel
+    @bind self: e_changePreviewTicksPerPhasePanel
+    height: 30sp
+    layout: horizontalBox
+      spacing: 5sp
+
+    Label
+      text: Ticks Per Frame:
+      text-align: center
+
+    SpinBox
+      @bind self: e_changePreviewTicksPerPhaseTextEdit
+      width: 120sp
+      max-length: 32
+      @slot onSetup: self:setMaximum(60000)
+
+    IconButton
+      @bind self: e_changePreviewTicksPerPhaseResetButton
+      icon-source: @FontAwesome-glowed-18sp-xf0e2
+      size: 30sp 35sp
+      margin-left: 3sp
+      visible: false
+      @slot onClick: resetPreviewTicksPerPhase()
+
+  Panel
+    layout: verticalBox
+      fit-children: true
+      spacing: 5sp
+
+    Label
+      @bind self: e_totalPhasesLabel
+      text-align: center
+
+    Label
+      @bind self: e_totalTimeLabel
+      text-align: center
+
+    Label
+      @bind self: e_ticksPerPhaseToSelected
+      text-align: center
+
+AnimationCreatureView < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  minimum-width: 340sp
+  visible: false
+  phantom: false
+  phantom-children: true
+  layout: anchor
+    fit-children: true
+
+  Panel
+    @bind self: e_animationCreaturePanel
+    padding: 0sp
+    size: 120sp 120sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: pallet-blue-focus
+
+    UIOutfit
+      @bind self: e_animationViewCreature
+      size: 120sp 120sp
+      anchors.centerIn: parent
+      direction: 2
+
+AnimationCreature < Panel.hover-hand
+  size: 50sp 50sp
+  image-source: /assets/images_ui/panel-border
+  image-border: 9
+  image-color: pallet-blue-focus
+  focusable: true
+  phantom: false
+  clipping: true
+
+  UIOutfit
+    id: creature
+    phantom: true
+    anchors.fill: parent
+    direction: 2
+
+AnimationEffectView < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  minimum-width: 340sp
+  visible: false
+  phantom: false
+  phantom-children: true
+  layout: anchor
+    fit-children: true
+
+  Panel
+    @bind self: e_animationEffectPanel
+    padding: 0sp
+    size: 120sp 120sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: pallet-blue-focus
+
+    UIEffect
+      @bind self: e_animationViewEffect
+      size: 120sp 120sp
+      anchors.centerIn: parent
+
+AnimationEffect < Panel.hover-hand
+  size: 50sp 50sp
+  image-source: /assets/images_ui/panel-border
+  image-border: 9
+  image-color: pallet-blue-focus
+  focusable: true
+  phantom: false
+  clipping: true
+
+  UIEffect
+    id: effect
+    phantom: true
+    anchors.fill: parent
+
+AnimationMissileView < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  minimum-width: 340sp
+  visible: false
+  layout: anchor
+    fit-children: true
+
+  Panel
+    @bind self: e_animationMissilePanel
+    padding: 0sp
+    size: 120sp 120sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: pallet-blue-focus
+
+    UIMissile
+      @bind self: e_animationViewMissile
+      size: 120sp 120sp
+      anchors.centerIn: parent
+
+AnimationMissile < Panel.hover-hand
+  size: 50sp 50sp
+  image-source: /assets/images_ui/panel-border
+  image-border: 9
+  image-color: pallet-blue-focus
+  focusable: true
+  phantom: false
+  clipping: true
+
+  UIMissile
+    id: missile
+    phantom: true
+    anchors.fill: parent
+
+AnimationsTab < ManagementTabBarPanel
+  id: animationsTabBarPanel
+
+  Panel
+    id: categoryPanel
+    width: 300sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+
+    Panel
+      height: 40sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      layout: horizontalBox
+        spacing: 2sp
+        align: left
+
+      TextComboBox
+        @bind self: e_animationsCategory
+        width: 150sp
+        options:
+          creatures: Creatures
+          effects: Effects
+          missiles: Missiles
+
+        @slot onOptionEdit: openAnimations()
+
+      LineEdit
+        @bind self: e_searchAnimationLabel
+        width: 140sp
+        max-length: 32
+        @slot onEnter: openAnimations()
+        @slot onKeyPress: openAnimations()
+
+    Panel
+      @bind self: e_animationsContent
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: next.top
+      padding: 8sp
+      layout: flow
+        align: center
+        spacing: 4sp 4sp
+
+    PageNavPanel
+      id: navPanel
+      @bind self: e_animationsPagination
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      @field onNavCallback: function(...) _onChangeAnimationWindowPage(...) end
+
+  ScrollablePanel
+    @bind self: e_animationScrollablePanel
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: animationPreviewPanelVerticalScrollBar.left
+    anchors.bottom: animationPreviewPanelHorizontalScrollBar.top
+    padding: 8sp
+    phantom: true
+    vertical-scrollbar: animationPreviewPanelVerticalScrollBar
+    horizontal-scrollbar: animationPreviewPanelHorizontalScrollBar
+    layout: anchor
+
+    AnimationSizeInformation
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    Panel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 5sp
+      layout: anchor
+        fit-children: true
+
+      AnimationCreatureView
+        @bind self: e_creatureViewPanel
+        visible: true
+
+      AnimationEffectView
+        @bind self: e_effectViewPanel
+        visible: false
+
+      AnimationMissileView
+        @bind self: e_missileViewPanel
+        visible: false
+
+    AnimationViewInformation
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+
+  VerticalScrollBar
+    id: animationPreviewPanelVerticalScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 8sp
+    step: 40sp
+    pixels-scroll: true
+
+  HorizontalScrollBar
+    id: animationPreviewPanelHorizontalScrollBar
+    anchors.left: categoryPanel.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 8sp
+    step: 40sp
+    pixels-scroll: true

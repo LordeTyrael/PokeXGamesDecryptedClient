@@ -1,0 +1,7 @@
+Module
+  name: game_notification
+  sandboxed: true
+  scripts: [ const, notification ]
+  dependencies: [ menu_game, menu_options, game_topmenu ]
+  @onLoad: init()
+  @onUnload: terminate()

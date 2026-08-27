@@ -1,0 +1,34 @@
+MenuStatus < Panel
+  id: menu_status
+  height: 32sp
+  z-index: 100
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-bottom: -32sp
+  padding: 3sp 5sp
+  focusable: false
+  background-color: #0008
+
+  $on:
+    margin-bottom: 0sp
+  $on-in:
+    @transition margin-bottom: 500ms cubic
+  $on-out:
+    @transition margin-bottom: 500ms,500ms cubic
+
+  UIParticles
+    id: loading
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    padding: 5sp
+    effect: spiral_loading_effect
+    effect-aspect-ratio: keep-by-expanding
+
+  ResizableLabel
+    id: message
+    @bind self: e_message
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5sp

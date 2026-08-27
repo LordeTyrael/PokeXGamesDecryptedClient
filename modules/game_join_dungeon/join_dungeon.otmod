@@ -1,0 +1,7 @@
+Module
+  name: game_join_dungeon
+  sandboxed: true
+  dependencies: [ menu_game, uikit, menu_login ]
+  scripts: [ const, join_dungeon, npc_duel, dungeon_infos ]
+  @onLoad: init()
+  @onUnload: terminate()

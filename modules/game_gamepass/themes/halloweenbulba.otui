@@ -1,0 +1,114 @@
+HalloweenBulbaPassRewardLock < PassRewardLockBase
+  image-source: images/halloweenbulba/lock
+
+HalloweenBulbaPassReward < PassRewardBase
+  image-source: images/halloweenbulba/reward
+
+  HalloweenBulbaPassRewardLock
+
+  PassRewardClaimed
+
+HalloweenBulbaPremiumPassReward < PremiumPassRewardBase
+  HalloweenBulbaPassRewardLock
+
+  PassRewardClaimed
+
+HalloweenBulbaFreePassLabel < FreePassLabel
+
+HalloweenBulbaPremiumPassLabel < PremiumPassLabel
+  color: pallet-purple-hover
+
+HalloweenBulbaPassPanel < PassPanel
+
+HalloweenBulbaPassTimeRemainingLabel < PassTimeRemainingLabel
+  color: pallet-purple-idle
+
+HalloweenBulbaPassBuyButton < PassBuyButton
+  image-source: images/halloweenbulba/buybutton
+
+HalloweenBulbaPassClaimOldButton < PassClaimOldButton
+  image-source: images/halloweenbulba/buybutton
+
+HalloweenBulbaPassProgressBar < PassProgressBarBase
+
+  PassProgressBarOverlayBase
+    image-source: images/halloweenbulba/progressoverlay
+
+HalloweenBulbaGroupMissionsButton < GroupMissionsButton
+  icon-color: pallet-purple-idle
+
+  $checked:
+    icon-color: pallet-purple-idle
+  $hover:
+    icon-color: pallet-purple-hover
+  $pressed:
+    icon-color: pallet-purple-pressed
+
+HalloweenBulbaClaimAllButton < ClaimAllButton
+  icon-color: pallet-purple-idle
+
+  $hover:
+    icon-color: pallet-purple-hover
+  $pressed:
+    icon-color: pallet-purple-pressed
+
+HalloweenBulbaPassMission < PassMissionBase
+  image-color: pallet-purple-idle
+
+HalloweenBulbaPassTabBarButton < UIWidget
+  $hover !disabled !focus:
+    image-color: pallet-purple-hover
+  $focus:
+    image-color: pallet-purple-idle
+
+HalloweenBulbaPassTabBarPanel < UIWidget
+  $focus:
+    image-color: pallet-purple-idle
+
+HalloweenBulbaPassLandingPage < PassLandingPageBase
+  UIWidget
+    id: landingImage
+    size: 300sp 300sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-source: images/halloweenbulba/landing
+    image-aspect-ratio: keep
+
+  ResizableLabel.h3
+    id: titleLabel
+    !text: tr('Game Pass'):utf8upper()
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 15sp
+    font-style: bold
+
+  Label.h5
+    !text: tr('Buy the pass and claim exclusive rewards!')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    font-style: light
+
+  Panel
+    id: rewardsPanel
+    height: 90sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    phantom-children: true
+    layout: flow
+      spacing: 15sp 5sp
+      align: center
+      fit-children: true
+
+  HalloweenBulbaPassBuyButton
+    id: continueButton
+    !text: tr('Continue'):utf8upper()
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 15sp
+    @slot onClick: self:getParent():destroy() e_landingPagePanel = nil

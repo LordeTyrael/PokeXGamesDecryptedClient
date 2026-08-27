@@ -1,0 +1,91 @@
+.sound-transition-01-checked-out
+  $checked-out:
+    @sound 250ms ui/transition_01
+
+.sound-button-01-click
+  $pressed-in:
+    @sound ui/button_01
+
+.sound-button-02-click
+  $pressed-in:
+    @sound ui/button_02
+
+.sound-button-03-click
+  $pressed-in:
+    @sound ui/button_03
+
+.sound-button-04-click
+  $pressed-in:
+    @sound ui/button_04
+
+.sound-button-05-click
+  $pressed-in:
+    @sound ui/button_05
+
+.sound-click-01
+  $pressed-in:
+    @sound ui/click_01
+
+.sound-click-02
+  $pressed-in:
+    @sound ui/click_02
+
+.sound-click-03
+  $pressed-in:
+    @sound ui/click_03
+
+.sound-coins-01-click
+  $pressed-in:
+    @sound ui/coins_01
+
+.sound-drop-02-click
+  $pressed-in:
+    @sound ui/drop_02
+
+.sound-drop-03-click
+  $pressed-in:
+    @sound ui/drop_03
+
+.sound-page-01-click
+  $pressed-in:
+    @sound 150ms ui/page_01
+
+.sound-refresh-01-click
+  $pressed-in:
+    @sound ui/refresh_01
+
+.sound-refresh-02-click
+  $pressed-in:
+    @sound ui/refresh_02
+
+.sound-select-01-click
+  $pressed-in:
+    @sound 0.3 1ms ui/select_01
+
+.sound-select-02-click
+  $pressed-in:
+    @sound ui/select_02
+
+.sound-transition-01-focus-out
+  $focus-out:
+    @sound 150ms ui/transition_01
+
+.sound-button-03-hover-in
+  $hover-in:
+    @sound ui/button_03
+
+.sound-select-02-hover-in
+  $hover-in:
+    @sound 0.5 1ms ui/select_02
+
+.sound-error-01-on-in
+  $on-in:
+    @sound ui/error_01
+
+.sound-notification-06-on-in
+  $on-in:
+    @sound 150ms ui/notification_06
+
+.sound-transition-01-on-out
+  $on-out:
+    @sound 250ms ui/transition_01

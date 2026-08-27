@@ -1,0 +1,25 @@
+Font
+  family: Montserrat
+  styles:
+    normal:
+      file: Montserrat/Montserrat-SemiBold.ttf
+    bold
+      file: Montserrat/Montserrat-ExtraBold.ttf
+    italic
+      file: Montserrat/Montserrat-Italic.ttf
+    gray:
+      file: Montserrat/Montserrat-SemiBold.ttf
+    glowed:
+      file: Montserrat/Montserrat-SemiBold.ttf
+      outline-width: 0.03
+      outline-color: #fff8
+    rounded:
+      file: Montserrat/Montserrat-SemiBold.ttf
+      outline-width: 0.06
+      outline-color: #222
+    lightrounded:
+      file: Montserrat/Montserrat-SemiBold.ttf
+      outline-width: 0.03
+      outline-color: #666
+    flat:
+      file: Montserrat/Montserrat-SemiBold.ttf

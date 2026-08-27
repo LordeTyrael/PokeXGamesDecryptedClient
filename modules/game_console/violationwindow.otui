@@ -1,0 +1,39 @@
+ViolationWindow < MainWindowHeadless
+  id: violationWindow
+  !text: tr('Report Rule Violation')
+  size: 400sp 350sp
+
+  Label
+    !text: tr('Please state the rule violation in one clear sentence and wait for a reply from a gamemaster. Please note that your message will disappear if you close the channel.')
+    text-wrap: true
+    text-vertical-auto-resize: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  TextEdit
+    id: text
+    text-wrap: true
+    anchors.top: prev.bottom
+    anchors.bottom: next.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 8 0
+    text-padding: 5sp
+    max-length: 255
+
+  BlueSmallButton
+    id: buttonOk
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

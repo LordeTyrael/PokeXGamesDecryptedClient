@@ -1,0 +1,155 @@
+.messagebox-transition-opacity
+  opacity: 1
+  $!on:
+    opacity: 0
+  @transition opacity: 200ms,100ms
+
+MessageBoxBackgroundOverlay < UIOverlay
+  z-index: 20
+  id: messageBoxBackgroundOverlay
+  anchors.fill: parent
+  background-color: black
+  phantom: false
+  opacity: 0.0
+
+  $on:
+    opacity: 0.5
+  @transition opacity: 500ms cubic ease-inout
+
+*!mobile MessageBoxBase < UIMessageBox
+  size: 500sp 1sp
+  anchors.centerIn: parent
+  padding: 30sp
+  image-source: /assets/images_ui/gheadblue
+  image-size: 500sp 14sp
+  image-align: top
+  icon-align: left
+  icon-offset: 40sp -35sp
+  icon-color: #FBFF43
+  background-color: #000000DD
+  font-size: 0.9em
+  font-family: Lato
+  font-style: normal
+  text-wrap: true
+  text-align: topLeft
+  text-padding: 30sp 30sp 100sp 80sp
+  layout: horizontalBox
+    fixed-children: true
+    spacing: 20sp
+    align: bottom
+  opacity: 1
+  $!on:
+    icon-color: whiteAlpha
+    opacity: 0
+  @slot onGeometryChange: function(self, oldRect, newRect) self:setImageWidth(newRect.width) end
+  @transition icon-color: 200ms,100ms
+  @transition opacity: 200ms cubic
+  @forward-state on
+
+*mobile MessageBoxBase < UIMessageBox
+  size: 600sp 1sp
+  anchors.centerIn: parent
+  padding: 30sp
+  image-source: /assets/images_ui/panel_square
+  image-border: 16
+  image-color: #000000df
+  icon-align: left
+  icon-offset-x: 40sp
+  !icon-offset-y: -(dpunittopixels('34sp') + dpunittopixels('0.5em'))
+  icon-color: #FBFF43
+  font-size: 1.2em
+  text-wrap: true
+  text-align: topLeft
+  text-padding: 30sp 30sp 120sp 80sp
+  overlay-style: MessageBoxBackgroundOverlay
+  opacity: 1
+  layout: horizontalBox
+    fixed-children: true
+    spacing: 20sp
+    align: bottom
+
+  $!on:
+    icon-color: whiteAlpha
+    opacity: 0
+  @transition icon-color: 200ms,100ms
+  @transition opacity: 200ms cubic
+  @forward-state on
+
+MessageBox < MessageBoxBase.sound-notification-06-on-in
+
+*!mobile MessageBoxButton < RedSquareButton.messagebox-transition-opacity
+  border-width: 0
+  border-color: white
+  font-auto-resize: true
+  text-padding-left: 5sp
+  text-padding-right: 5sp
+  $focus:
+    border-width: 1sp
+    border-color: #888
+    @animation border-color: 0.5s -1 alternate
+      - white
+      - #888
+
+*!mobile MessageBoxButtonMain < SquareButton.messagebox-transition-opacity
+  border-width: 0
+  border-color: white
+  font-auto-resize: true
+  text-padding-left: 5sp
+  text-padding-right: 5sp
+  $focus:
+    border-width: 1sp
+    border-color: #888
+    @animation border-color: 0.5s -1 alternate
+      - white
+      - #888
+
+*mobile MessageBoxButton < RedSquareButtonME.messagebox-transition-opacity
+  id: noButton
+
+*mobile MessageBoxButtonMain < SquareButtonME.messagebox-transition-opacity
+  id: yesButton
+
+MessageBoxButtonBase < MessageBoxButton
+
+LargeMessageBox < MessageBox
+  *!mobile width: 700sp
+  *!mobile image-width: 700sp
+  *mobile width: 800sp
+  text-align: center
+  text-padding: 30sp 30sp 120sp 30sp
+
+LargeMessageBoxButton < MessageBoxButton
+  focusable: true
+
+LargeMessageBoxButtonMain < MessageBoxButtonMain
+  focusable: true
+
+LogoutMessageBox < LargeMessageBox
+
+ReportMessageBox < MessageBox
+  width: 700sp
+
+ReportMessageBoxButton < MessageBoxButton
+
+ReportMessageBoxButtonMain < MessageBoxButtonMain
+
+ErrorMessageBox < MessageBoxBase.sound-error-01-on-in
+  icon-offset-x: 35sp
+  *!mobile icon-offset-y: -35sp
+
+ErrorMessageBoxButton < MessageBoxButton
+
+ErrorMessageBoxButtonMain < MessageBoxButtonMain
+  id: okButton
+
+SingleLineErrorMessageBox < ErrorMessageBox
+  text-wrap: false
+
+SingleLineErrorMessageBoxButton < ErrorMessageBoxButton
+SingleLineErrorMessageBoxButtonMain < ErrorMessageBoxButtonMain
+
+SingleLineMessageBox < MessageBox
+  text-wrap: false
+
+SingleLineMessageBoxButton < MessageBoxButton
+SingleLineMessageBoxButtonMain < MessageBoxButtonMain

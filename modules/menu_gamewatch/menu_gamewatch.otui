@@ -1,0 +1,647 @@
+WatchMDIDock < MDIDock
+  *!mobile width: 202sp
+  *mobile !width: dpunittopixels('200sp') + math.round(dpunittopixels('4sp')) * 2
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-top: 1
+  *!mobile padding: 0sp 1sp 6sp 1sp
+  *mobile padding: 8sp 4sp 8sp 4sp
+  layout: verticalBox
+    *!mobile spacing: 1sp
+    *mobile spacing: 4sp
+    align: top
+
+WatchChannelPanelPlaceholder < UIWidget
+  height: 3.5em
+  @slot onFirstDraw: onChannelFirstDraw(self)
+
+WatchChannelLabel < ResizableLabel.hover-parent-on.hover-hand.sound-drop-03-click
+  phantom: false
+  font-style: bold
+
+WatchChannelPanel < PressableRowPanel
+  padding: 4sp
+  opacity: 1
+  padding: 0 10sp
+  layout: anchor
+  @forward-state focus
+
+  $!on !focus:
+    opacity: 0.9
+
+  ImageFixed
+    id: bookmarke
+    size: 5sp 2em
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-color: alpha
+
+    $focus:
+      background-color: pallet-blue-focus
+    $focus on:
+      background-color: pallet-blue-hover
+
+  PlainItem
+    id: camera
+    anchors.left: prev.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5sp
+    phantom: true
+    item-id: 5080
+    color: pallet-unfocus
+
+    $focus:
+      color: pallet-focus
+
+  WatchChannelLabel
+    id: name
+    !text: ''
+    anchors.left: prev.right
+    anchors.bottom: parent.verticalCenter
+    margin-left: 10sp
+    color: text-light-idle
+    font-size: 1.07em
+
+    $focus:
+      color: text-light-focus
+
+  ResizableLabel
+    id: world
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    color: text-light-idle
+    @field baseText: ' - %s'
+
+    $focus:
+      color: text-light-focus
+
+  Label
+    id: viewers
+    size: 4em 1.5em
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    color: text-dark-idle
+    font-auto-resize: true
+    font-style: bold
+    icon-source: @FontAwesome-rounded-1.5em-xf06e
+    icon-align: right
+    icon-color: text-dark-idle
+    text-align: right
+    text-padding-right: 2em
+
+    $focus:
+      color: text-light-focus
+      icon-color: text-light-focus
+
+  WatchChannelLabel
+    id: desc
+    anchors.top: parent.verticalCenter
+    anchors.left: name.left
+    color: text-dark-idle
+    font-size: 0.9em
+
+    $focus:
+      color: text-dark-focus
+
+  FavoriteButton.hover-parent-on
+    id: favorite
+    !tooltip: tr('Add to your favorites')
+    size: 1.5em 1.5em
+    anchors.left: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 50sp
+    icon-source: @FontAwesome-regularrounded-1.5em-xf005
+    icon-color: pallet-unfocus
+    *mobile phantom: false
+    @slot onClick: toggleFavorite(self)
+
+    $checked:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-rounded-1.5em-xf005
+      icon-color: pallet-yellow-idle
+    $checked focus:
+      icon-color: pallet-yellow-hover
+    $hover:
+      icon-color: pallet-yellow-hover
+    *!mobile $!checked !on !hover:
+      icon-color: alpha
+    *mobile $!checked !on !focus:
+      icon-color: alpha
+      phantom: true
+
+  UIWidget.phantom
+    id: lock
+    size: 1.5em 1.5em
+    anchors.left: prev.right
+    anchors.verticalCenter: prev.verticalCenter
+    margin-left: 15sp
+    visible: false
+    icon-source: @FontAwesome-normal-1.5em-xf023
+    icon-color: pallet-unfocus
+
+    $focus:
+      icon-color: pallet-focus
+
+WatchLeftSidePanel < LeftSidePanel
+  phantom: false
+  auto-focus: none
+  text-align: top
+  text-padding-top: 20sp
+
+  ImageFixed
+    id: header
+    size: 12sp 2.5em
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: /assets/images_ui/game/header_icon
+
+  ResizableLabel
+    id: name
+    text: -
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+    font-style: bold
+    font-size: 1.1em
+
+  ResizableLabel
+    id: desc
+    text: -
+    anchors.left: prev.left
+    anchors.bottom: header.bottom
+    color: text-light-inactive
+    font-style: bold
+    phantom: false
+    cursor: none
+    @slot onClick: onClickDesc(self)
+
+    $checked:
+      color: #3098ff
+    $hover checked:
+      color: #3cf
+      cursor: hand
+
+  ResizableLabel
+    id: level
+    anchors.top: name.top
+    anchors.right: parent.right
+    margin-right: 15sp
+    color: text-light-inactive
+    font-style: bold
+    text-offset-y: 2sp
+    @field baseText: tr('Lv. %s')
+    @field baseTextNw: tr('Lv. %s (+%s)')
+
+  ResizableLabel
+    id: uptime
+    text: --:--
+    anchors.right: level.right
+    anchors.bottom: desc.bottom
+    color: text-light-inactive
+    font-style: bold
+    text-offset-y: 2sp
+
+  PlainComboBox
+    id: worldCombo
+    @bind self: e_worldCombo
+    anchors.top: header.bottom
+    anchors.left: parent.left
+    margin-top: 15sp
+    icon-source: @FontAwesome-blackglowed-1.5em-xf0ac
+    @slot onOptionEdit: function(...) onWorldComboEdit(...) end
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1.5em-xf0ac
+
+  RefreshButton
+    id: refresh
+    size: 1.5em 1.5em
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: next.right
+    icon-source: @FontAwesome-blackglowed-1.5em-xf021
+    @slot onClick: onClickRefresh()
+
+  SearchEdit
+    id: search
+    @bind self: e_filter
+    height: 3em
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 15sp
+    text-padding-left: 36sp
+    icon-size: 20sp 20sp
+    icon-offset: 7sp 0sp
+    icon-source: @FontAwesome-blackglowed-20sp-xf002
+    @slot onTextChange: filterChannels()
+
+  ScrollablePanel
+    id: watchListPanel
+    @bind self: e_watchListPanel
+    anchors.top: worldCombo.bottom
+    anchors.left: parent.left
+    anchors.right: prev.right
+    anchors.bottom: prev.top
+    margin-top: 10sp
+    margin-bottom: 10sp
+    focusable: false
+    vertical-scrollbar: watchListScroll
+    layout: verticalBox
+      align: top
+    @slot onChildFocusChange: function(...) _onWatchListChildFocusChange(...) end
+
+  VerticalScrollBar
+    id: watchListScroll
+    @bind self: e_watchListScroll
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 3.5em
+
+WatchPokemonElement < UIWidget
+  size: 14sp 14sp
+  anchors.centerIn: parent
+  margin-right: 5sp
+  image-source: /assets/images_ui/circle
+  image-color: #111
+  icon-size: 12sp 12sp
+
+  $first !last:
+    margin: 0 6sp 7sp 0
+  $!first:
+    margin: 7sp 0 0 2sp
+
+WatchPokemonHeld < PlainItem
+  size: 16sp 16sp
+  anchors.centerIn: parent
+  padding: 0
+  margin-left: 6sp
+  background-color: #111
+  background-border-radius: 5sp
+  background-rect: 3sp 3sp 10sp 10sp
+
+  $first !last:
+    margin: 0 0 8sp 6sp
+  $!first:
+    margin: 8sp 2sp 0 0
+
+WatchPokemon < UIWidget.phantom
+  width: 60sp
+
+  UIWidget
+    id: slot
+    !width: math.max(38, dpunittopixels('48sp'))
+    !height: math.max(38, dpunittopixels('48sp'))
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/circle
+    image-color: #111
+
+    UIWidget.phantom
+      id: background
+      !width: math.max(34, dpunittopixels('44sp'))
+      !height: math.max(34, dpunittopixels('44sp'))
+      anchors.centerIn: parent
+      image-source: /assets/images_ui/circle
+      image-color: #333
+
+    UIWidget.phantom
+      id: elementBackground
+      size: 40sp 40sp
+      anchors.centerIn: prev
+      image-source: /assets/images_ui/circle
+
+    ImageFixed
+      id: image
+      size: 32sp 32sp
+      anchors.centerIn: prev
+
+  UIWidget.phantom
+    id: elements
+    size: 32sp 32sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+
+  UIWidget.phantom
+    id: helds
+    size: 32sp 32sp
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+.transition-opacity
+  @transition opacity: 0.2s cubic ease-out
+
+WatchBottomSidePanel < Panel
+  focusable: false
+  checked: true
+  layout: anchor
+    fit-children: true
+  @forward-state on
+  @transition margin-bottom: 0.5s cubic ease-out
+
+  Panel
+    id: navPanel
+    size: 320sp 107sp
+    minimum-width: 320sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    *!mobile padding-left: 40sp
+    *!mobile padding-right: 40sp
+    *mobile padding-left: 30sp
+    *mobile padding-right: 30sp
+    image-source: /assets/images_ui/panel2
+    image-border: 50
+    image-color: panel-image-idle
+    layout: anchor
+      fit-horizontal-children: true
+    @forward-state on
+
+    $on:
+      image-color: panel-image-hover
+    @transition image-color: 0.2s cubic ease-out
+
+    UIWidget.transition-opacity.hover-hand.sound-button-01-click
+      id: infoPanel
+      anchors.centerIn: parent
+      padding-left: 30sp
+      padding-right: 30sp
+      opacity: 1
+      layout: anchor
+        fit-children: true
+      *!mobile @slot onClick: hideBottomSidePanel()
+      *mobile @slot onMouseDown: hideBottomSidePanel()
+      @slot onHoverChange: function(...) onBottomSidePanelHoverChange(...) end
+
+      $on:
+        opacity: 0.2
+
+      Panel
+        id: textPanel
+        anchors.top: parent.top
+        anchors.right: parent.right
+        layout: anchor
+          fit-children: true
+
+        ResizableLabel
+          id: name
+          !text: '-'
+          anchors.left: parent.left
+          anchors.bottom: parent.verticalCenter
+          font-style: bold
+          font-size: 1.1em
+
+        ResizableLabel
+          id: spectators
+          !text: tr('%d viewers', 0)
+          anchors.top: parent.verticalCenter
+          anchors.left: prev.left
+          color: text-dark-idle
+          font-style: bold
+          @field baseText: tr('%d viewer')
+          @field baseTextPlural: tr('%d viewers')
+
+      UIWidget.phantom
+        id: clan
+        size: 40sp 40sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.right: prev.left
+        margin-right: 15sp
+        image-source: /assets/images/clans/trainer
+
+    VisiblePaginationButton.transition-opacity
+      id: previous
+      !tooltip: tr('Previous channel')
+      *!mobile size: 24sp 24sp
+      *mobile size: 30sp 40sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      icon-source: @FontAwesome-normal-24sp-xf053
+      opacity: 1
+      @slot onClick: watchPrevChannel(true)
+
+      $on:
+        opacity: 0.2
+
+    VisiblePaginationButton.transition-opacity
+      id: next
+      !tooltip: tr('Next channel')
+      *!mobile size: 24sp 24sp
+      *mobile size: 30sp 40sp
+      anchors.right: parent.right
+      anchors.verticalCenter: prev.verticalCenter
+      icon-source: @FontAwesome-normal-24sp-xf054
+      opacity: 1
+      @slot onClick: watchNextChannel(true)
+
+      $on:
+        opacity: 0.2
+
+  ResizableLabel.transition-opacity
+    id: hideMessage
+    !text: tr('Hide')
+    anchors.centerIn: navPanel
+    font-style: bold
+    font-size: 1.5em
+    text-padding-left: 50sp
+    icon-align: left
+    icon-source: @FontAwesome-normal-2em-xf070
+    icon-size: 2em 2em
+    opacity: 0
+
+    $on:
+      opacity: 1
+
+  Panel.transition-opacity
+    id: pokemons
+    height: 50sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: navPanel.top
+    margin-bottom: 10sp
+    opacity: 1
+    layout: horizontalBox
+      fit-children: true
+      spacing: 5sp
+
+    $on:
+      opacity: 0.5
+
+MenuGame < Panel.sound-transition-01-on-out
+  id: gameWatchRootPanel
+  anchors.fill: parent
+  always-sort-z-index: true
+  focusable: true
+  visible: true
+  auto-focus: first
+
+  $!on:
+    focusable: false
+    visible: false
+
+  UIGameWatchMap
+    id: gameView
+    @bind self: e_gameView
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    map-stretch: true
+
+  UIWidget
+    id: connectionRedScreen
+    anchors.fill: gameView
+    icon-source: /assets/images/icons/neterror
+    icon-size: 128sp 128sp
+    background-color: #55000088
+    visible: false
+    phantom: true
+    opacity: 1e-12
+
+    $!hidden:
+      opacity: 1
+      @animation opacity: 1s -1 alternate 0.1s 2
+        - 1e-12
+        - 1
+
+  UIWidget
+    id: gameImageOverlay
+    anchors.fill: gameView
+    visible: false
+    phantom: true
+    focusable: false
+    opacity: 1e-12
+
+    $!hidden:
+      opacity: 1
+
+  FillRect
+    id: fillTop
+    anchors.bottom: gameView.top
+    margin-bottom: 1
+
+  FillRect
+    id: fillBottom
+    anchors.top: gameView.bottom
+    margin-top: 1
+
+  FillRect
+    id: fillLeft
+    anchors.right: gameView.left
+    margin-right: 1
+
+  FillRect
+    id: fillRight
+    anchors.left: gameView.right
+    margin-left: 1
+
+  WatchMDIDock
+    id: gameLeftPanel
+    @bind self: e_gameLeftPanel
+    anchors.left: parent.left
+    margin-left: 1
+
+  WatchMDIDock
+    id: gameRightPanel
+    @bind self: e_gameRightPanel
+    anchors.right: parent.right
+    margin-right: 1
+
+  WatchBottomSidePanel
+    id: bottomSidePanel
+    @bind self: e_bottomSidePanel
+    minimum-size: 500sp 500sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: -500sp
+
+    $checked:
+      margin-bottom: 30sp
+
+  UIWidget.hover-on.phantom
+    id: bottomHoverArea
+    @bind self: e_bottomHoverArea
+    height: 50sp
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @forward-state checked
+    @forward-state on
+
+    $checked:
+      phantom: false
+
+    BottomSemiCircleButton
+      id: show
+      !tooltip: tr('Show information')
+      width: 200sp
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      opacity: 0
+      *!mobile @slot onClick: showBottomSidePanel()
+      *mobile @slot onMouseDown: showBottomSidePanel()
+
+      $hover checked:
+        opacity: 1
+      *!mobile $on checked:
+        opacity: 1
+      *mobile $checked:
+        opacity: 1
+      @transition tooltip: 250ms,1ms
+      @transition opacity: 250ms cubic ease-out
+
+  WatchLeftSidePanel
+    id: leftSidePanel
+    @bind self: e_leftSidePanel
+    !text: tr('TV Channels')
+    size: 480sp 80%
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    padding-top: 50sp
+    padding-left: 20sp
+    margin-left: 0
+    z-index: 1
+    @slot onFocusChange: |
+      function(self, focused)
+        if focused and not self:isOn() and e_gameView then
+          e_gameView:focus()
+        end
+      end
+
+    $!on:
+      margin-left: -480sp
+    @transition margin-left: 500ms cubic ease-out
+
+  UIWidget.hover-on.phantom
+    id: leftPanelHoverArea
+    @bind self: e_leftPanelHoverArea
+    size: 50sp 250sp
+    anchors.left: prev.right
+    anchors.verticalCenter: parent.verticalCenter
+    // keep margin without sp
+    margin-left: 1
+    clipping: true
+    z-index: 1
+    @forward-state checked
+    @forward-state on
+
+    *!mobile $!checked:
+      phantom: false
+
+    LeftSemiCircleButton
+      id: toggle
+      @bind self: e_leftPanelToggleButton
+      !tooltip: tr('Show channels')
+      height: 200sp
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      // keep margin without sp, based on image-border
+      margin-left: -5
+      opacity: 1
+      *!mobile @slot onClick: toggleLeftSidePanel()
+      *mobile @slot onMouseDown: toggleLeftSidePanel()
+
+      $checked:
+        !tooltip: tr('Hide channels')
+      *!mobile $!on !hover !checked:
+        opacity: 0
+      @transition tooltip: 250ms,1ms
+      @transition opacity: 250ms cubic ease-out

@@ -1,0 +1,248 @@
+ProgressRect < UIProgressRect
+  anchors.fill: parent
+  phantom: true
+  background-color: #0008
+  color: white
+  font-style: baserounded
+
+ConditionSquareBase < UICondition
+  size: 25sp 32sp
+  phantom: true
+  // keep font in sp
+  font-size: 12sp
+  font-style: baserounded
+  text-align: bottom
+  text-padding: 0 0 18sp 0
+  @custom-state flipped
+  @custom-state hiddenrect
+  @forward-state changed
+  @forward-state flipped
+
+  $changed:
+    size: 48sp 24sp
+    text-align: left
+    text-padding: 0 0 0 19sp
+  $changed flipped:
+    text-align: right
+    text-padding: 0 21sp 0 0
+  $!changed flipped:
+    text-align: top
+    text-padding: 20sp 0 0 0
+
+ConditionSquare < ConditionSquareBase
+  checked: true
+  visible: false
+
+  $checked !hiddenrect:
+    visible: true
+
+  UIProgressRect
+    id: progressRect
+    size: 18sp 18sp
+    anchors.centerIn: parent
+    margin: 6sp 0 0 0
+    fill-rect: false
+    background-color: white
+    icon-size: 16sp 16sp
+    percent: 100
+    @custom-state flipped
+
+    $changed:
+      margin: 0 14sp 0 0
+    $changed flipped:
+      margin: 0 0 0 12sp
+    $!changed flipped:
+      margin: 0 0 6sp 0
+
+  PlainItem
+    id: item
+    size: 14sp 14sp
+    anchors.centerIn: prev
+    phantom: true
+    visible: false
+
+PassiveSquare < ConditionSquareBase
+  text-padding: 0 0 18sp 0
+  @field isPassive: true
+  @field sortPriority: 3
+  @forward-state checked
+
+  $changed:
+    text-padding: 0 0 0 19sp
+  $changed flipped:
+    text-padding: 0 21sp 0 0
+
+  Image
+    id: background
+    size: 18sp 18sp
+    !width: math.round(dpunittopixels('16sp')) + math.round(dpunittopixels('1sp')) * 2
+    !height: math.round(dpunittopixels('16sp')) + math.round(dpunittopixels('1sp')) * 2
+    anchors.centerIn: parent
+    margin: 6sp 0 0 0
+    background-color: #111
+    background-border-radius: 6sp
+    @custom-state flipped false
+
+    $changed:
+      margin: 0 14sp 0 0
+    $changed flipped:
+      margin: 0 0 0 12sp
+    $!changed flipped:
+      margin: 0 0 6sp 0
+
+  UIItem
+    id: displayedItem
+    size: 16sp 16sp
+    anchors.centerIn: prev
+    virtual: true
+    phantom: true
+    color: pallet-hover
+    on: true
+
+    $!on:
+      color: #333
+    $checked:
+      color: #464646
+    @transition color: 0.2s cubic ease-out
+
+  UIProgressRect
+    id: progressRect
+    anchors.fill: background
+    margin: -1
+    fill-rect: false
+    background-color: white
+    percent: 100
+
+ProgressBar < UIProgressBar
+  height: 14
+  image-source: /assets/images_ui/progressbar_bg
+  image-border-left: 7
+  image-border-right: 7
+  progress-overlay: overlay
+  overlay-border-left: 7
+  overlay-border-right: 7
+
+  Panel
+    id: overlay
+    anchors.fill: parent
+    phantom: true
+    image-source: /assets/images_ui/progressbar_overlay
+    image-align: left
+
+  Label
+    id: text
+    anchors.fill: parent
+    font-family: Lato
+    font-style: rounded
+    font-size: 13
+    text-align: center
+
+ThinProgressBar < UIProgressBar
+  height: 9
+  image-source: /assets/images_ui/progressbar_thin_bg
+  image-repeated: true
+  image-border-left: 9
+  image-border-right: 9
+  overlay-border-left: 9
+  overlay-border-right: 9
+  progress-overlay: overlay
+
+  Panel
+    id: overlay
+    anchors.fill: parent
+    phantom: true
+    image-source: /assets/images_ui/progressbar_thin_overlay
+    image-align: left
+
+BorderedProgressBar < UIProgressBar
+  height: 18
+  padding: 3
+  image-source: /assets/images_ui/progressbar_bg_black
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  color: alpha
+  percent: 0
+  progress-overlay: overlay
+  overlay-border-left: 10
+  overlay-border-right: 10
+
+BorderedProgressBarOverlay < Image
+  id: overlay
+  anchors.fill: parent
+  image-auto-resize: false
+  image-align: left
+  image-source: /assets/images_ui/progressbar_overlay_white
+  image-color: white
+  font-family: Lato
+  font-style: rounded
+  font-size: 0.8em
+
+BoldProgressBar < BorderedProgressBar
+  height: 9sp
+  minimum-height: 8
+  padding: 3 4
+  image-source: /assets/images_ui/progressbar_bold_bg
+  image-border: 3 4
+  overlay-border-left: 0
+  overlay-border-right: 0
+
+ThinProgressBarOverlay < BorderedProgressBarOverlay
+  image-source: /assets/images_ui/progressbar_thin_overlay_white
+
+ChartProgressBar < UIProgressBar
+  height: 12
+  phantom: true
+  image-source: /assets/images_ui/button_square_gray
+  image-align: left
+  image-color: white
+
+FlatProgressBarBase < UIProgressBar
+  height: 8sp
+  background-border-radius: 5sp
+  background-color: #0006
+  padding: 1sp
+  phantom: true
+  progress-overlay: overlay
+  @slot onValueChange: function(self, value) self:child('overlay'):setVisible(value > 1) end
+
+FlatProgressBar < FlatProgressBarBase
+  UIWidget
+    id: overlay
+    anchors.fill: parent
+    background-border-radius: 3sp
+    phantom: true
+
+BorderedFlatProgressBar < FlatProgressBarBase
+  background-color: #000
+
+  UIWidget
+    id: overlayBg
+    anchors.fill: parent
+    background-border-radius: 3sp
+    background-color: #111
+    phantom: true
+
+  UIWidget
+    id: overlay
+    anchors.fill: parent
+    background-border-radius: 3sp
+    phantom: true
+
+LoadProgressBar < UIProgressBar.phantom
+  size: 425sp 16px
+  image-source: /assets/images_ui/progressbar_load_bg
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+
+  UIWidget.phantom
+    id: overlay
+    anchors.fill: parent
+    image-source: /assets/images_ui/progressbar_load_overlay
+    image-align: left
+    image-repeated: true
+    image-border-left: 9
+    image-border-right: 9

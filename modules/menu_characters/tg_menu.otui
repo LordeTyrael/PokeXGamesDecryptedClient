@@ -1,0 +1,413 @@
+TicketImage < Image
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  image-aspect-ratio: keep
+
+TicketTitlePanel < Panel
+  anchors.top: ticketImage.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  layout: anchor
+    fit-children: true
+
+TicketTitle < ResizableLabel.h3
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  color: text-highlight-idle
+  font-style: rounded
+
+Benefit < Label
+  padding-left: 25sp
+  icon-source: @FontAwesome-blackrounded-24sp-xf00d
+  icon-color: danger-lighter
+  icon-align: left
+  icon-offset: 0 0
+  layout: anchor
+    fit-children: true
+
+  $checked:
+    icon-source: @FontAwesome-blackrounded-20sp-xf00c
+    icon-color: success-lighter
+  $on:
+    icon-source: @FontAwesome-blackrounded-10sp-xf111
+    icon-color: pallet-orange-idle
+    icon-offset: 4sp 0
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-vertical-auto-resize: true
+    text-wrap: true
+    font-style: rounded
+
+BenefitsPanel < Panel
+  anchors.top: titlePanel.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 15sp
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+    fit-children: true
+
+SelectTicketImage < TicketImage
+  anchors.top: none
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+SelectTicketTitlePanel < TicketTitlePanel
+  anchors.top: none
+  anchors.verticalCenter: parent.verticalCenter
+
+  TicketTitle
+    id: title
+
+  ResizableLabel.h5
+    id: price
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: title.right
+    margin-left: 20sp
+    font-style: rounded
+
+  PlainItem
+    id: diamondPrice
+    size: 40sp 40sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: price.right
+    margin-left: -5sp
+    item-id: 2145
+
+SelectBenefit < Benefit
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: anchor
+    fit-vertical-children: true
+
+SelectTicketButton < BlueLongButton
+  !text: tr('Select')
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  @slot onClick: function(...) confirmTGTicket(...) end
+
+SelectTicketWarningLabel < ItalicLabel
+  !text: tr('You don\'t have enough diamonds.')
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+
+  $disabled:
+    text:
+
+Ticket < Panel
+  width: 325sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  margin-left: 0
+  layout: anchor
+    fit-vertical-children: true
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 50sp
+
+  TicketImage
+    id: ticketImage
+
+  TicketTitlePanel
+    id: titlePanel
+
+    TicketTitle
+      id: title
+
+    ResizableLabel.h5
+      id: price
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: title.right
+      margin-left: 20sp
+      font-style: rounded
+
+    PlainItem
+      id: diamondPrice
+      size: 40sp 40sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: price.right
+      margin-left: -5sp
+      item-id: 2145
+
+  BenefitsPanel
+    id: benefitsPanel
+
+TicketRow < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.top: prev.bottom
+
+TicketCell < Panel
+  width: 325sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  margin-left: 0
+  layout: anchor
+    fit-vertical-children: true
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 50sp
+
+TGMenu < UIWindow
+  anchors.fill: parent
+  background-color: #000e
+  draggable: false
+  visible: false
+  *shader post-effect: blur
+  *shader post-effect-level: 1
+  @slot onEscape: closeTGMenu()
+
+  $focus:
+    *shader post-effect-level: 0
+
+  CloseButton
+    id: closeButton
+    size: 50sp 50sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 25sp
+    margin-right: 25sp
+    icon-source: @FontAwesome-flat-50sp-xf00d
+    @slot onClick: emit(self:getParent(), 'onEscape', true)
+
+  ResizableLabel.h3
+    id: windowTitle
+    !text: tr('Global Tournament')
+    anchors.verticalCenter: closeButton.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    font-style: rounded
+
+  Panel
+    id: explainTGPanel
+    anchors.top: closeButton.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    padding: 0 120sp 30sp 120sp
+
+    ImageFixed
+      id: advertising
+      // size without sp on purpose
+      size: 550 250
+      anchors.verticalCenter: advertisingTextPanel.verticalCenter
+      anchors.horizontalCenter: advertisingTextPanel2.horizontalCenter
+      image-source: images/advertising
+      image-aspect-ratio: keep
+      image-align: left
+
+    ScrollablePanel
+      id: advertisingTextPanel
+      // size without sp on purpose
+      size: 550 250
+      anchors.bottom: parent.verticalCenter
+      anchors.left: parent.horizontalCenter
+      margin-bottom: 45sp
+      margin-left: 15sp
+      vertical-scrollbar: advertisingTextScroll
+
+      Html
+        id: advertisingText
+        !html: tr('The <highlight>Global Tournament</highlight> (TG) is your chance to prove your dueling skills against players from around the world and win amazing prizes! This competition puts all participants on equal footing, with the same resources. It\'s all about strategy and mastery. Watch and learn from the best duelists as you build your Pokémon team. Will you become the next Champion?<br></br>Join the TG and make history in PxG! Secure your spot in the <highlight>Hall of Fame</highlight> alongside Legendary Champions.')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        font-style: rounded
+        page-vertical-auto-resize: true
+
+    VerticalScrollBar
+      id: advertisingTextScroll
+      anchors.top: advertisingTextPanel.top
+      anchors.bottom: advertisingTextPanel.bottom
+      anchors.left: advertisingTextPanel.right
+      step: 15sp
+
+    ImageFixed
+      id: advertising2
+      // size without sp on purpose
+      size: 550 250
+      anchors.verticalCenter: advertisingTextPanel2.verticalCenter
+      anchors.horizontalCenter: advertisingTextPanel.horizontalCenter
+      image-source: images/advertising2
+      image-aspect-ratio: keep
+      image-align: right
+
+    ScrollablePanel
+      id: advertisingTextPanel2
+      // size without sp on purpose
+      size: 550 250
+      anchors.top: parent.verticalCenter
+      anchors.right: parent.horizontalCenter
+      margin-top: -15sp
+      margin-right: 15sp
+      vertical-scrollbar: advertisingTextScroll2
+
+      Html
+        id: advertisingText2
+        !html: tr('To enter, simply buy a ticket with Diamonds from your account. You\'ll then gain access to the exclusive TG server, where you can begin assembling your dream Pokémon team.<br></br>Throughout the tournament, earn TG tokens to exchange for <highlight>exclusive rewards:</highlight> backpacks, lockers, addons, Premier Balls, and more.<br></br>Ready to make your mark? Sign up now and get an <highlight>exclusive outfit</highlight> for all your characters!')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        font-style: rounded
+        page-vertical-auto-resize: true
+
+    VerticalScrollBar
+      id: advertisingTextScroll2
+      anchors.top: advertisingTextPanel2.top
+      anchors.bottom: advertisingTextPanel2.bottom
+      anchors.left: advertisingTextPanel2.right
+      step: 15sp
+
+    BlueLongButton
+      id: chooseTicketButton
+      !text: tr('Choose Ticket')
+      anchors.top: advertisingTextPanel2.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3%
+      @slot onClick: showTGMenu(TGMenuState.SelectTicket)
+
+  Panel
+    id: selectTicketPanel
+    anchors.top: closeButton.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+
+    ScrollablePanel
+      id: ticketsPanel
+      anchors.centerIn: parent
+      margin: 0 40sp 20sp 40sp
+      layout: anchor
+        fit-children: true
+
+    Panel
+      id: ticketRowsPanel
+      anchors.centerIn: parent
+      margin: 0 40sp 20sp 40sp
+      layout: anchor
+        fit-children: true
+
+  Panel
+    id: confirmTicketPanel
+    anchors.top: closeButton.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    padding: 0 180sp 30sp 180sp
+
+    Ticket
+      id: confirmTicket
+      width: 480sp
+      anchors.left: none
+      anchors.right: parent.horizontalCenter
+      margin-right: 40sp
+
+    Panel
+      id: infoPanel
+      width: 500sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.horizontalCenter
+      margin-left: 40sp
+      layout: anchor
+        fit-vertical-children: true
+
+      Html
+        id: infoText
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        text-wrap: true
+        font-style: rounded
+        page-vertical-auto-resize: true
+        @field baseText: tr('You have selected <highlight>%s</highlight>. You will receive the benefits listed on the left for the price of <highlight>%s</highlight> diamonds.<br/><br/>One of your characters will be used as reference to be copied to the TG server. Please choose which one from the list below.')
+        @field baseTextWarning: tr('You have selected <highlight>%s</highlight>. You will receive the benefits listed on the left for the price of <highlight>%s</highlight> diamonds.<br/><br/>If later on you wish to upgrade your ticket, you can purchase Single use resets or an upgrade to the Premium Ticket for different prices in our website.<br/><br/>One of your characters will be used as reference to be copied to the TG server. Please choose which one from the list below.')
+
+      TextScrollComboBox
+        id: charactersCombobox
+        anchors.top: infoText.bottom
+        anchors.left: parent.left
+        margin-top: 20sp
+        @slot onOptionChange: function(...) onChangeTGSelectedCharacter(...) end
+
+      Html
+        id: tgCharacterPreview
+        anchors.top: charactersCombobox.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 20sp
+        text-wrap: true
+        font-style: rounded
+        page-vertical-auto-resize: true
+        @field baseText: tr('The character <highlight>[TG] %s</highlight> will be created in this edition\'s TG server. You can only have 1 TG character per account.<br/><br/>By clicking on "Confirm", you accept the <a href="tournamentTerms">terms of creating a tournament character</a>.')
+        @slot onElementClick: function(...) return onElementClickCharacterPreview(...) end
+
+      BlueLongButton
+        id: confirm
+        !text: tr('Confirm')
+        anchors.top: tgCharacterPreview.bottom
+        anchors.right: parent.horizontalCenter
+        margin-top: 30sp
+        margin-right: 15sp
+        @slot onClick: confirmTGCharacter()
+
+      RedLongButton
+        id: back
+        !text: tr('Back')
+        anchors.verticalCenter: confirm.verticalCenter
+        anchors.left: parent.horizontalCenter
+        margin-left: 15sp
+        @slot onClick: showTGMenu(TGMenuState.SelectTicket)
+
+    Panel
+      id: loadingPanel
+      size: 100sp 100sp
+      anchors.centerIn: infoPanel
+      image-source: /assets/images_ui/loading
+      image-aspect-ratio: keep
+      visible: false
+
+  Panel
+    id: finishedPanel
+    anchors.top: closeButton.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    padding: 0 180sp 30sp 180sp
+
+    ImageFixed
+      id: logo
+      size: 40% 50%
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 100sp
+      image-source: images/mote
+      image-aspect-ratio: keep
+
+    Html
+      id: thanks
+      anchors.top: logo.bottom
+      anchors.left: logo.left
+      anchors.right: logo.right
+      margin-top: 50sp
+      text-wrap: true
+      font-size: 1.3em
+      font-style: rounded
+      page-vertical-auto-resize: true
+      @field baseText: tr('<p align="center">Thanks for purchasing &ticket&! The Global Tournament server opens &openDate& at &openTime&. Log in to &characterName&, choose your Pokémon and take part in this exclusive event!<br/><br/>We hope you have fun in TG &tgEdition&!</p>')
+      @field baseTextOpen: tr('<p align="center">The Global Tournament server is open. Log in to &characterName&, choose your Pokémon and take part in this exclusive event!<br/><br/>If you wish to upgrade your ticket or purchase extra resets, <a href="https://support.pokexgames.com/">visit our website</a>.</p>')
+      @field baseTextClosed: tr('<p align="center">The Global Tournament server opens &openDate& at &openTime&. Log in to &characterName&, choose your Pokémon and take part in this exclusive event!</p>')

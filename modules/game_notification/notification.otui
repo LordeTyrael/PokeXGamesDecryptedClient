@@ -1,0 +1,78 @@
+NotificationPanel < Panel
+  id: notificationPanel
+  size: 300sp 300sp
+  anchors.top: questTrackerPanel.bottom
+  anchors.right: questTrackerPanel.right
+  anchors.left: questTrackerPanel.left
+  margin-top: 15sp
+  focusable: false
+  layout: verticalBox
+    align: center
+    fit-children: true
+    fixed-children: true
+    spacing: 5sp
+
+NotificationHistoryPopup < UIWindow
+  width: 300sp
+  !text: tr('Notifications')
+  free-position: true
+  focusable: true
+  draggable: false
+  image-source: /assets/images_ui/panel
+  visible: false
+  padding: 10sp
+  font-style: bold
+  text-padding: 10sp 0 0 20sp
+  layout: anchor
+    fit-vertical-children: true
+  @slot onFocusChange: function(self, focused) if not focused then hideNotificationHistory() end end
+  @slot onEscape: hideNotificationHistory()
+
+  IconButton
+    id: close
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    @slot onClick: emit(self:getParent(), 'onEscape')
+
+  ClearButton
+    id: clear
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.right: prev.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf1fc
+    @slot onClick: clearNotifications()
+
+  ScrollablePanel
+    id: notifications
+    anchors.top: notificationsScrollBar.top
+    anchors.left: parent.left
+    anchors.right: notificationsScrollBar.left
+    vertical-scrollbar: notificationsScrollBar
+    minimum-height: 50sp
+    maximum-height: 150sp
+    layout: verticalBox
+      align: top
+      spacing: 2sp
+      fit-children: true
+
+  VerticalScrollBar
+    id: notificationsScrollBar
+    anchors.top: clear.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 10sp
+    step: 14sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0sp
+
+  Label
+    id: emptyLabel
+    !text: tr('No new notifications')
+    anchors.fill: notifications
+    color: pallet-disabled
+    text-align: center

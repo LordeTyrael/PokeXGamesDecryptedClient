@@ -1,0 +1,65 @@
+FishingMinigameWindow < MainWindowHeadless
+  height: 628sp
+  anchors.centerIn: parent
+  margin-top: 128sp
+  focusable: true
+  @field onFocusBlurGameMap: true
+  @slot onEscape: sendAndClose(-1)
+  background-color: alpha
+  image-source: ""
+  visible: false
+
+  layout: anchor
+    fit-horizontal-children: true
+
+  UIWidget
+    size: 285sp 57sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20sp
+    focusable: false
+    phantom: true
+    image-source: images/space
+
+  LoadProgressBar
+    id: emptyFishingBar
+    anchors.centerIn: parent
+    width: 350sp
+    rotation: 90
+
+  LoadProgressBar
+    id: bar
+    @bind self: e_fishingProgressBar
+    width: 50sp
+    percent: 100
+    rotation: 90
+    anchors.horizontalCenter: emptyFishingBar.horizontalCenter
+    anchors.bottom: emptyFishingBar.bottom
+    margin-bottom: -150sp
+
+  Panel
+    @bind self: e_fishingArrowPanel
+    size: 80sp 40sp
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 15sp
+
+    UIWidget
+      id: arrow
+      @bind self: e_fishingArrow
+      size: 32sp 32sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      icon-source: @FontAwesome-rounded-32sp-xf578
+      icon-color: white
+      @animation icon-offset-y: 250ms -1 alternate
+        - -5sp
+        - 5sp
+
+    AntiBotLabel
+      @bind self: e_fishingText
+      size: 32sp 32sp
+      text: 0%
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      font-size: 0.95em

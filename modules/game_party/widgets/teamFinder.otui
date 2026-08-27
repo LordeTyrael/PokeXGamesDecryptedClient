@@ -1,0 +1,628 @@
+FinderLabel < Label
+  margin-bottom: 10sp
+  font-size: 0.9em
+  opacity: 0
+  text-auto-resize: true
+  @transition opacity: 0.1s
+  $on:
+    visible: true
+    opacity: 1
+
+TeamFinderOptionsLabel < Label
+  font-size: 1.1em
+  font-style: bold
+
+TeamFinderOptionsComboBox < PartyComboBox
+  options:
+    !all: tr("All Adventures")
+    !tournament: tr('Tournament')
+    !ranked: tr('Ranked')
+    !dimensionalZone: tr('Dimensional Zone')
+    !hunt: tr('Hunt')
+    !quests: tr('Quests')
+  color: #8c8c8c
+  $hover:
+    color: #fff
+
+TeamFinderCreateComboBox < PartyComboBox
+  options:
+    !tournament: tr('Tournament')
+    !ranked: tr('Ranked')
+    !dimensionalZone: tr('Dimensional Zone')
+    !hunt: tr('Hunt')
+    !quests: tr('Quests')
+  color: #8c8c8c
+  $hover:
+    color: #fff
+
+TeamFinderOptionsComboBoxPopupMenu < ScrollComboBoxPopupMenu
+TeamFinderOptionsComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+
+TeamFinderCreateComboBoxPopupMenu < ScrollComboBoxPopupMenu
+TeamFinderCreateComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+
+
+TeamFinderInfos < UIWidget.hover-hand.sound-click-03
+  height: 45sp
+  image-color: #fff9
+  image-source: /assets/images_ui/retangular_rect
+  image-border: 18
+  @slot onClick: function(...) TeamFinder.onClickInfo(...) end
+  @transition height: 0.2s
+  $on:
+    height: 120sp
+  IconButton
+    id: arrow
+    !tooltip: tr("Send intent")
+    size: 32sp 32sp
+    anchors.right: parent.right
+    margin-right: 10sp
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-flat-32sp-xf105
+    icon-color: white
+    enabled: true
+    @slot onClick: function(self) onClickJoinButton(self) end
+    $on:
+      !tooltip: tr("Revoke intent")
+      icon-color: pallet-red-idle
+  UIWidget.phantom
+    id: playersCountIcon
+    size: 16sp 16sp
+    anchors.left: parent.left
+    margin-left: 10sp
+    margin-top: 20sp
+    anchors.verticalCenter: parent.top
+    icon-source: @FontAwesome-flat-16sp-xf007
+    icon-color: white
+  Label
+    id: playersCount
+    anchors.left: prev.right
+    anchors.verticalCenter: prev.verticalCenter
+    margin-left: 10sp
+    font-style: bold
+    text-auto-resize: true
+  Label
+    id: title
+    anchors.left: prev.right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-left: 15sp
+    font-style: bold
+    font-auto-resize: true
+  Label
+    id: details
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    font-auto-resize: true
+
+  Panel
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 60sp
+    layout: anchor
+      fit-children: true
+    FinderLabel
+      id: teamSize
+      !text: tr("Team Size")
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+    FinderLabel
+      id: teamSizeValue
+      anchors.bottom: prev.top
+      anchors.horizontalCenter: prev.horizontalCenter
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+
+  Panel
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 50sp
+    layout: anchor
+      fit-children: true
+    FinderLabel
+      id: minLevel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      !text: tr("Min. Level")
+    FinderLabel
+      id: minLevelValue
+      anchors.bottom: prev.top
+      anchors.horizontalCenter: prev.horizontalCenter
+      font-size: 1.2em
+      font-style: bold
+      text: 100
+
+  Panel
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 50sp
+    layout: anchor
+      fit-children: true
+    FinderLabel
+      id: maxLevel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 10sp
+      !text: tr("Max. Level")
+    FinderLabel
+      id: maxLevelValue
+      anchors.bottom: prev.top
+      anchors.horizontalCenter: prev.horizontalCenter
+      font-size: 1.2em
+      font-style: bold
+
+  Panel
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 50sp
+    layout: anchor
+      fit-children: true
+    FinderLabel
+      id: needVoice
+      opacity: 0
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 10sp
+      !text: tr("Voice Required")
+    UIWidget.phantom
+      id: voiceIcon
+      opacity: 0
+      size: 28sp 28sp
+      anchors.bottom: prev.top
+      margin-bottom: 15sp
+      anchors.horizontalCenter: prev.horizontalCenter
+      icon-source: @FontAwesome-flat-28sp-xf130
+      icon-color: white
+      @transition opacity: 0.1s
+      $on:
+        opacity: 1
+
+TeamFinderWindow < MainWindow
+  size: 650sp 500sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    !text: tr('Team Finder')
+
+  WindowBody
+    TeamFinderOptionsComboBox
+      id: type
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 180sp 32sp
+      @slot onOptionChange: function(self, text, data, shortcut) onChangeGeneralType(data) end
+
+    IconButton
+      id: filter
+      size: 32sp 32sp
+      icon-source: @FontAwesome-flat-24sp-xf013
+      icon-color: white
+      anchors.left: type.right
+      anchors.verticalCenter: type.verticalCenter
+      margin-left: 10sp
+      !tooltip: tr("More Options")
+      @slot onClick: TeamFinder.onClickMoreOptions()
+
+    SearchEdit
+      id: searchName
+      size: 180sp 32sp
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      margin-right: 15sp
+
+    IconButton
+      id: refreshFinder
+      size: 26sp 26sp
+      icon-source: @FontAwesome-flat-26sp-xf2f1
+      icon-color: white
+      anchors.right: prev.left
+      anchors.verticalCenter: prev.verticalCenter
+      margin-right: 10sp
+      !tooltip: tr("Refresh")
+      @slot onClick: TeamFinder.confirmMoreOptions()
+
+
+    ScrollablePanel
+      id: contentPanel
+      background-color: alpha
+      anchors.top: prev.bottom
+      anchors.bottom: pageNavPanel.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-bottom: 20sp
+      margin-right: 15sp
+      vertical-scrollbar: contentsScrollBar
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+
+    VerticalScrollBar
+      id: contentsScrollBar
+      visible: true
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.left: prev.right
+      margin: 1sp 4sp 0sp 4sp
+      step: 28sp
+      pixels-scroll: true
+
+    PageNavPanel
+      id: pageNavPanel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      layout: anchor
+        fit-horizontal-children: true
+      @field onNavCallback: function(...) submitTeamFinderFilter(...) end
+    BlueSmallButton
+      id: create
+      !text: tr("Create a Team")
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      margin-bottom: -5sp
+      @slot onClick: TeamFinder.openCreateTeamWindow()
+
+
+TeamFinderOptionsWindow < MainWindowHeadless
+  size: 450sp 400sp
+  visible: false
+  !text: tr('More Options')
+  font-size: 1.6em
+  @slot onEscape: TeamFinder.hideMoreOptions()
+  @slot onEnter: TeamFinder.confirmMoreOptions()
+  layout: anchor
+    fit-children: true
+
+  Panel
+    id: leftPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    layout: anchor
+      fit-children: true
+
+    TeamFinderOptionsLabel
+      !text: tr("Adventure Type")
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20sp
+      margin-left: 20sp
+    TeamFinderOptionsComboBox
+      id: typeInput
+      size: 180sp 32sp
+      anchors.left: prev.left
+      anchors.top: prev.bottom
+      margin-top: 15sp
+      @slot onOptionChange: function(self, text, data, shortcut) onChangeFilterType(self, data) end
+
+    TeamFinderOptionsLabel
+      id: levelLabel
+      !text: tr("Level")
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 20sp
+    CheckBox
+      id: levelRange
+      anchors.left: prev.left
+      anchors.top: prev.bottom
+      margin-top: 15sp
+      !text: tr('Show all level ranges')
+
+    TeamFinderOptionsLabel
+      id: showParties
+      !text: tr("Teams")
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 20sp
+    CheckBox
+      id: showMyParties
+      anchors.left: prev.left
+      anchors.top: prev.bottom
+      margin-top: 15sp
+      !text: tr('Show My Parties')
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 15sp
+    layout: anchor
+      fit-children: true
+
+    TeamFinderOptionsLabel
+      !text: tr("Team Size")
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-right: 80sp
+    SpinBox
+      id: teamSize
+      anchors.left: prev.left
+      anchors.right: prev.right
+      anchors.top: prev.bottom
+      margin-right: -80sp
+      margin-top: 15sp
+      @slot onSetup: self:setMaximum(12) self:setMinimum(2) self:setValue(12)
+
+    TeamFinderOptionsLabel
+      id: voiceLabel
+      !text: tr("Voice Chat")
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      margin-top: 20sp
+    UIWidget.phantom
+      id: voiceIcon
+      size: 16sp 16sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      icon-source: @FontAwesome-flat-28sp-xf130
+      icon-color: #8c8c8c8f
+    CheckBox
+      id: voiceOn
+      anchors.left: voiceLabel.left
+      anchors.top: voiceLabel.bottom
+      margin-top: 15sp
+      !text: tr("On")
+    CheckBox
+      id: voiceOff
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 15sp
+      !text: tr("Off")
+      checked: true
+
+    TeamFinderOptionsLabel
+      id: dungeonLabel
+      visible: false
+      !text: tr("Dungeon Name")
+      anchors.top: prev.bottom
+      anchors.left: voiceLabel.left
+      margin-top: 20sp
+    PartyComboBox
+      id: dungeon
+      visible: false
+      size: 160sp 32sp
+      anchors.left: prev.left
+      anchors.top: prev.bottom
+      margin-top: 15sp
+      @slot onOptionChange: function(self, text, data) changeDungeonOption(data) end
+
+  BlueSmallButton
+    !text: tr('Save')
+    anchors.right: parent.horizontalCenter
+    anchors.top: leftPanel.bottom
+    margin-right: 8sp
+    margin-top: 15sp
+    @slot onClick: TeamFinder.confirmMoreOptions()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: prev.bottom
+    margin-left: 8sp
+    @slot onClick: TeamFinder.hideMoreOptions()
+
+TeamFinderCreateWindow < MainWindowHeadless
+  size: 512sp 448sp
+  visible: false
+  !text: tr('Create a Team')
+  font-size: 1.6em
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: TeamFinder.closeCreate()
+
+  Panel
+    id: firstStagePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: anchor
+      fit-vertical-children: true
+
+    Label
+      id: titleLabel
+      !text: tr("Title")
+      anchors.horizontalCenter: next.horizontalCenter
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    LineEdit
+      id: titleInput
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin-top: 50sp
+      max-length: 30
+      !placeholder: tr("Insert an objective for your team")
+
+    Label
+      id: descriptionLabel
+      !text: tr("Extra Information")
+      anchors.horizontalCenter: next.horizontalCenter
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    LineEdit
+      id: descriptionInput
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: titleInput.bottom
+      margin-top: 50sp
+      max-length: 20
+      !placeholder: tr("Insert extra information for your team")
+
+    Label
+      id: typeLabel
+      !text: tr("Adventure Type")
+      anchors.horizontalCenter: next.horizontalCenter
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    TeamFinderCreateComboBox
+      id: createInput
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: descriptionInput.bottom
+      margin-top: 50sp
+
+  Panel
+    id: secondStagePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: anchor
+      fit-vertical-children: true
+    Label
+      id: load
+      size: 128sp 128sp
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: parent.top
+      image-source: /assets/images_ui/loading
+
+  Panel
+    id: thirdStagePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: anchor
+      fit-vertical-children: true
+    Label
+      id: dungeonNameLabel
+      visible: false
+      !text: tr("Dungeon Name")
+      anchors.left: next.left
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    PartyComboBox
+      id: dungeonNameInput
+      visible: false
+      width: 200sp
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin-top: 50sp
+      margin-left: 10sp
+      @slot onOptionChange: TeamFinder.onSelectDungeon(self, text, data)
+
+    Label
+      id: sizeLabel
+      !text: tr("Team Size")
+      anchors.left: next.left
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    SpinBox
+      id: sizeInput
+      width: 200sp
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 50sp
+      margin-left: 10sp
+      @slot onSetup: self:setMinimum(2)
+      $on:
+        margin-top: 50sp
+        anchors.top: dungeonNameInput.bottom
+
+    Label
+      id: voiceLabel
+      !text: tr("Voice Chat")
+      anchors.top: sizeLabel.top
+      anchors.right: parent.right
+      margin-right: 100sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    UIWidget.phantom
+      id: voiceIcon
+      size: 16sp 16sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      icon-source: @FontAwesome-flat-28sp-xf130
+      icon-color: #8c8c8c8f
+    CheckBox
+      id: voiceOn
+      anchors.left: voiceLabel.left
+      anchors.top: voiceLabel.bottom
+      margin-top: 8sp
+      !text: tr('On')
+      @slot onCheckedChange: function(self, checked) self:getParent():rchild("voiceOff"):setChecked(not checked) self:setChecked(checked) end
+    CheckBox
+      id: voiceOff
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 8sp
+      !text: tr('Off')
+      checked: true
+      @slot onCheckedChange: function(self, checked) self:getParent():rchild("voiceOn"):setChecked(not checked) self:setChecked(checked) end
+
+    Label
+      id: levelMin
+      !text: tr("Min. Level")
+      anchors.left: next.left
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+
+    SpinBox
+      id: levelMinInput
+      width: 200sp
+      anchors.left: parent.left
+      anchors.top: sizeInput.bottom
+      margin-top: 50sp
+      margin-left: 10sp
+      @slot onSetup: self:setMinimum(1) self:setMaximum(MAX_LEVEL)
+
+    Label
+      id: levelMax
+      !text: tr("Max. Level")
+      anchors.left: next.left
+      anchors.bottom: next.top
+      margin-bottom: 10sp
+      font-size: 1.2em
+      font-style: bold
+      text-auto-resize: true
+    SpinBox
+      id: levelMaxInput
+      width: 200sp
+      anchors.right: parent.right
+      anchors.top: sizeInput.bottom
+      margin-top: 50sp
+      @slot onSetup: self:setMinimum(1) self:setMaximum(MAX_LEVEL) self:setValue(MAX_LEVEL)
+
+  BlueSmallButton
+    id: nextBtn
+    !text: tr('Next')
+    anchors.right: parent.horizontalCenter
+    anchors.top: firstStagePanel.bottom
+    margin-top: 20sp
+    margin-right: 8sp
+    @custom-state loading: false
+    @slot onClick: TeamFinder.onClickNext()
+    $on:
+      anchors.top: prev.bottom
+    $loading:
+      anchors.top: secondStagePanel.bottom
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: prev.bottom
+    margin-left: 8sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

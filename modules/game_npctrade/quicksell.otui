@@ -1,0 +1,157 @@
+SellItem < Item.hover-hand
+  icon-source: @FontAwesome-blackglowed-28sp-xf00d
+  icon-color: alpha
+  @field hideLook: true
+  @forward-state checked
+
+  $on:
+    icon-source: @FontAwesome-blackglowed-28sp-xf00c
+  $hover !on:
+    icon-color: #ff4e4eD1
+  $hover on:
+    icon-color: #78fab9D1
+  @transition icon-color: 200ms
+
+  UIWidget
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 2sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackglowed-12sp-xf08d
+    icon-color: pallet-red-idle
+    rotation: 45
+    phantom: true
+    visible: false
+
+    $checked:
+      visible: true
+
+QuickSellWindow < MainWindowThin
+  !text: tr('Quick Sell')
+  width: 484sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEnter: finishQuickSell() return true
+  @slot onEscape: backToTradeWindow()
+
+  Label
+    id: priceMessage
+    !text: tr('Are you sure you want to sell all those items for %s dollars?')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    maximum-height: -1
+    text-wrap: true
+    text-vertical-auto-resize: true
+    text-align: center
+
+    $hidden:
+      maximum-height: 0
+
+  ScrollablePanel
+    id: itemList
+    anchors.top: priceMessage.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-left: 0
+    margin-right: 0
+    vertical-scrollbar: scrollBar
+    !maximum-height: (math.ceil(dpunittopixels('34sp')) + math.ceil(dpunittopixels('2sp'))) * 4
+    layout: flow
+      align: top
+      spacing: 2sp 2sp
+      fit-children: true
+    $on:
+      margin-left: 14sp
+      margin-right: 26sp
+    $hidden:
+      maximum-height: 0
+      margin-top: 0
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: prev.top
+    anchors.left: prev.right
+    anchors.bottom: prev.bottom
+    margin-left: 4sp
+    step: 16
+    pixels-scroll: true
+    @slot onOnState: function(self, on) self:getSiblingWidget('itemList'):setOn(on) end
+
+  Label
+    id: blockedMessage
+    !text: tr('The following items will NOT be sold:')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8sp
+    maximum-height: -1
+    text-wrap: true
+    text-vertical-auto-resize: true
+    text-align: center
+
+    $hidden:
+      maximum-height: 0
+      margin-top: 0
+
+  ScrollablePanel
+    id: blockedItemList
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-left: 0
+    margin-right: 0
+    vertical-scrollbar: blockedScrollBar
+    !maximum-height: (math.ceil(dpunittopixels('34sp')) + math.ceil(dpunittopixels('2sp'))) * 4
+    layout: flow
+      align: top
+      spacing: 2sp 2sp
+      fit-children: true
+    $on:
+      margin-left: 14sp
+      margin-right: 26sp
+    $hidden:
+      maximum-height: 0
+      margin-top: 0
+
+  VerticalScrollBar
+    id: blockedScrollBar
+    anchors.top: prev.top
+    anchors.left: prev.right
+    anchors.bottom: prev.bottom
+    margin-left: 4sp
+    step: 16
+    pixels-scroll: true
+    @slot onOnState: function(self, on) self:getSiblingWidget('blockedItemList'):setOn(on) end
+
+  ItalicLabel
+    id: pinInformation
+    !text: tr('Right-click any item to pin it to your block list')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    text-wrap: true
+    text-align: center
+    text-vertical-auto-resize: true
+
+  BlueSmallButton
+    id: yes
+    !text: tr('Sell')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 18sp
+    margin-right: 10sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: no
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

@@ -1,0 +1,1025 @@
+.invalid-state
+  @custom-state invalid
+  @forward-state invalid
+
+.team-state
+  @custom-state team
+  @forward-state team
+
+.ally-state
+  @custom-state ally
+  @forward-state ally
+
+DuelTeam < Panel
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  margin-left: 0
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 15sp
+
+  ResizableLabel
+    id: teamName
+    !text: tr('Opponent Team')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+    $checked:
+      !text: tr('My Team')
+
+  Panel
+    id: teamMembers
+    anchors.top: teamName.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-children: true
+
+DuelTeamMember < Panel
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 0
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 10sp
+
+  ImageFixed
+    id: clan
+    size: 25sp 25sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+
+  ResizableLabel
+    id: name
+    anchors.left: clan.right
+    anchors.verticalCenter: clan.verticalCenter
+    margin-left: 10sp
+    color: text-highlight-idle
+
+DuelPokemonElement < PokemonElement.invalid-state
+  size: 20sp 20sp
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  margin: 0 0 8sp 15sp
+
+  $first changed:
+    margin: 0 0 21sp 3sp
+  $last changed:
+    margin: 0 0 3sp 18sp
+  $on:
+    image-color: pallet-hover
+  $pressed:
+    image-color: pallet-pressed
+  $invalid:
+    image-color: #333
+
+DuelPokemonHeld < UIItem.invalid-state
+  size: 28sp 28sp
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin: 0 10sp 5sp 0
+  item-color: pallet-active
+  virtual: true
+
+  $first changed:
+    margin: 0 0 20sp 0
+  $last changed:
+    margin: 0 11sp 0 0
+  $on:
+    item-color: pallet-hover
+  $pressed:
+    item-color: pallet-pressed
+  $invalid:
+    item-color: #333
+  @transition item-color: 0.2s cubic ease-out
+
+DuelPokemon < HandButton.hover-on.invalid-state.team-state.ally-state
+  size: 115sp 115sp
+  phantom-children: true
+  image-source: images/bw_circle
+  image-size: 100sp 100sp
+  @forward-state checked
+  @forward-state pressed
+  @forward-state changed
+
+  $team:
+    image-source: images/blue_circle_with_bg
+    image-size: 103sp 103sp
+  $team ally:
+    image-size: 52sp 52sp
+  $checked:
+    image-source: images/blue_circle_selected
+    image-size: 115sp 115sp
+  $checked ally:
+    image-size: 58sp 58sp
+  $ally:
+    size: 58sp 58sp
+
+  UIWidget.invalid-state.team-state.ally-state
+    id: backgroundGlow
+    size: 100sp 100sp
+    anchors.centerIn: parent
+    image-source: images/inner_glow_selected
+    image-color: alpha
+    image-size: 122sp 122sp
+
+    $ally:
+      size: 50sp 50sp
+      image-size: 61sp 61sp
+    $checked:
+      image-color: white
+
+  ImageFixed.invalid-state.team-state.ally-state
+    id: image
+    size: 100sp 100sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-color: pallet-unfocus
+
+    $checked:
+      image-color: pallet-hover
+    $on:
+      image-color: pallet-hover
+    $pressed:
+      image-color: pallet-pressed
+    $invalid:
+      image-color: #333
+    $ally:
+      size: 50sp 50sp
+      anchors.top: none
+      anchors.verticalCenter: parent.verticalCenter
+    @transition image-color: 0.2s cubic ease-out
+
+  Panel.invalid-state.team-state.ally-state
+    id: elements
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    layout: anchor
+      fit-children: true
+    @forward-state checked
+    @forward-state pressed
+    @forward-state changed
+    @forward-state on
+
+  Panel.invalid-state.team-state.ally-state
+    id: helds
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    layout: anchor
+      fit-children: true
+    @forward-state checked
+    @forward-state pressed
+    @forward-state changed
+    @forward-state on
+
+  ImageFixed.invalid-state.team-state.ally-state
+    id: boost
+    size: 35sp 19sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    color: pallet-active
+    image-source: images/rounded_rectangle
+    image-color: pallet-active
+    text-offset-x: 2sp
+    text-align: center
+    font-style: rounded
+    font-auto-resize: true
+
+    $on:
+      color: pallet-hover
+      image-color: pallet-hover
+    $pressed:
+      color: pallet-pressed
+      image-color: pallet-pressed
+    $invalid:
+      color: #333
+      image-color: #333
+
+DuelTierFilter < UICheckBox.hover-hand.sound-click-03
+  font-size: 1.3em
+  text-align: center
+  text-auto-resize: true
+  @slot onCheckedChange: updatePokemonSelectSearch()
+  @transition color: 0.2s cubic ease-out
+
+DuelClanFilter < UICheckBox.hover-hand.sound-click-03.button-transition-image-color
+  size: 32sp 32sp
+  image-color: pallet-disabled
+  @slot onCheckedChange: updatePokemonSelectSearch()
+
+  $checked:
+    image-color: pallet-hover
+
+WeeklyLimit < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+  ResizableLabel
+    id: name
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    @field baseText: tr('%s Weekly Token Limit')
+
+  LoadProgressBar
+    id: progress
+    width: 300sp
+    anchors.top: name.bottom
+    anchors.horizontalCenter: name.horizontalCenter
+    margin-top: 5sp
+    phantom: false
+    @field baseTooltip: tr('You have already received %s out of %s tokens this week. This limit is based in your current points in the ranked queue.')
+
+DailyReward < Panel
+  phantom: false
+  phantom-children: true
+  layout: anchor
+    fit-horizontal-children: true
+  @forward-state on
+  @field baseWinTooltip: tr('You will receive a daily reward after winning %d ranked duels.')
+  @field baseParticipationTooltip: tr('You will receive a daily reward after participating in %d ranked duels.')
+
+  UIWidget
+    id: icon
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-blackrounded-32sp-xf5a2
+    icon-color: white
+
+    $on:
+      icon-color: #FFBC00
+
+  ResizableLabel
+    id: text
+    anchors.verticalCenter: icon.verticalCenter
+    anchors.left: icon.right
+    margin-left: 5sp
+
+QueuePanel < FlatPanel
+  width: 400sp
+
+  ResizableLabel.h3
+    id: title
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    color: text-highlight-idle
+
+  ScrollablePanel
+    id: content
+    anchors.top: title.bottom
+    anchors.bottom: cantJoinReason.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-bottom: 10sp
+    margin-right: 10sp
+    vertical-scrollbar: contentScroll
+
+    ImageFixed
+      id: rankingImage
+      size: 100sp 100sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+
+    ResizableLabel
+      id: rankingName
+      anchors.top: rankingImage.bottom
+      anchors.horizontalCenter: rankingImage.horizontalCenter
+      margin-top: 10sp
+      @field baseText: tr('%s (%s Points)')
+
+    Panel
+      id: winsLosePanel
+      anchors.top: rankingName.bottom
+      anchors.horizontalCenter: rankingName.horizontalCenter
+      margin-top: 10sp
+      layout: anchor
+        fit-children: true
+
+      ResizableLabel
+        id: wins
+        text: 0
+        anchors.left: parent.left
+        anchors.top: parent.top
+        color: success
+
+      ResizableLabel
+        id: winsText
+        !text: tr('Wins') .. ' /'
+        anchors.left: wins.right
+        anchors.verticalCenter: wins.verticalCenter
+        margin-left: 4sp
+
+      ResizableLabel
+        id: losses
+        text: 0
+        anchors.left: winsText.right
+        anchors.verticalCenter: winsText.verticalCenter
+        color: danger
+        margin-left: 4sp
+
+      ResizableLabel
+        id: lossesText
+        !text: tr('Losses')
+        anchors.left: losses.right
+        anchors.verticalCenter: losses.verticalCenter
+        margin-left: 4sp
+
+    ResizableLabel
+      id: currentRanking
+      !text: tr('#%s in the current season', 0)
+      anchors.top: winsLosePanel.bottom
+      anchors.horizontalCenter: winsLosePanel.horizontalCenter
+      margin-top: 10sp
+      @field baseText: tr('#%s in the current season')
+      @field baseTextCalculating: tr('Ranking will be calculated in next update')
+
+      $changed:
+        !text: tr('Unranked')
+        color: text-light-inactive
+
+    ResizableLabel
+      id: currentReward
+      !text: tr('Current Reward')
+      anchors.top: currentRanking.bottom
+      anchors.horizontalCenter: currentRanking.horizontalCenter
+      margin-top: 10sp
+      color: text-highlight-idle
+
+    ScrollablePanel
+      id: currentRewardPanel
+      height: 32sp
+      anchors.top: currentReward.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      layout: horizontalBox
+        align: center
+
+    ItalicLabel
+      id: rewardsText
+      anchors.top: currentReward.bottom
+      anchors.bottom: none
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      text-vertical-auto-resize: true
+      text-align: center
+      text-wrap: true
+      @field baseText: tr('Your current ranking is not eligible for end of season rewards')
+      @field baseTextPlacements: tr('Complete %s placement duels in order to show up in the ranking')
+
+      $hidden:
+        anchors.bottom: currentRewardPanel.bottom
+        text-vertical-auto-resize: false
+
+    Panel
+      id: partnerPanel
+      maximum-height: -1
+      anchors.top: rewardsText.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      visible: false
+      layout: anchor
+        fit-children: true
+
+      $hidden:
+        maximum-height: 0
+        margin-top: 0
+
+      ResizableLabel
+        id: currentPartner
+        !text: tr('Current Partner') .. ':'
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        color: text-highlight-idle
+
+      ResizableLabel
+        id: partnerName
+        anchors.verticalCenter: currentPartner.verticalCenter
+        anchors.left: currentPartner.right
+        margin-left: 4sp
+
+    Panel
+      id: ratingEnabled
+      !tooltip: tr('When ranked is on, duels will increase or decrease your current points')
+      anchors.top: partnerPanel.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      phantom: false
+      layout: anchor
+        fit-children: true
+      @forward-state on
+
+      ResizableLabel
+        id: rankedText
+        !text: tr('Ranked')
+        anchors.top: parent.top
+        anchors.left: parent.left
+
+      ResizableLabel
+        id: onOff
+        !text: tr('OFF')
+        anchors.verticalCenter: rankedText.verticalCenter
+        anchors.left: rankedText.right
+        margin-left: 6sp
+        color: danger
+
+        $on:
+          !text: tr('ON')
+          color: success
+
+  VerticalScrollBar
+    id: contentScroll
+    anchors.top: content.top
+    anchors.bottom: content.bottom
+    anchors.left: content.right
+    step: 15sp
+
+  ItalicLabel
+    id: cantJoinReason
+    !text: tr('This queue is closed')
+    maximum-height: -1
+    anchors.bottom: joinQueueButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 15sp
+    text-auto-resize: true
+    text-align: center
+    text-wrap: true
+    visible: true
+
+    $hidden:
+      maximum-height: 0
+      margin-bottom: 5sp
+
+  BlueLongButton
+    id: joinQueueButton
+    !text: tr('Join Queue')
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 15sp
+    @slot onClick: joinQueue(self:getParent())
+
+  RedLongButton
+    id: leaveQueueButton
+    !text: tr('Leave Queue')
+    anchors.centerIn: joinQueueButton
+    visible: false
+    @slot onClick: leaveQueue()
+
+DuelManagement < Panel
+  id: duelManagement
+  anchors.fill: parent
+  padding: 20sp 50sp
+
+  Panel
+    id: findDuel
+    anchors.fill: parent
+
+    FlatHeadPanel
+      id: seasonInfo
+      width: 400sp
+      height: 510sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+
+      ResizableLabel.h3
+        id: title
+        !text: tr('Ranked Queues')
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 5sp
+        color: text-highlight-idle
+
+      ScrollablePanel
+        id: content
+        anchors.top: title.bottom
+        anchors.bottom: lastUpdate.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10sp
+        margin-bottom: 10sp
+        margin-right: 10sp
+        vertical-scrollbar: contentScroll
+
+        Html
+          id: seasonEnd
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          text-wrap: true
+          page-vertical-auto-resize: true
+          @field baseText: '<center>' .. tr('The current ranked season ends in &time&.<br/>You can join the queue and duel any time the queue is open, but you will only gain or lose points during time intervals in which the ranking is on. Ranked duels are available at the following time intervals:<br/>&intervals&') .. '</center>'
+          @field baseTextFinished: '<center>' .. tr('The most recent ranked season finished &time& ago. Stay tuned to know when the next one starts!<br/>While a new season doesn\'t begin, you can continue participating in duels, but your season points will not be affected.') .. '</center>'
+
+        Panel
+          id: weeklyLimits
+          anchors.top: seasonEnd.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 10sp
+          layout: verticalBox
+            spacing: 10sp
+            fit-children: true
+
+        Panel
+          id: dailyRewards
+          height: 40sp
+          anchors.top: weeklyLimits.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 10sp
+          layout: horizontalBox
+            align: center
+            spacing: 15sp
+
+          $hidden:
+            height: 0
+            margin-top: 0
+
+      VerticalScrollBar
+        id: contentScroll
+        anchors.top: content.top
+        anchors.bottom: content.bottom
+        anchors.left: content.right
+        step: 15sp
+
+      Html
+        id: lastUpdate
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-bottom: 20sp
+        text-wrap: true
+        page-vertical-auto-resize: true
+        @field baseText: '<center><font color="#aaa">' .. tr('Last ranking update &time& ago') .. '</font></center>'
+
+    Panel
+      id: queues
+      height: 510sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: seasonInfo.right
+      anchors.right: parent.right
+      layout: horizontalBox
+        align: center
+        spacing: 20sp
+
+  Panel
+    id: currentDuel
+    anchors.fill: parent
+    visible: false
+
+    Panel
+      id: duelInfoBackground
+      anchors.top: duelInfo.top
+      anchors.bottom: duelInfo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      image-source: images/blue_rectangle_fading
+      margin: 0 -50sp
+
+    Panel
+      id: duelInfo
+      height: 23%
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding: 20sp 0
+      minimum-height: 175sp
+      maximum-height: 200sp
+
+      Panel
+        id: duelTeams
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        layout: anchor
+          fit-children: true
+
+      Panel
+        id: timerPanel
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: duelTeams.left
+        margin-right: 40sp
+        layout: anchor
+          fit-children: true
+
+        ResizableLabel
+          id: selectionTimer
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          font-size: 3em
+          color: text-highlight-idle
+
+        CheckableSmallButton
+          id: finishSelectionButton
+          !text: tr('Ready')
+          anchors.top: selectionTimer.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 5sp
+          @slot onClick: onClickLockTeam(self)
+
+          $checked:
+            !text: tr('Change Team')
+
+      ResizableLabel.h5
+        id: myTeamLabel
+        !text: tr('My Pokémon')
+        anchors.bottom: pokemonsTeam.top
+        anchors.left: pokemonsTeam.left
+        font-style: bold
+        color: text-highlight-idle
+
+      UIWidget
+        id: teamWarningLabel
+        !tooltip: tr('Your team has a Pokémon that can\'t be used in this duel. You will be disqualified if you keep it in your team.')
+        size: 32sp 32sp
+        anchors.verticalCenter: myTeamLabel.verticalCenter
+        anchors.left: myTeamLabel.right
+        margin-left: 10sp
+        icon-source: @FontAwesome-flat-24sp-xf071
+        icon-color: danger
+        visible: false
+
+      ScrollablePanel
+        id: pokemonsTeam
+        height: 115sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: timerPanel.left
+        margin-right: 10sp
+        horizontal-scrollbar: pokemonsTeamScrollbar
+        layout: horizontalBox
+          align: left
+          spacing: 10sp
+          fixed-children: true
+
+      HorizontalScrollBar
+        id: pokemonsTeamScrollbar
+        anchors.top: pokemonsTeam.bottom
+        anchors.left: pokemonsTeam.left
+        anchors.right: pokemonsTeam.right
+        step: 15sp
+
+      ResizableLabel
+        id: allyTeamLabel
+        !text: tr('Ally Pokémon')
+        anchors.bottom: parent.bottom
+        anchors.left: pokemonsTeam.left
+        margin-left: 64sp
+        margin-bottom: -20sp
+
+      Panel
+        id: allyPokemonsTeam
+        height: 64sp
+        anchors.verticalCenter: allyTeamLabel.bottom
+        anchors.left: allyTeamLabel.right
+        margin-left: 10sp
+        phantom-children: true
+        layout: horizontalBox
+          align: left
+          spacing: 10sp
+          fit-children: true
+          fixed-children: true
+
+    Panel
+      id: pokemonSelection
+      anchors.top: customizePokemon.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: customizePokemon.left
+      margin-right: 20sp
+
+      Panel
+        id: filterHeader
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        layout: anchor
+          fit-vertical-children: true
+
+        Panel
+          id: tierFilter
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          layout: horizontalBox
+            fit-children: true
+            fixed-children: true
+            spacing: 10sp
+
+          DuelTierFilter
+            id: tier1Filter
+            !text: tr('Tier 1')
+            color: #665700
+            @field tiers: { 'T1S', 'T1', 'T1A', 'T1B', 'T1C', 'T1H', 'TM' }
+
+            $checked:
+              color: #ffe033
+            $hover:
+              color: #ffe865
+            $pressed:
+              color: #665700
+            $disabled:
+              color: #665700
+
+          DuelTierFilter
+            id: tier2Filter
+            !text: tr('Tier 2')
+            color: #333333
+            @field tiers: { 'T2' }
+
+            $checked:
+              color: #b3b3b3
+            $hover:
+              color: #ffffff
+            $pressed:
+              color: #333333
+            $disabled:
+              color: #333333
+
+          DuelTierFilter
+            id: tier3Filter
+            !text: tr('Tier 3')
+            color: #33230f
+            @field tiers: { 'T3' }
+
+            $checked:
+              color: #92642a
+            $hover:
+              color: #bc8036
+            $pressed:
+              color: #33230f
+            $disabled:
+              color: #33230f
+
+        Panel
+          id: clanFilter
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.left: tierFilter.right
+          anchors.right: listFilterButton.left
+          margin-left: 10sp
+          margin-right: 10sp
+          layout: horizontalBox
+            align: center
+            spacing: 10sp
+            fixed-children: true
+
+        IconButton
+          id: listFilterButton
+          !tooltip: tr('Filter')
+          anchors.verticalCenter: searchPokemonEdit.verticalCenter
+          anchors.right: searchPokemonEdit.left
+          margin-right: 10sp
+          icon-source: @FontAwesome-flat-24sp-xf0b0
+          @slot onClick: openPokemonSelectListFilter()
+
+          $checked:
+            !tooltip: tr('Filter\nSome filters have been automatically enabled')
+            icon-color: pallet-green-idle
+          $checked hover:
+            icon-color: pallet-green-hover
+          $checked pressed:
+            icon-color: pallet-green-pressed
+          $checked disabled:
+            icon-color: pallet-green-disabled
+
+        SearchEdit
+          id: searchPokemonEdit
+          width: 200sp
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: parent.right
+          @slot onTextChange: updatePokemonSelectSearch()
+
+        Panel
+          id: automaticFiltersWarning
+          anchors.bottom: listFilterButton.top
+          anchors.horizontalCenter: listFilterButton.horizontalCenter
+          visible: false
+          layout: anchor
+            fit-children: true
+
+          ResizableLabel
+            id: bubble
+            !text: tr('Some automatic filters have been enabled based on your Pokémon')
+            anchors.bottom: bubbleIndicator.verticalCenter
+            anchors.horizontalCenter: parent.horizontalCenter
+            margin-bottom: 2
+            image-source: /assets/images_ui/bubble_base_blue
+            image-border: 8 10
+            text-align: center
+            text-wrap: true
+            text-wrap-width: 300sp
+            text-padding: 8 10
+            phantom-children: true
+
+          UIWidget
+            id: bubbleIndicator
+            size: 16 11
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            image-source: /assets/images_ui/bubble_indicator_blue
+
+      ScrollablePanel
+        id: pokemonsList
+        anchors.top: filterHeader.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 20sp
+        vertical-scrollbar: pokemonsListScrollbar
+        layout: flow
+          align: topLeft
+          spacing: 20sp 20sp
+
+      VerticalScrollBar
+        id: pokemonsListScrollbar
+        anchors.top: pokemonsList.top
+        anchors.bottom: pokemonsList.bottom
+        anchors.right: pokemonsList.right
+        step: 15sp
+
+    Panel
+      id: customizePokemon
+      anchors.top: duelInfo.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 25sp
+      layout: anchor
+        fit-horizontal-children: true
+
+      Panel
+        id: emptyPokemonDetails
+        anchors.fill: pokemonDetails
+        padding: 20sp
+        image-source: images/bw_rectangle_border
+        image-border: 3
+
+        ItalicLabel
+          !text: tr('Right-click any Pokémon to view its details')
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.left: parent.left
+          anchors.right: parent.right
+          text-vertical-auto-resize: true
+          text-wrap: true
+          text-align: center
+
+      Panel
+        id: pokemonDetails
+        size: 265sp 290sp
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        padding: 20sp
+        image-source: images/blue_rectangle_border
+        image-border: 3
+
+        Panel
+          id: backgroundGlow
+          anchors.fill: parent
+          image-source: images/blue_background_fading
+          image-size: 265sp 145sp
+          image-offset-y: 20sp
+          image-align: bottom
+
+        Label.h5
+          id: name
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: elements.left
+          font-style: bold
+          font-auto-resize: true
+          text-align: left
+
+        ResizableLabel
+          id: pokedexId
+          anchors.top: name.bottom
+          anchors.left: name.left
+          font-style: bold
+
+        ResizableLabel
+          id: tier
+          anchors.top: pokedexId.bottom
+          anchors.left: pokedexId.left
+          margin-top: 5sp
+
+        Panel
+          id: clans
+          width: 23sp
+          anchors.top: tier.bottom
+          anchors.left: tier.left
+          margin-top: 10sp
+          layout: verticalBox
+            fit-children: true
+            spacing: 2sp
+
+          $hidden:
+            margin-top: 0
+
+        ImageFixed
+          id: pokemonImage
+          size: 128sp 128sp
+          anchors.centerIn: parent
+
+        IconButton
+          id: transformButton
+          anchors.fill: pokemonImage
+          icon-source: @FontAwesome-regular-64sp-xf021
+          icon-color: #6666
+          @slot onClick: onClickTransformCustomizingPokemon()
+
+        Panel
+          id: elements
+          width: 23sp
+          anchors.top: parent.top
+          anchors.right: parent.right
+          layout: verticalBox
+            fit-children: true
+            spacing: 2sp
+
+        Panel
+          id: flags
+          width: 23sp
+          anchors.top: elements.bottom
+          anchors.right: elements.right
+          margin-top: 20sp
+          layout: verticalBox
+            fit-children: true
+            spacing: 2sp
+
+          $hidden:
+            margin-top: 0
+
+        Panel
+          id: roles
+          width: 23sp
+          anchors.top: flags.bottom
+          anchors.right: flags.right
+          margin-top: 20sp
+          layout: verticalBox
+            fit-children: true
+            spacing: 2sp
+
+          $hidden:
+            margin-top: 0
+
+        Panel
+          id: heldsX
+          anchors.top: pokemonImage.bottom
+          anchors.bottom: parent.bottom
+          anchors.right: parent.horizontalCenter
+          layout: horizontalBox
+            align: center
+            fit-children: true
+            fixed-children: true
+          @field slot: 'x'
+          @slot onChildFocusChange: function(...) onChildFocusChangeHeldPanel(...) end
+
+          PokemonHeldSelectButton
+            id: active
+            @field heldSlot: 'active'
+
+          PokemonHeldSelectButton
+            id: inactive
+            @field heldSlot: 'inactive'
+
+        Panel
+          id: heldsY
+          anchors.top: heldsX.top
+          anchors.bottom: heldsX.bottom
+          anchors.left: parent.horizontalCenter
+          layout: horizontalBox
+            align: center
+            fit-children: true
+            fixed-children: true
+          @field slot: 'y'
+          @slot onChildFocusChange: function(...) onChildFocusChangeHeldPanel(...) end
+
+          PokemonHeldSelectButton
+            id: active
+            on: true
+            @field heldSlot: 'active'
+
+          PokemonHeldSelectButton
+            id: inactive
+            on: true
+            @field heldSlot: 'inactive'
+
+      HandButton
+        id: legacySelectionButton
+        !text: tr('Choose Team Manually')
+        anchors.top: pokemonDetails.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 15sp
+        text-auto-resize: true
+        @slot onClick: onClickChooseTeamManually(self)
+
+        $checked:
+          !text: tr('Enable Pokémon Selection')

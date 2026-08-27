@@ -1,0 +1,217 @@
+CheckBox < UICheckBox.hover-hand.sound-click-03
+  size: 32sp 31sp
+  text-horizontal-auto-resize: true
+  text-padding-left: 36sp
+  text-align: left
+  color: text-light-idle
+  font-family: Lato
+  font-style: normal
+  font-size: 0.9em
+
+  @forward-state hover
+  @forward-state checked
+
+  $disabled:
+    color: pallet-disabled
+  $hover:
+    font-style: regularglowed
+    color: text-light-hover
+  @transition color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 31sp 30sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    background-color: black
+    phantom: true
+    border-width: 1sp
+    border-color: pallet-disabled
+
+    $checked:
+      border-color: #406bf9
+    $hover !checked:
+      border-color: pallet-hover
+    $hover checked:
+      border-color: pallet-blue-hover
+    $checked disabled:
+      border-color: pallet-blue-disabled
+    @transition border-color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 32sp 31sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    phantom: true
+    icon-source: /assets/images_ui/check
+    icon-color: alpha
+    icon-align: topRight
+    icon-size-unit: sp
+
+    $checked:
+      icon-color: white
+    $checked disabled:
+      icon-color: pallet-disabled
+    @transition icon-color: 0.2s cubic ease-out
+
+SwitchButton < UIWidget
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  margin-left: 0
+  image-color: pallet-idle
+  phantom: true
+
+  $hover:
+    image-color: pallet-hover
+  $disabled:
+    image-color: pallet-disabled
+  @transition margin-left: 200ms cubic ease-out
+  @transition image-color: 200ms cubic ease-out
+
+SwitchBase < UICheckBox.hover-hand.sound-click-03
+  image-align: center
+  @forward-state hover
+  @forward-state checked
+  @forward-state disabled
+
+  $disabled:
+    image-color: pallet-disabled
+  $checked-in:
+    @transition image-source: 25ms,1ms cubic ease-out
+  $checked-out:
+    @transition image-source: 50ms,1ms cubic ease-out
+
+Switch < SwitchBase
+  size: 33sp 30sp
+  image-source: /assets/images_ui/switch_off
+  image-size: 33sp 16sp
+
+  $checked:
+    image-source: /assets/images_ui/switch_on
+
+  SwitchButton
+    size: 22sp 22sp
+    image-source: /assets/images_ui/switch_button_blue
+
+    $checked:
+      margin-left: 11sp
+
+BigSwitch < SwitchBase
+  size: 48sp 44sp
+  image-source: /assets/images_ui/switch_off_big
+  image-size: 48sp 24sp
+
+  $checked:
+    image-source: /assets/images_ui/switch_on_big
+
+  SwitchButton
+    size: 32sp 32sp
+    image-source: /assets/images_ui/switch_button_blue_big
+
+    $checked:
+      margin-left: 16sp
+
+SmallCheckBox < UICheckBox.hover-hand.sound-click-03
+  size: 16sp 15sp
+  text-horizontal-auto-resize: true
+  text-padding-left: 18sp
+  text-align: left
+  color: text-light-idle
+  font-family: Lato
+  font-style: normal
+  font-size: 0.9em
+
+  @forward-state hover
+  @forward-state checked
+
+  $disabled:
+    color: pallet-disabled
+  $hover:
+    font-style: regularglowed
+    color: text-light-hover
+  @transition color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 15sp 14sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    background-color: black
+    phantom: true
+    border-width: 1sp
+    border-color: pallet-disabled
+
+    $checked:
+      border-color: #406bf9
+    $hover !checked:
+      border-color: pallet-hover
+    $hover checked:
+      border-color: pallet-blue-hover
+    $checked disabled:
+      border-color: pallet-blue-disabled
+    @transition border-color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 16sp 15sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    phantom: true
+    icon-source: /assets/images_ui/check
+    icon-color: alpha
+    icon-align: topRight
+    icon-size: 16sp 15sp
+
+    $checked:
+      icon-color: white
+    $checked disabled:
+      icon-color: pallet-disabled
+    @transition icon-color: 0.2s cubic ease-out
+
+CheckBoxME < UICheckBox.hover-hand.sound-click-03
+  height: 2em
+  color: white
+  font-size: 1em
+  text-align: left
+  text-padding-left: 2.5em
+
+  $disabled:
+    color: pallet-disabled
+  @transition color: 0.2s cubic ease-out
+  @forward-state checked
+  @forward-state disabled
+
+  UIWidget.phantom
+    size: 2em 2em
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-border-radius: 0.5em
+    background-color: background-me-idle
+    font-size: 1.1em
+    icon-source: @FontAwesome-flat-22sp-xf00c
+    icon-align: center
+    icon-color: alpha
+
+    $checked:
+      icon-color: pallet-blue-idle
+    $disabled:
+      background-color: background-me-disabled
+
+CircleCheckBox < UICheckBox.hover-hand.sound-click-03
+  size: 32sp 32sp
+  text-horizontal-auto-resize: true
+  text-padding-left: 32sp
+  text-align: left
+  color: text-light-idle
+  image-size: 26sp 26sp
+  image-source: /assets/images_ui/elipse_black_small
+  image-color: pallet-idle
+  image-align: left
+
+  $checked:
+    image-source: /assets/images_ui/elipse_blue
+  $disabled:
+    color: pallet-disabled
+    image-color: pallet-disabled
+  $hover:
+    font-style: regularglowed
+    color: text-light-hover
+    image-color: pallet-hover
+  @transition color: 0.2s cubic ease-out

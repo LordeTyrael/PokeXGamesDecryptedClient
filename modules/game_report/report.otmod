@@ -1,0 +1,7 @@
+Module
+  name: game_report
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_console, game_notification ]
+  scripts: [ report ]
+  @onLoad: init()
+  @onUnload: terminate()

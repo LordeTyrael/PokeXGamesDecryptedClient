@@ -1,0 +1,6 @@
+Module
+  name: menu_createaccount
+  sandboxed: true
+  scripts: [ menu_createaccount ]
+  @onLoad: init()
+  @onUnload: terminate()

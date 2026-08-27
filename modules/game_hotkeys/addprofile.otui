@@ -1,0 +1,54 @@
+ProfilesAddWindow < MainWindowHeadless
+  id: addProfileWindow
+  !text: tr('Add new Profile')
+  width: 330sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEnter: addProfile()  return true
+  @slot onEscape: hideAddProfileWindow()
+
+  LineEdit
+    id: name
+    @bind self: e_addProfileNameEdit
+    !placeholder: tr('Profile name') .. '...'
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 15
+
+  ResizableLabel
+    id: copyProfileLabel
+    !text: tr('Preset')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 15sp
+
+  ComboBox
+    id: copyProfileCombo
+    @bind self: e_addProfileCombo
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 5sp
+    icon-source: @FontAwesome-blackglowed-1.5em-xf1de
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1.5em-xf1de
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr('Ok')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 15sp
+    margin-right: 8sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 8sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

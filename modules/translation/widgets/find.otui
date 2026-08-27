@@ -1,0 +1,215 @@
+FindHtml < HtmlLabel
+  font-size: 1em
+  text-wrap: true
+
+FindTable < FlatPanel
+  __class: UITable
+  padding: 1sp
+  margin: 6sp
+  layout: verticalBox
+    align: top
+
+FindTableData < UIScrollArea
+  margin-top: 24sp
+  auto-focus: none
+  padding-left: 2sp
+  padding-right: 2sp
+  layout: verticalBox
+    align: top
+
+FindTableRow < UITableRow
+  layout: horizontalBox
+    align: left
+  height: 20sp
+  text-wrap: true
+  focusable: true
+  background-color: alpha
+  color: #aaaaaa
+  visible: true
+
+  $!on:
+    height: 0
+
+  $alternate:
+    background-color: #000000A8
+
+  $focus:
+    background-color: #ffffff22
+    color: white
+
+FindTableColumn < FindHtml
+  text-padding: 0sp 4sp
+  focusable: false
+  color: #ccc
+  text-align: topLeft
+  background-color: alpha
+  checked: true
+  layout: horizontalBox
+    align: center
+    spacing: 2sp
+
+FindTableHeaderRow < Label
+  layout: horizontalBox
+    align: left
+  focusable: false
+  height: 24sp
+
+FindTableHeaderColumn < TabBarButton
+  __class: UITableHeaderColumn
+  height: 24sp
+  focusable: false
+
+SearchButton < UIButton.hover-hand
+  size: 28sp 16sp
+  icon-color: #aaaaaa
+  @slot onClick: function(self) self:setOn(not self:isOn()) _onSearch(self:getParent()) end
+  $on:
+    icon-color: white
+
+  $hover:
+    icon-color: white
+
+SearchEdit < TextEdit
+  @slot onTextEdit: _onSearch(self)
+  SearchButton
+    id: matchCase
+    anchors.right: next.left
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-rounded-12sp-xf866
+    !tooltip: tr('Match Case')
+
+  SearchButton
+    id: matchWholeWord
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-light-16sp-xe1bf
+    icon-offset-y: 1sp
+    !tooltip: tr('Match Whole Word')
+
+FindWindow < MainWindow
+  id: findWindow
+  size: 1080sp 720sp
+  anchors.centerIn: parent
+  background-color: #000000dd
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Find')
+  text-align: top
+  @slotRet onEscape true: toggleFindWindow()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+    @bind self: e_findWindowPanel
+    padding: 40sp 15sp 15sp 15sp
+    text:
+    on: true
+
+    $changed:
+      !text: tr('No language selected')
+
+    $on !changed:
+      !text :tr('Nothing filtered')
+
+    SearchEdit
+      id: searchPhraseEdit
+      @bind self: e_searchPhraseEdit
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !placeholder: tr('Search for a phrase')
+
+    SearchEdit
+      id: searchTranslatedEdit
+      @bind self: e_searchTranslatedEdit
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !placeholder: tr('Search for a translated phrase')
+      margin-top: 6sp
+
+    TextEdit
+      id: replaceTranslatedEdit
+      @bind self: e_replaceTranslatedEdit
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: next.left
+      !placeholder: tr('Replace translated')
+      margin-top: 6sp
+      margin-right: 6sp
+      enabled: false
+
+    Button
+      width: 64sp
+      margin-top: 4sp
+      id: replaceButton
+      @bind self: e_replaceTranslatedButton
+      anchors.top: searchTranslatedEdit.bottom
+      anchors.right: parent.right
+      !text: tr('Replace')
+      enabled: false
+
+      @slot onClick: _onReplace()
+
+    UIWidget
+      id: iconError
+      @bind self: e_replaceErrorIcon
+      size: 24sp 24sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-top: -12sp
+      margin-left: 4sp
+      icon-source: @FontAwesome-rounded-20sp-xf4a5
+      icon-color: #ff7a5d
+      opacity: 0.0
+
+      $changed:
+        opacity: 1.0
+
+    FindTable
+      id: table
+      @bind self: e_findTable
+      anchors.top: replaceTranslatedEdit.bottom
+      anchors.left: parent.left
+      anchors.right: tableScrollBar.left
+      anchors.bottom: tableScrollBar.bottom
+      phantom: false
+      margin-top: 6
+
+    VerticalScrollBar
+      id: tableScrollBar
+      anchors.top: replaceTranslatedEdit.bottom
+      anchors.right: parent.right
+      anchors.bottom: refreshButton.top
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    FindTableData
+      id: tableContainer
+      @bind self: e_findTableContainer
+      vertical-scrollbar: tableScrollBar
+      anchors.fill: table
+
+    Label
+      @bind self: e_findItemsLabel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      text-auto-resize: true
+      visible: false
+
+    Button
+      id: refreshButton
+      @bind self: e_refreshFindButton
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      !text: tr('Refresh')
+      enabled: false
+
+      @slot onClick: refreshFind()
+

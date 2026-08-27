@@ -1,0 +1,7 @@
+Module
+  name: game_pokedex
+  sandboxed: true
+  dependencies: [ menu_game, game_minimap, uikit ]
+  scripts: [ const, pokedex ]
+  @onLoad: init()
+  @onUnload: terminate()

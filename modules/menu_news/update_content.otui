@@ -1,0 +1,32 @@
+UpdateContentPanel < UIWindow
+  id: updateContent
+  anchors.fill: parent
+  background-color: #0006
+  visible: false
+  @slot onEscape: hideUpdateContent()
+
+  ImageButton
+    id: image
+    size: 900sp 450sp
+    anchors.centerIn: parent
+    image-aspect-ratio: keep
+    focusable: false
+    @slot onClick: g_platform.openUrl(self.postLink)
+
+  CloseButton
+    id: closeButton
+    anchors.top: image.top
+    anchors.right: image.right
+    margin-top: 15sp
+    margin-right: 15sp
+    @slot onClick: emit(self:getParent(), 'onEscape', true)
+
+  CheckBox
+    id: dontShowAgainCheckBox
+    !text: tr('Don\'t show again')
+    anchors.top: image.bottom
+    anchors.right: image.right
+    margin-top: 15sp
+    margin-right: 15sp
+    focusable: false
+    @slot onClickCheck: onClickDontShowAgain(self)

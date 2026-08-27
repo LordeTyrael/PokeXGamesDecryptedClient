@@ -1,0 +1,32 @@
+Module
+  name: stdlib
+  description: Contains additional lua utilities
+
+  @onLoad: |
+    dofile 'const'
+    dofile 'utf8map'
+    dofile 'string'
+    dofile 'table'
+    dofile 'coroutine'
+    dofile 'math'
+    dofile 'util'
+    dofile 'console'
+    dofile 'settings'
+    dofile 'tablehtml'
+    dofile 'underscore'
+    dofile 'validator'
+    dofile 'date'
+    dofile 'types'
+    dofile 'exception'
+    dofile 'protocolhttp'
+    dofile 'observer'
+    dofile 'statemachine'
+    dofile 'iterators'
+    dofile 'guarder'
+    dofile 'sstream'
+    dofile 'message'
+    dofile 'promises'
+    dofile 'diff'
+
+  @onUnload: |
+    coroutine.killall()

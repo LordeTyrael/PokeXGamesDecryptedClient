@@ -1,0 +1,7 @@
+Module
+  name: game_playertrade
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ playertrade ]
+  @onLoad: init()
+  @onUnload: terminate()

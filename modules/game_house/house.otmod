@@ -1,0 +1,7 @@
+Module
+  name: game_house
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, house, house_info, house_interface, house_invite_logs, house_item_logs, house_filters ]
+  @onLoad: init()
+  @onUnload: terminate()

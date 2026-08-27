@@ -1,0 +1,284 @@
+TranslationButton < Button
+  icon-align: left
+  margin-left: 6sp
+  icon-offset-x: 8sp
+  text-offset-x: 15sp
+  font-size: 0.9em
+  icon-color: #ffffff88
+
+  $pressed:
+    icon-offset-x: 8sp
+    text-offset-x: 15sp
+
+TranslationMessageBox < MessageBox
+  __class: UIMessageBox
+  size: 600sp 160sp
+  anchors.centerIn: parent
+  background-color: #000000bb
+  border-width: 1
+  border-color: black
+  text-align: top
+  text-offset-y: 0.375em
+  font-size: 1.5em
+
+TranslationMessageBoxButtonBase < MessageBoxButtonBase
+TranslationMessageBoxButtonMain < MessageBoxButtonMain
+TranslationMessageBoxButton < MessageBoxButton
+
+TranslationWindow < MainWindow
+  id: translationWindow
+  size: 1680sp 960sp
+  anchors.centerIn: parent
+  background-color: #000000bb
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Translator')
+  text-align: top
+  @slotRet onEscape true: toggle()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+
+    Label
+      anchors.top: parent.top
+      anchors.left: parent.left
+      !text: tr('Language') .. ': '
+      margin-left: 6sp
+
+    ComboBox
+      id: languageComboBox
+      @bind self: e_languageComboBox
+      anchors.top: parent.top
+      anchors.left: prev.right
+      enabled: false
+      size: 180sp 24sp
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Rules')
+      icon-source: @FontAwesome-flat-14sp-xf02d
+      @slot onClick: requestRules()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Statistics')
+      icon-source: @FontAwesome-flat-14sp-xf682
+      @slot onClick: _onStatistics()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Options')
+      icon-source: @FontAwesome-flat-14sp-xf013
+      @slot onClick: _onOptions()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Glossary')
+      icon-source: @FontAwesome-flat-14sp-xf02e
+      @slot onClick: toggleFullGlossary()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('History')
+      icon-source: @FontAwesome-flat-14sp-xf1da
+      @slot onClick: toggleHistory()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Find')
+      icon-source: @FontAwesome-flat-14sp-xf002
+      @slot onClick: toggleFindWindow()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Help')
+      icon-source: @FontAwesome-flat-14sp-xf059
+      @slot onClick: toggleHelpWindow()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Errors')
+      icon-source: @FontAwesome-flat-14sp-xf06a
+      @slot onClick: toggleErrorWindow()
+
+    TranslationButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Ignored')
+      icon-source: @FontAwesome-flat-14sp-xe0c2
+      @slot onClick: toggleIgnoredWindow()
+
+    TranslationButton
+      @bind self: e_clearExcludedButton
+      anchors.top: parent.top
+      anchors.left: prev.right
+      !text: tr('Clear Excluded')
+      icon-source: @FontAwesome-flat-14sp-xe5d1
+      margin-left: 6sp
+      @slot onClick: clearExcluded()
+      visible: false
+
+    TranslationButton
+      width: 124sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      !text: tr('Refresh Context')
+      icon-source: @FontAwesome-flat-14sp-xe630
+      margin-right: 4sp
+      @slot onClick: _onRefresh()
+
+    ContextPanel
+      id: leftPanel
+      width: 336
+      anchors.top: languageComboBox.bottom
+      anchors.left: parent.left
+      anchors.bottom: bottomPanel.top
+
+    ResizeBorder
+      anchors.top: languageComboBox.bottom
+      anchors.left: leftPanel.right
+      anchors.bottom: bottomPanel.top
+      bound-widget: leftPanel
+      bound-edge: right
+
+    PhrasesPanel
+      id: centerPanel
+      anchors.top: languageComboBox.bottom
+      anchors.left: leftPanel.right
+      anchors.right: rightPanel.left
+      anchors.bottom: bottomPanel.top
+
+    SourcePanel
+      id: rightPanel
+      @bind self: e_sourcePanel
+      width: 672
+      anchors.top: languageComboBox.bottom
+      anchors.right: parent.right
+      anchors.bottom: bottomPanel.top
+
+    TranslationPanel
+      id: glossarySuggestionPanel
+      @bind self: e_glossarySuggestionPanel
+      width: 672
+      anchors.top: languageComboBox.bottom
+      anchors.right: parent.right
+      anchors.bottom: bottomPanel.top
+      visible: false
+
+      FlatPanel
+        anchors.fill: parent
+        padding: 1sp
+        margin: 6sp
+        text-align: topLeft
+        text-offset-y: 4sp
+
+        TabBarButton
+          id: sourceButton
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 24sp
+          phantom: true
+          focusable: false
+
+          Label
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenter: parent.horizontalCenter
+            !text: tr('Glossary Suggestions')
+            text-align: center
+            text-auto-resize: true
+            color: #bbb
+
+          UIButton.hover-hand
+            id: returnButton
+            size: 32sp 32sp
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            !tooltip: tr('Return')
+            icon-source: @FontAwesome-rounded-16sp-xf060
+            icon-color: #aaaaaa
+            @slot onClick: showGuesses()
+
+        GlossaryTable
+          id: table
+          @bind self: e_glossarySuggestionTable
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: tableScrollBar.left
+          anchors.bottom: tableScrollBar.bottom
+          margin-top: 32sp
+
+        VerticalScrollBar
+          id: tableScrollBar
+          anchors.top: parent.top
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          step: 20sp
+          pixels-scroll: true
+
+          $!on:
+            width: 0
+
+        GlossaryTableData
+          id: tableContainer
+          @bind self: e_glossarySuggestionTableContainer
+          vertical-scrollbar: tableScrollBar
+          anchors.fill: table
+
+    ResizeBorder
+      anchors.top: rightPanel.top
+      anchors.right: rightPanel.left
+      anchors.bottom: bottomPanel.top
+      bound-widget: rightPanel
+      bound-edge: left
+
+    Panel
+      id: bottomPanel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 288
+
+      TranslatorPanel
+        anchors.fill: parent
+        anchors.right: none
+        width: 50%
+
+      GlossaryPanel
+        @bind self: e_glossaryPanel
+        id: glossaryPanel
+        anchors.fill: parent
+        anchors.left: none
+        width: 50%
+        visible: false
+
+      GuessesPanel
+        @bind self: e_guessesPanel
+        anchors.fill: glossaryPanel
+
+      PreviewPanel
+        @bind self: e_previewPanel
+        anchors.fill: parent
+        anchors.left: none
+        width: 50%
+        visible: false
+
+    ResizeBorder
+      anchors.left: leftPanel.left
+      anchors.right: rightPanel.right
+      anchors.bottom: bottomPanel.top
+      bound-widget: bottomPanel
+      bound-edge: top
+

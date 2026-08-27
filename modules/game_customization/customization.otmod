@@ -1,0 +1,7 @@
+Module
+  name: game_customization
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, customization ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,178 @@
+OfferTableRow < LegacyTableRow.hover-on
+  opacity: 1
+  @forward-state on
+
+  $on:
+    color: text-light-focus
+    background-color: text-light-bg-focus
+  $disabled:
+    background-color: table-row-bg-primary
+    opacity: 0.4
+
+OfferTableColumn < LegacyTableColumn
+  @forward-state on
+
+NpcTradeItem < PlainItem
+  anchors.centerIn: parent
+  phantom: true
+
+NpcTradeItemBuy < NpcTradeItem
+  width: 74sp
+  anchors.centerIn: parent
+  phantom: true
+  @forward-state on
+
+  PlainItem.hover-parent-on.hover-hand
+    id: item
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    @field forceLook: true
+
+  FavoriteButton
+    id: favorite
+    !tooltip: tr('Add to your favorites')
+    size: 16sp 16sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 1sp
+    icon-source: @FontAwesome-regularblackrounded-16sp-xf005
+    icon-color: pallet-yellow-idle
+    opacity: 1
+
+    $checked:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-blackrounded-16sp-xf005
+    $hover:
+      icon-color: pallet-yellow-hover
+    $!on !checked:
+      opacity: 1e-12
+    @transition opacity: 0.2s cubic ease-out
+
+NpcTabButton < TabSolidButton
+  size: 148sp 42sp
+  $on:
+    image-source: /assets/images_ui/tabbar_blue
+
+NpcTradeWindow < MainWindow
+  id: npcTradeWindow
+  size: 750sp 620sp
+  visible: false
+  @slot onEnter: if e_searchText:isFocused() then return true end return startFinishTrade()
+  @slot onEscape: function(self, isClick) return _onEscape(isClick) end
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Shop')
+
+  WindowBody
+    id: windowBody
+    @bind self: e_windowBody
+    auto-focus: none
+
+    NpcTabButton
+      id: npcBuyTab
+      !text: tr('Buy')
+      !tooltip: tr("List of items that you're able to buy")
+      anchors.top: parent.top
+      anchors.left: parent.left
+      focusable: false
+      checked: true
+      on: true
+
+    NpcTabButton
+      id: npcSellTab
+      !text: tr('Sell')
+      !tooltip: tr("List of items that you're able to sell")
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 8sp
+      focusable: false
+
+    PlainItem
+      id: currencyItem
+      size: 32sp 32sp
+      anchors.left: parent.left
+      anchors.verticalCenter: tradeButton.verticalCenter
+      item-show-count: false
+      phantom: true
+      $on:
+        item-id: 9290
+        item-count: 25
+
+    Label
+      id: playerMoney
+      height: 24sp
+      anchors.left: currencyItem.right
+      anchors.verticalCenter: currencyItem.verticalCenter
+      margin-left: 3sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      font-size: 0.85em
+      color: text-light-hover
+      phantom: false
+
+    SearchEdit
+      id: searchText
+      @bind self: e_searchText
+      anchors.top: parent.top
+      anchors.right: parent.right
+      max-length: 15
+      @slot onTextChange: updateFilteredItems()
+
+    LegacyTable
+      id: offersTable
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      margin-right: 15sp
+      margin-bottom: 95sp
+      padding: 1sp
+      table-data: offersTableData
+      row-style: OfferTableRow
+      column-style: OfferTableColumn
+      header-column-style: SortableLegacyTableHeaderColumn
+      layout: verticalBox
+        align: top
+
+    LegacyTableData
+      id: offersTableData
+      anchors.fill: offersTable
+      vertical-scrollbar: offersTableScrollBar
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: offersTableScrollBar
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      margin-bottom: -1sp
+      step: 28sp
+      pixels-scroll: true
+
+    PageNavPanel
+      id: pageNavPanel
+      anchors.bottom: next.top
+      anchors.horizontalCenter: offersTable.horizontalCenter
+      margin-bottom: 15sp
+      layout: anchor
+        fit-horizontal-children: true
+      @field onNavCallback: function(page) changePage(page) end
+
+    SquareButton
+      id: quickSellButton
+      !text: tr('Quick Sell')
+      anchors.right: next.left
+      anchors.bottom: parent.bottom
+      margin-right: 14sp
+      visible: false
+      @slot onClick: startQuickSell()
+
+    SquareButton
+      id: tradeButton
+      !text: tr('Buy')
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      @slot onClick: startFinishTrade()

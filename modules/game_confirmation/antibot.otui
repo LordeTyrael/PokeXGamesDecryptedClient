@@ -1,0 +1,65 @@
+AntiBotLabel < Label
+  font-size: 1.4em
+  text-auto-resize: true
+  font-style: rounded
+
+AntiBotConfirmationWindow < MainWindowHeadless
+  height: 128sp
+  anchors.verticalCenter: gameMapPanel.verticalCenter
+  anchors.horizontalCenter: gameMapPanel.horizontalCenter
+  margin-top: 128sp
+  focusable: true
+  visible: false
+  @field onFocusBlurGameMap: true
+  @slot onEscape: sendAndClose(-1)
+
+  layout: anchor
+    fit-horizontal-children: true
+
+  LoadProgressBar
+    id: bar
+    anchors.centerIn: parent
+    size: 350sp 16sp
+    @bind self: e_antiBotProgressBar
+
+  Label
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: prev.top
+    margin-bottom: 10sp
+    layout: anchor
+      fit-children: true
+
+    AntiBotLabel
+      id: pressSpace
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      margin-bottom: 15sp
+      !text: tr("Press Space")
+      @animation opacity: 0.5s -1 alternate 0.1s 2
+        - 1e-1
+        - 1
+
+    AntiBotLabel
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-bottom: 15sp
+      margin-left: 5sp
+      !text: tr("when the bar is in the right place.")
+
+    AntiBotLabel
+      anchors.top: pressSpace.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 5sp
+      font-size: 0.9em
+      @bind self: e_remainingText
+
+  UIWidget
+    size: 32sp 32sp
+    anchors.top: bar.bottom
+    anchors.left: bar.left
+    icon-source: @FontAwesome-rounded-32sp-xf0d8
+    icon-color: white
+    @bind self: e_antiBotArrow
+    @animation icon-offset-y: 200ms -1 alternate
+      - 0sp
+      - 8sp

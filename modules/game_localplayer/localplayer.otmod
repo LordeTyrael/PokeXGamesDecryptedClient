@@ -1,0 +1,7 @@
+Module
+  name: game_localplayer
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, localplayer, effect ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,117 @@
+SourcePanel < TranslationPanel
+  FlatPanel
+    anchors.fill: parent
+    padding: 1sp
+    margin: 6sp
+    background-color: #1e1e1e
+
+    TabBarButton
+      id: sourceButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 24sp
+      phantom: true
+      focusable: false
+
+      Label
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        id: sourceLabel
+        @bind self: e_sourceLabel
+        text: tr('Source')
+        text-align: center
+        text-auto-resize: true
+        color: #bbb
+
+      UIButton
+        id: sourceCopyButton
+        @bind self: e_sourceCopyButton
+        size: 24sp 24sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        !tooltip: tr('Copy to clipboard')
+        icon-source: @FontAwesome-rounded-16sp-xf0ea
+        icon-color: #bbb
+        @slot onClick: function(self) g_window.setClipboardText(e_sourceLabel:getText()) self:on() end
+        cursor: none
+        $hover !disabled !on:
+          cursor: hand
+
+        $on:
+          tooltip:
+          icon-source: @FontAwesome-rounded-16sp-xf00c
+
+    UIScrollArea
+      id: scrollpanel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: scrollbar.left
+      anchors.bottom: scrollbar.bottom
+      vertical-scrollbar: scrollbar
+
+      TranslationHtml
+        id: sourceCode
+        anchors.fill: parent
+        anchors.bottom: none
+        page-vertical-auto-resize: true
+        @bind self: e_sourceCode
+
+      UIItem
+        @bind self: e_itemSource
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        size: 64sp 64sp
+        fixed-item-size: true
+        virtual: true
+        visible: false
+
+      Label
+        @bind self: e_itemTypeLabel
+        anchors.horizontalCenter: prev.horizontalCenter
+        anchors.bottom: prev.top
+        margin: 4sp
+        text-auto-resize: true
+        visible: false
+
+    VerticalScrollBar
+      id: scrollbar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    Button
+      @bind self: e_openSourceButton
+      id: openSourceButton
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      !text: tr('Open In Editor')
+      margin-right: 6sp
+      margin-bottom: 6sp
+      @slot onClick: _onOpenSource()
+      visible: true
+
+    UIWidget
+      @bind self: e_npcWidget
+      anchors.top: scrollpanel.top
+      anchors.right: scrollbar.left
+      size: 64sp 64sp
+      margin: 16sp
+      visible: false
+
+      UICreature
+        id: creature
+        anchors.fill: parent
+        direction: 2
+
+    Label
+      @bind self: e_npcName
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      text-auto-resize: true
+      visible: false

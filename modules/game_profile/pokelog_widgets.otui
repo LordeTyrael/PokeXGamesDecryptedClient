@@ -1,0 +1,491 @@
+RuneWidget < Panel
+  size: 100sp 100sp
+  phantom: false
+  @forward-state checked
+
+  UIWidget.sound-click-02.hover-hand
+    id: circle
+    size: 90sp 90sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: images/bgRune
+    visible: false
+    @transition width: 0.2s cubic
+    @transition height: 0.2s cubic
+    @forward-state hover
+    @forward-state checked
+    @forward-state changed
+    @slot onClick: Pokelog.changeRune(self:getParent())
+
+    $checked:
+      visible: true
+    $hover:
+      width: 100sp
+      height: 100sp
+
+    ImageFixed
+      id: runeImage
+      size: 64sp 64sp
+      anchors.centerIn: parent
+      image-size: 52sp 64sp
+      visible: false
+
+      $changed:
+        visible: true
+
+    PokemonElement.phantom
+      id: elementIcon
+      size: 24sp 24sp
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-bottom: 5sp
+      margin-right: 2sp
+      visible: false
+
+      $changed:
+        visible: true
+
+    UIWidget.phantom
+      id: icon
+      size: 30sp 30sp
+      anchors.centerIn: parent
+      margin-bottom: 2sp
+      icon-source: @FontAwesome-blackrounded-30sp-x2b
+      icon-color: white
+      opacity: 0
+      @transition opacity: 200ms
+
+      $changed:
+        icon-source: @FontAwesome-blackrounded-30sp-xf044
+      $hover:
+        opacity: 1
+
+  IconButton
+    id: buyRuneSlot
+    size: 30sp 30sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 30sp
+    icon-source: @FontAwesome-blackrounded-30sp-x2b
+    icon-color: white
+    visible: true
+    @slot onClick: Pokelog.changeRune(self:getParent())
+
+    $hover:
+      icon-color: pallet-gray-hover
+    $checked:
+      visible: false
+
+ElementChangeWidget < UIWidget.hover-hand.sound-drop-02-click
+  size: 40sp 40sp
+  color: white
+  icon-color: alpha
+  image-color: alpha
+  background-color: alpha
+  opacity: 0.5
+  focusable: false
+  @forward-state focus
+  @forward-state hover
+  @forward-state changed
+
+  $hover:
+    background-color: textlist-row-bg-hover
+  $checked:
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+  $changed:
+    opacity: 1
+    focusable: true
+  @transition background-color: 0.2s cubic ease-out
+
+  PokemonElement.phantom
+    id: elementIcon
+    size: 24sp 24sp
+    anchors.centerIn: parent
+
+  UIWidget.phantom
+    id: locked
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 2sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-12sp-xf023
+    icon-color: white
+    visible: true
+
+    $changed:
+      visible: false
+
+PokelogRuneWidget < UIWidget.hover-hand.sound-drop-02-click
+  size: 95sp 160sp
+  color: white
+  icon-color: alpha
+  image-color: alpha
+  background-color: alpha
+  @custom-state acquired
+  @custom-state activated
+  @forward-state hover
+  @forward-state acquired
+  @forward-state activated
+  @transition background-color: 0.2s cubic ease-out
+
+  $hover !activated:
+    background-color: textlist-row-bg-hover
+  $checked:
+    image-color: pallet-blue-focus
+    image-source: images/panel-border
+    image-border: 9
+
+  ImageFixed
+    id: runeImage
+    size: 90sp 117sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-size: 90sp 117sp
+    opacity: 0.4
+    @custom-state acquired
+    @custom-state activated
+    @transition opacity: 0.4s cubic
+
+    $hover !acquired:
+      opacity: 0.8
+    $hover acquired:
+      opacity: 1
+    $acquired !hover:
+      opacity: 0.8
+    $activated:
+      opacity: 1
+
+  UIWidget.phantom
+    id: locked
+    size: 40sp 40sp
+    anchors.centerIn: runeImage
+    margin-bottom: 2sp
+    icon-source: @FontAwesome-blackrounded-40sp-xf023
+    opacity: 0.5
+    visible: true
+    @custom-state acquired
+    @custom-state activated
+    @transition opacity: 0.4s cubic
+
+    $acquired:
+      visible: false
+    $hover:
+      opacity: 1
+
+  Panel
+    id: panelReset
+    size: 30sp 30sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4sp
+    margin-right: 4sp
+    visible: false
+    @custom-state acquired
+
+    $acquired:
+      visible: true
+
+    IconButton
+      id: reset
+      size: 18sp 18sp
+      !tooltip: tr('Reset rune')
+      anchors.fill: parent
+      icon-source: @FontAwesome-blackrounded-18sp-xf2ea
+      @slot onClick: Pokelog.sendResetRune(self:getParent():getParent())
+
+  Label
+    id: runeName
+    anchors.top: runeImage.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 0
+    font-auto-resize: true
+    text-align: center
+    font-size: 0.9em
+    color: pallet-gray-idle
+    @custom-state acquired
+    @custom-state activated
+    @transition color: 0.4s cubic
+
+    $acquired:
+      margin-top: 12sp
+    $hover:
+      color: white
+    $activated:
+      color: white
+
+  ImageFixed
+    id: costBorder
+    size: 70sp 22px
+    anchors.top: runeName.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 3sp
+    image-source: images/bgRuneCost
+    image-align: left
+    image-repeated: true
+    image-border-left: 12
+    image-border-right: 12
+    opacity: 0.5
+    visible: true
+    @custom-state acquired
+    @custom-state activated
+    @transition opacity: 0.4s cubic
+
+    $hover:
+      opacity: 1
+    $acquired:
+      visible: false
+
+  Label
+    id: cost
+    anchors.centerIn: costBorder
+    text-padding-left: 14sp
+    icon-source: images/pokelogPoints
+    icon-size: 12sp 12sp
+    icon-color: white
+    icon-align: left
+    font-size: 0.8em
+    font-auto-resize: false
+    color: pallet-gray-idle
+    visible: true
+    @custom-state acquired
+    @custom-state activated
+    @transition color: 0.4s cubic
+
+    $hover:
+      color: white
+    $acquired:
+      visible: false
+
+RuneSelectWindow < MainWindowHeadless
+  id: changeRuneWindow
+  size: 650sp 646sp
+  visible: false
+  @slot onEscape: Pokelog.hideRuneChange()
+
+  ResizableLabel
+    id: runesLabel
+    !text: tr('Runes')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font-size: 1.4em
+    font-style: rounded
+
+  ScrollablePanel
+    @bind self: e_runeChangeList
+    id: runeChangeList
+    height: 340sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 35sp
+    margin-right: 30sp
+    focusable: false
+    vertical-scrollbar: runeChangeListScrollBar
+    auto-focus: none
+    layout: flow
+      align: top
+      spacing: 10sp 18sp
+
+  VerticalScrollBar
+    id: runeChangeListScrollBar
+    anchors.top: runeChangeList.top
+    anchors.bottom: runeChangeList.bottom
+    anchors.left: runeChangeList.right
+    margin-left: 5sp
+    step: 4em
+    pixels-scroll: true
+
+  ResizableLabel
+    id: elementsLabel
+    !text: tr('Elements')
+    anchors.top: runeChangeList.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 15sp
+    font-size: 1.4em
+    font-style: rounded
+
+  UIWidget
+    @bind self: e_elementsChangeInfo
+    id: elementsInfo
+    size: 20sp 20sp
+    anchors.verticalCenter: elementsLabel.verticalCenter
+    anchors.left: elementsLabel.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-regularblackrounded-20sp-xf05a
+
+  Panel
+    @bind self: e_elementChangeList
+    id: elementChangeList
+    height: 90sp
+    anchors.top: elementsLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-left: 90sp
+    margin-right: 90sp
+    focusable: false
+    auto-focus: none
+    layout: flow
+      align: top
+      spacing: 5sp 5sp
+
+  BlueSmallButton
+    id: okButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 20sp
+    @slot onClick: Pokelog.sendChangeRune()
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 20sp
+    @slot onClick: Pokelog.hideRuneChange()
+
+TrackerPanel < UIWidget
+  height: 42sp
+  @forward-state on
+
+  $on:
+    opacity: 0.6
+
+  ImageFixed
+    id: pokemonImage
+    size: 40sp 40sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2sp
+
+  TextHandButton
+    id: pokemonName
+    height: 20sp
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: removeTracker.left
+    margin-top: 2sp
+    margin-left: 4sp
+    margin-right: 1sp
+    font-auto-resize: true
+    font-style: rounded
+    text-align: left
+    @slot onClick: Pokelog.openPokelog(nil, self:getParent().pokemonName:lower())
+
+  Label
+    id: killsLabel
+    !tooltip: tr('Kills')
+    anchors.bottom: parent.bottom
+    anchors.left: pokemonImage.right
+    anchors.right: parent.right
+    margin-bottom: 2sp
+    margin-left: 6sp
+    font-style: rounded
+    font-size: 0.8em
+    text-align: left
+    text-padding-left: 16sp
+    color: #888888
+    icon-source: @FontAwesome-regular-12sp-xf71d
+    icon-align: left
+    icon-color: #888888
+    phantom: false
+
+    $changed:
+      color: pallet-green-hover
+      icon-color: pallet-green-hover
+    $on:
+      visible: false
+
+  FavoriteButton
+    id: removeTracker
+    size: 12sp 12sp
+    !tooltip: tr('Remove from your tracker')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-12sp-xf00d
+    icon-color: pallet-red-idle
+    @slot onClick: Pokelog.removeFromTracker(self)
+
+    $hover:
+      icon-color: pallet-red-hover
+    $on:
+      visible: false
+
+  FavoriteButton
+    id: addTracker
+    size: 12sp 12sp
+    !tooltip: tr('Add to your tracker')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-regularblackrounded-12sp-x2b
+    icon-color: pallet-green-idle
+    visible: false
+    @slot onClick: Pokelog.addSuggestion(self:getParent().pokemonName)
+
+    $hover:
+      icon-color: pallet-green-hover
+    $on:
+      visible: true
+
+  TextHandButton
+    id: addToTrackerLabel
+    height: 16sp
+    !text: tr('Add to your tracker')
+    anchors.bottom: parent.bottom
+    anchors.left: pokemonImage.right
+    anchors.right: parent.right
+    margin-bottom: 2sp
+    margin-left: 6sp
+    font-auto-resize: true
+    text-align: left
+    visible: false
+    @slot onClick: Pokelog.addSuggestion(self:getParent().pokemonName)
+
+    $on:
+      visible: true
+
+PokelogTrackerWindow < MDIWindow
+  id: pokelogTrackerWindow
+  savable: true
+  visible: false
+  @slot onClose: Pokelog.onCloseTracker()
+  @slot onOpen: Pokelog.onOpenTracker()
+
+  MDIWindowHeader
+    !text: tr('Pokélog Tracker')
+    icon-source: @FontAwesome-regularblackrounded-20sp-xe0c0
+    icon-size: 20sp 20sp
+
+  MDIWindowBody
+    ScrollablePanel
+      @bind self: e_trackerPanel
+      id: trackerPanel
+      anchors.top: contentsScrollBar.top
+      anchors.bottom: contentsScrollBar.bottom
+      anchors.left: parent.left
+      anchors.right: contentsScrollBar.left
+      margin-right: 2sp
+      vertical-scrollbar: contentsScrollBar
+      layout: verticalBox
+        align: topLeft
+
+    VerticalScrollBar
+      id: contentsScrollBar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin: 1sp 4sp 0sp 4sp
+      step: 28sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0sp

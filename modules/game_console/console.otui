@@ -1,0 +1,452 @@
+ConsoleLabel < UITextEdit
+  *mobile __class: UILabel
+  color: yellow
+  margin: 0sp 4sp
+  text-vertical-auto-resize: true
+  text-wrap: true
+  *!mobile selection-color: #111416
+  *!mobile selection-background-color: #999999
+  *!mobile cursor-visible: false
+  *!mobile editable: false
+  *!mobile draggable: true
+  *!mobile selectable: false
+  focusable: false
+  font-family: Lato
+  font-style: bold
+
+ConsolePreviewLabel < UILabel
+  color: yellow
+  margin: 0sp 4sp
+  text-vertical-auto-resize: true
+  text-wrap: true
+  focusable: false
+  draggable: false
+  phantom: true
+  font-family: Lato
+  font-style: rounded
+  font-size: 1.1em
+
+//ConsolePhantomLabel < UILabel
+//  height: 14sp
+//  color: yellow
+//  text-wrap: true
+//  text-auto-resize: true
+//  selection-color: #111416
+//  selection-background-color: #999999
+
+ConsoleTabBar < MoveableTabBar
+  height: 1.8em
+  phantom: true
+  moveable: true
+  clipping: true
+
+ConsoleTabBarPanel < MoveableTabBarPanel
+  anchors.fill: parent
+  background-color: pallet-a-4-heavy
+  @custom-state legacy
+
+  $legacy:
+    background-color: #070707
+
+  ScrollablePanel
+    id: consoleBuffer
+    anchors.fill: parent
+    margin-right: 12sp
+    vertical-scrollbar: consoleScrollBar
+    layout: verticalBox
+      align: bottom
+      spacing: -1
+    padding: 1sp
+    inverted-scroll: true
+    auto-scroll-maximum: true
+
+  VisibleVerticalScrollBar
+    id: consoleScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 5sp
+    !step: dpunittopixels('1em') + 2
+    pixels-scroll: true
+
+ConsoleTabBarButton < MoveableTabBarButton
+  padding-top: 0
+  padding-bottom: 2sp
+  padding-left: 15sp
+  padding-right: 15sp
+  font-size: 0.9em
+  @custom-state legacy
+  @forward-state focus
+
+  $hover !disabled !focus !legacy:
+    background-color: pallet-a-4-light
+    color: text-light-hover
+  $hover !disabled !focus legacy:
+    background-color: #141414
+    color: text-light-hover
+  $focus !legacy:
+    background-color: pallet-a-4-heavy
+    color: text-highlight-idle
+  $focus legacy:
+    background-color: #070707
+    color: text-highlight-idle
+
+  $on !focus:
+    color: danger-lighter
+
+  UIWidget
+    height: 0.2em
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-source: /assets/images_ui/gheadblue
+    visible: false
+
+    $focus:
+      visible: true
+
+  UIWidget.phantom
+    id: readArea
+    anchors.fill: parent
+
+ChatIconButton < IconButtonFlat
+  size: 22sp 22sp
+
+NavChatIconButton < ChatIconButton
+  $on:
+    icon-color: danger-lighter
+
+ConsoleContentPanel < Panel
+  anchors.fill: parent
+  margin-left: 6sp
+  margin-right: 6sp
+  margin-bottom: 4sp
+  focusable: false
+
+ConsolePreviewPanel < ConsoleContentPanel
+  anchors.fill: parent
+  phantom: true
+  layout: verticalBox
+    align: bottom
+    spacing: -1sp
+
+ConsoleUnreadNotification < UIWidget.phantom
+  *!mobile size: 3.375em 3.375em
+  *mobile size: 6.75em 6.75em
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  *!mobile icon-source: @FontAwesome-blackrounded-0.9em-xf086
+  *mobile icon-source: @FontAwesome-blackrounded-1.8em-xf086
+  icon-color: #fffb
+  image-source: /assets/images_ui/panel_square
+  image-color: #fffb
+  *!mobile image-size: 2em 2em
+  *mobile image-size: 4em 4em
+  opacity: 1
+  *mobile phantom: false
+  *mobile draggable: true
+  *mobile @slot onClick: function(...) return onNotificationClick(...) end
+  *mobile @slot onDragEnter: function(...) return onNotificationDragEnter(...) end
+  *mobile @slot onDragMove: function(...) return onNotificationDragMove(...) end
+  *mobile @slot onDragLeave: function(...) return onNotificationDragLeave(...) end
+
+  $!on:
+    opacity: 0
+  $on-in:
+    @transition opacity: 0.5s cubic ease-out
+  $on-out:
+    @transition opacity: 1ms
+  *mobile $dragging:
+    image-color: #fff8
+  *mobile @transition image-color: 0.2s cubic ease-out
+
+  Label
+    id: count
+    *!mobile !width: math.ceil(dpunittopixels('0.72em')) * 2
+    *!mobile !height: math.ceil(dpunittopixels('0.72em')) * 2
+    *mobile !width: math.ceil(dpunittopixels('1.44em')) * 2
+    *mobile !height: math.ceil(dpunittopixels('1.44em')) * 2
+    anchors.top: parent.top
+    anchors.right: parent.right
+    *!mobile !font-size: math.ceil(dpunittopixels('0.72em'))
+    *mobile !font-size: math.ceil(dpunittopixels('1.44em'))
+    font-style: bold
+    image-source: /assets/images_ui/circle
+    image-color: notification-idle
+    text-align: center
+
+ConsoleTextEditPlaceholder < Placeholder
+  anchors.verticalCenter: parent.verticalCenter
+  color: gray
+  font-size: 0.9em
+  font-style: bold
+
+ConsoleTextEdit < UITextEdit
+  height: 1.5em
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin-right: 6sp
+  margin-left: 6sp
+  margin-bottom: 6sp
+  selection-color: black
+  selection-background-color: white
+  image-source: /assets/images_ui/glineedit
+  image-color: panel-image-idle
+  image-border: 4
+  image-repeated: true
+  font-size: 0.9em
+  font-style: bold
+  text-align: left
+  text-padding-top: 2sp
+  *!mobile text-padding-left: 25sp
+  *mobile text-padding-left: 10sp
+  text-padding-right: 25sp
+  cursor: none
+  border-color: #4C4C96
+  border-width: 0
+  @custom-state legacy
+
+  $hover:
+    cursor: ibeam
+  $legacy !active:
+    image-color: panel-image-inactive
+  $legacy active:
+    border-width: 1sp
+
+ConsolePanel < Panel
+  id: consolePanel
+  anchors.fill: parent
+  padding: 15
+  image-source: /assets/images_ui/mainwindow
+  image-clip: 0 14 336 186
+  image-border: 5
+  image-color: panel-image-idle
+  @custom-state legacy
+  @forward-state legacy
+
+  $legacy:
+    image-color: #fff4
+    padding: 5
+
+  NavChatIconButton
+    id: prevChannelButton
+    !tooltip: tr('Previous channel') .. ' (Shift+Tab)'
+    icon-source: @FontAwesome-flat-20sp-xf104
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 6sp
+    margin-top: 6sp
+
+  ConsoleTabBar
+    id: consoleTabBar
+    anchors.left: prev.right
+    anchors.top: prev.top
+    anchors.right: next.left
+    margin-left: 5sp
+    margin-right: 5sp
+    @custom-state legacy
+    @forward-state legacy
+
+  NavChatIconButton
+    id: nextChannelButton
+    !tooltip: tr('Next channel') .. ' (Tab)'
+    icon-source: @FontAwesome-flat-20sp-xf105
+    anchors.right: next.left
+    anchors.top: parent.top
+    margin-right: 5sp
+    margin-top: 6sp
+
+  ChatIconButton
+    id: closeChannelButton
+    !tooltip: tr('Close this channel') .. ' (Ctrl+E)'
+    icon-source: @FontAwesome-flat-20sp-xf00d
+    anchors.right: next.left
+    anchors.top: parent.top
+    enabled: false
+    margin-right: 5sp
+    margin-top: 6sp
+    @slot onClick: removeCurrentTab()
+
+  ChatIconButton
+    id: clearChannelButton
+    !tooltip: tr('Clear current message window')
+    icon-source: @FontAwesome-flat-16sp-xf1fc
+    anchors.right: next.left
+    anchors.top: parent.top
+    margin-right: 6sp
+    margin-top: 6sp
+    @slot onClick: |
+      local consoleTabBar = self:getParent():getChildById('consoleTabBar')
+      clearChannel(consoleTabBar)
+
+  ChatIconButton
+    id: channelsButton
+    !tooltip: tr('Open new channel')
+    icon-source: @FontAwesome-flat-14sp-xf2b6
+    anchors.right: next.left
+    anchors.top: parent.top
+    margin-right: 5sp
+    margin-top: 6sp
+    @slot onClick: g_game.requestChannels()
+
+  ChatIconButton
+    id: ignoreButton
+    !tooltip: tr('Ignore players')
+    icon-source: @FontAwesome-flat-18sp-xf05e
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 5sp
+    margin-top: 6sp
+    @slot onClick: onClickIgnoreButton()
+
+  ConsoleContentPanel
+    id: consoleContentPanel
+    anchors.top: consoleTabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: consoleTextEdit.top
+    @custom-state legacy
+    @forward-state legacy
+
+  TabButton
+    id: sayModeButton
+    icon-source: /assets/images_ui/game/console/say
+    !tooltip: tr('Adjust volume')
+    visible: false
+    @field sayMode: 2
+    size: 20sp 20sp
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 6sp
+    margin-bottom: 6sp
+    @slot onClick: sayModeChange()
+
+  ConsoleTextEdit
+    id: consoleTextEdit
+    max-length: 255
+    !placeholder: tr('Type a message...')
+    *mobile @slot onEnter: sendCurrentMessage()
+
+  UIButton.hover-hand
+    id: chatAlwaysActiveButton
+    size: 16sp 1em
+    anchors.verticalCenter: consoleTextEdit.verticalCenter
+    anchors.left: consoleTextEdit.left
+    margin-left: 5sp
+    !tooltip: tr('Keep chat always active')
+    icon-source: @FontAwesome-flat-16sp-xf09c
+    icon-color: text-light-inactive
+    *mobile visible: false
+    @slot onClick: toggleChatAlwaysActive()
+
+    $hover:
+      icon-color: text-light-hover
+    $on:
+      icon-source: @FontAwesome-flat-16sp-xf023
+
+  UIButton.hover-hand
+    id: emoticonPopupButton
+    size: 16sp 1em
+    anchors.verticalCenter: consoleTextEdit.verticalCenter
+    anchors.right: consoleTextEdit.right
+    margin-right: 5sp
+    icon-source: @FontAwesome-regular-16sp-xf118
+    icon-color: text-light-inactive
+    @bind self: e_emoticonButton
+    @slot onClick: toggleEmoticonPopup()
+
+    $hover:
+      icon-color: text-light-hover
+
+ConsoleWindow < UIWindow
+  id: consoleWindow
+  size: 750sp 200sp
+  minimum-size: 500sp 200sp
+  free-position: true
+  margin: 1
+  z-index: 2
+  @slot onEscape: setActive(false)
+
+  ResizeBorder
+    id: topResizeBorder
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !minimum: dpunittopixels('200sp')
+    !maximum: dpunittopixels('1080sp')
+    bound-widget: parent
+    bound-edge: top
+    z-index: 1
+
+  ResizeBorder
+    id: leftResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    !minimum: dpunittopixels('500sp')
+    !maximum: dpunittopixels('1920sp')
+    bound-widget: parent
+    bound-edge: left
+    z-index: 1
+
+  ResizeBorder
+    id: bottomResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !minimum: dpunittopixels('200sp')
+    !maximum: dpunittopixels('1080sp')
+    bound-widget: parent
+    bound-edge: bottom
+    z-index: 1
+
+  ResizeBorder
+    id: rightResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    !minimum: dpunittopixels('500sp')
+    !maximum: dpunittopixels('1920sp')
+    bound-widget: parent
+    bound-edge: right
+    z-index: 1
+
+  CombinedResizeBorder
+    id: topLeftResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    bound-vertical-border: topResizeBorder
+    bound-horizontal-border: leftResizeBorder
+    z-index: 1
+
+  CombinedResizeBorder
+    id: topRightResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    bound-vertical-border: topResizeBorder
+    bound-horizontal-border: rightResizeBorder
+    z-index: 1
+
+  CombinedResizeBorder
+    id: bottomRightResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: rightResizeBorder
+    z-index: 1
+
+  CombinedResizeBorder
+    id: bottomLeftResizeBorder
+    *mobile size: 12sp 12sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: leftResizeBorder
+    z-index: 1

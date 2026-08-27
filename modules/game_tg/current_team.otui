@@ -1,0 +1,571 @@
+PokemonHeldItem < PlainItem.hover-parent-on
+  size: 29sp 32sp
+  padding-right: 1sp
+  @field hideLook: true
+
+OffClanPlaceHolder < UIWidget
+  size: 90sp 90sp
+  @slot onFirstDraw: onOffClanWidgetFirstDraw(self)
+  @slot onClick: selectOffClan(self)
+
+OffClanWidget < HandButton.hover-on
+  size: 90sp 90sp
+  @forward-state on
+  @forward-state pressed
+
+  ImageFixed
+    id: pokemon
+    height: 70sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-color: pallet-idle
+    image-size: 64sp 64sp
+
+    $on:
+      image-color: pallet-hover
+    $pressed:
+      image-color: pallet-pressed
+
+  Label
+    id: name
+    height: 20sp
+    anchors.top: pokemon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    color: pallet-idle
+    font-style: glowed
+    font-auto-resize: true
+    text-align: center
+
+    $on:
+      color: pallet-hover
+    $pressed:
+      color: pallet-pressed
+
+ChangeOffClanPanel < UIWindow
+  id: changeOffClan
+  anchors.centerIn: parent
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: cleanChangeOffClanAndBackground()
+  @slot onEnter: cleanChangeOffClanAndBackground()
+
+  FlatPanel
+    id: main
+    size: 810sp 500sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    phantom: false
+    @forward-state checked
+    @forward-state on
+
+    ResizableLabel
+      id: title
+      !text: tr('Choose your Pokémon')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15sp
+      color: table-header-text-idle
+
+    ComboBox
+      id: clansBox
+      width: 230sp
+      anchors.verticalCenter: title.verticalCenter
+      anchors.left: parent.left
+      margin-left: 5sp
+      @slot onOptionEdit: updateOffClanList()
+
+    SearchEdit
+      id: searchEdit
+      width: 25%
+      anchors.verticalCenter: title.verticalCenter
+      anchors.right: parent.right
+      margin-right: 5sp
+      @slot onTextChange: updateOffClanList()
+
+    ScrollablePanel
+      id: content
+      anchors.top: clansBox.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: cancelChange.top
+      margin: 20sp 10sp 20sp 10sp
+      vertical-scrollbar: contentPanelScrollBar
+      layout: flow
+        align: topLeft
+        spacing: 20sp 20sp
+
+    VerticalScrollBar
+      id: contentPanelScrollBar
+      anchors.top: content.top
+      anchors.bottom: content.bottom
+      anchors.left: content.right
+      margin-left: 2sp
+      step: 20sp
+      pixels-scroll: true
+
+    SmallButton
+      id: cancelChange
+      !text: tr('Cancel')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 20sp
+      @slot onClick: cleanChangeOffClanAndBackground()
+
+HeldEditItem < HandButton
+  height: 40sp
+  border-color: alpha
+  border-width: 1sp
+  padding: 2sp 2sp 2sp 2sp
+  @slot onClick: setHeldEditItem(self)
+  @forward-state changed
+
+  $hover:
+    border-color: pallet-blue-hover
+  $pressed:
+    border-color: pallet-blue-pressed
+
+  PlainItem
+    id: item
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    item-color: pallet-idle
+    phantom: true
+
+    $changed:
+      icon-source: @FontAwesome-flat-22sp-xf656
+      icon-color: pallet-disabled
+
+  Label
+    id: name
+    anchors.left: item.right
+    anchors.right: parent.right
+    anchors.verticalCenter: item.verticalCenter
+    margin-left: 5sp
+    font-auto-resize: true
+    phantom: true
+
+HeldButton < HandButton
+  !tooltip: tr('Click to edit held slot')
+  width: 60sp
+  icon-source: @FontAwesome-flat-60sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  enabled: true
+  phantom: false
+  @field baseText: tr('Click to edit held slot')
+  @slot onClick: showHeldsToChoose(self)
+  @custom-state locked
+  @forward-state on
+  @forward-state changed
+  @forward-state hover
+  @forward-state pressed
+  @forward-state locked
+
+  $locked:
+    enabled: false
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('60sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+  TGHeldItem
+    id: heldItem
+    size: 40sp 40sp
+    anchors.centerIn: parent
+    icon-source: @FontAwesome-flat-22sp-xf656
+    icon-color: #4444
+    item-color: pallet-idle
+    phantom: true
+    @custom-state locked
+
+    $changed:
+      icon-color: alpha
+      icon-source:
+    $hover:
+      item-color: pallet-hover
+      icon-color: pallet-hover
+    $pressed:
+      item-color: pallet-pressed
+      icon-color: pallet-pressed
+    $locked:
+      icon-source: @FontAwesome-flat-22sp-xf30d
+      icon-color: #4444
+      item-id: 0
+
+  UIWidget
+    id: heldLetter
+    size: 10sp 10sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 1sp
+    background-color: alpha
+    phantom: true
+    @forward-state on
+
+    UIWidget
+      id: heldLetterIcon
+      size: 20sp 20sp
+      anchors.centerIn: parent
+      icon-source: @FontAwesome-flat-10sp-x58
+      phantom: true
+
+      $on:
+        icon-source: @FontAwesome-flat-10sp-x59
+
+PokemonPlaceholder < UIWidget
+  size: 135sp 140sp
+  @slot onFirstDraw: onPokemonWidgetFirstDraw(self)
+  @slot onClick: selectPokemon(self)
+
+PokemonWidget < HandButton.hover-on
+  size: 135sp 140sp
+  opacity: 0.7
+  @forward-state on
+  @forward-state checked
+
+  $checked:
+    opacity: 1
+  $on:
+    opacity: 1
+
+  UIWidget.hover-parent-on
+    id: tier
+    size: 24sp 24sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    icon-size: 24sp 24sp
+    margin-top: 5sp
+    visible: false
+
+    $hidden:
+      height: 0
+      margin-top: 0
+
+  HandButton.button-transition-icon-color.hover-parent-on
+    id: chooseOffClanButton
+    !tooltip: tr('Change Pokémon')
+    size: 24sp 24sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 5sp
+    icon-source: @FontAwesome-flat-20sp-xf2f1
+    icon-color: pallet-active
+    visible: false
+    @slot onClick: changeOffClan(self)
+
+  UIWidget
+    id: checkedIcon
+    !tooltip: tr('Pokémon selected to edit')
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-20sp-xf058
+    icon-color: pallet-blue-idle
+    visible: false
+
+    $checked:
+      visible: true
+
+  ImageFixed
+    id: pokemon
+    size: 90sp 90sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    image-color: pallet-idle
+    image-size: 76sp 76sp
+
+    $on:
+      image-color: pallet-hover
+    $checked:
+      image-color: pallet-hover
+
+  Label
+    id: name
+    height: 20sp
+    anchors.top: pokemon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    color: pallet-idle
+    font-style: glowed
+    font-auto-resize: true
+    text-align: center
+
+    $on:
+      color: pallet-hover
+    $checked:
+      image-color: pallet-hover
+
+  Panel
+    id: helds
+    anchors.top: name.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 2sp
+    margin-bottom: 2sp
+    layout: horizontalBox
+      align: center
+
+EditPokemonImage < ImageFixed
+  size: 64sp 64sp
+  image-aspect-ratio: keep
+  @forward-state hover
+
+CurrentTeamWindow < Panel
+  anchors.fill: parent
+  padding: 0 50sp 50sp 50sp
+  visible: false
+  @slot onVisibilityChange: function(self, visible) onCurrentTeamVisibilityChange(visible) end
+
+  FlatPanel
+    id: leftPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: rightPanel.left
+    margin-top: 20sp
+    margin-right: 20sp
+
+    TGTitleLabel
+      id: title
+      !text: tr('Pokémon')
+
+    SearchEdit
+      @bind self: e_currentTeamSearchEdit
+      id: searchEdit
+      width: 20%
+      anchors.verticalCenter: title.verticalCenter
+      anchors.right: parent.right
+      margin-right: 5sp
+      @slot onTextChange: onSearchTextChange(self:getText())
+
+    ScrollablePanel
+      @bind self: e_teamContent
+      id: teamContent
+      anchors.top: title.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 30sp 8sp 10sp 8sp
+      vertical-scrollbar: teamContentScroll
+      layout: flow
+        align: topLeft
+        spacing: 20sp 20sp
+
+    VerticalScrollBar
+      @bind self: e_teamContentScroll
+      id: teamContentScroll
+      anchors.top: teamContent.top
+      anchors.left: teamContent.right
+      anchors.bottom: teamContent.bottom
+      step: 53sp
+
+  FlatPanel
+    id: rightPanel
+    !text: tr('Select a Pokémon to edit')
+    size: 500sp 400sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 20sp
+    font-style: italic
+    @forward-state changed
+
+    $changed:
+      !text: ''
+
+    TGTitleLabel
+      id: title
+      !text: tr('Edit')
+
+    UIWidget
+      id: warningDifferentHelds
+      !tooltip: tr('The helds of all selected Pokémon will be swapped to the chosen ones regardless of what they previously had.')
+      size: 32sp 32sp
+      anchors.verticalCenter: title.verticalCenter
+      anchors.left: title.right
+      margin-left: 10sp
+      icon-source: @FontAwesome-flat-20sp-xf06a
+      icon-color: pallet-idle
+      visible: false
+
+      $hover:
+        icon-color: pallet-hover
+
+    ScrollablePanel
+      id: pokemons
+      height: 160sp
+      anchors.top: title.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin: 20sp 20sp 0 10sp
+      visible: false
+      vertical-scrollbar: pokemonsPanelScrollBar
+      layout: flow
+        align: top
+        spacing: 10sp 20sp
+
+      $changed:
+        visible: true
+
+    VerticalScrollBar
+      id: pokemonsPanelScrollBar
+      anchors.top: pokemons.top
+      anchors.bottom: pokemons.bottom
+      anchors.left: pokemons.right
+      margin-left: 2sp
+      step: 20sp
+      pixels-scroll: true
+
+    Label
+      id: activeTitle
+      !text: tr('Active Helds')
+      height: 30sp
+      anchors.top: pokemons.bottom
+      anchors.left: pokemons.left
+      anchors.right: pokemons.horizontalCenter
+      margin: 10sp 10sp 0 10sp
+      color: table-header-text-idle
+      font-size: 1.2em
+      font-auto-resize: true
+      text-align: center
+      visible: false
+
+      $changed:
+        visible: true
+
+    Panel
+      id: activeContent
+      height: 60sp
+      anchors.top: activeTitle.bottom
+      anchors.horizontalCenter: activeTitle.horizontalCenter
+      margin-top: 10sp
+      visible: false
+      layout: horizontalBox
+        align: center
+        spacing: 20sp
+        fit-children: true
+
+      $changed:
+        visible: true
+
+      HeldButton
+        id: active1
+        @field slot: 1
+        @field type: 'active'
+
+      HeldButton
+        id: active2
+        @field slot: 2
+        @field type: 'active'
+        on: true
+
+    Label
+      id: inactiveTitle
+      !text: tr('Inactive Helds')
+      height: 30sp
+      anchors.top: pokemons.bottom
+      anchors.right: pokemons.right
+      anchors.left: pokemons.horizontalCenter
+      margin: 10sp 10sp 0 10sp
+      color: table-header-text-idle
+      font-size: 1.2em
+      font-auto-resize: true
+      text-align: center
+      visible: false
+
+      $changed:
+        visible: true
+
+    Panel
+      id: inactiveContent
+      height: 60sp
+      anchors.top: inactiveTitle.bottom
+      anchors.horizontalCenter: inactiveTitle.horizontalCenter
+      margin-top: 10sp
+      visible: false
+      layout: horizontalBox
+        align: center
+        spacing: 20sp
+        fit-children: true
+
+      $changed:
+        visible: true
+
+      HeldButton
+        id: inactive1
+        @field slot: 1
+        @field type: 'inactive'
+
+      HeldButton
+        id: inactive2
+        @field slot: 2
+        @field type: 'inactive'
+        on: true
+
+  BlueButton
+    @bind self: e_confirmSelectionButton
+    id: confirmButton
+    !text: tr('Confirm')
+    anchors.top: rightPanel.bottom
+    anchors.right: rightPanel.horizontalCenter
+    margin-top: 10sp
+    margin-right: 20sp
+    enabled: false
+    @slot onClick: confirmChangeHelds()
+
+  RedButton
+    @bind self: e_clearSelectionButton
+    id: clearSelection
+    !text: tr('Clear Selection')
+    anchors.top: rightPanel.bottom
+    anchors.left: rightPanel.horizontalCenter
+    margin-top: 10sp
+    margin-left: 20sp
+    enabled: false
+    @slot onClick: askClearSelection()
+
+  FlatPanel
+    id: heldsToChoosePanel
+    anchors.fill: rightPanel
+    visible: false
+
+    TGTitleLabel
+      id: chooseTitle
+      !text: tr('Choose a held')
+
+    ScrollablePanel
+      id: helds
+      anchors.top: chooseTitle.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin: 20sp 20sp 10sp 10sp
+      vertical-scrollbar: heldsPanelScrollBar
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: heldsPanelScrollBar
+      anchors.top: helds.top
+      anchors.bottom: helds.bottom
+      anchors.left: helds.right
+      margin-left: 2sp
+      step: 20sp
+      pixels-scroll: true
+
+  BlueButton
+    @bind self: e_backChooseHeldsButton
+    id: backChooseHeldsButton
+    !text: tr('Back')
+    anchors.top: heldsToChoosePanel.bottom
+    anchors.horizontalCenter: heldsToChoosePanel.horizontalCenter
+    margin-top: 10sp
+    visible: false
+    @slot onClick: hideHeldsToChoose()

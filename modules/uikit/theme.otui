@@ -1,0 +1,386 @@
+
+.hover-hand
+  cursor: none
+  $hover !disabled:
+    cursor: hand
+.flat
+  background-color: panel-bg
+  background-border-radius: 4sp
+  padding: 5sp
+
+.on-fade
+  opacity: 0.0
+  $on:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.visible-fade
+  opacity: 0.0
+  $!hidden:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.focus-fade
+  opacity: 0.0
+  $focus:
+    opacity: 1.0
+  @transition opacity: 0.5s cubic
+
+.on-fade-in
+  opacity: 0.0
+  @transition opacity: 0.5s cubic
+  $on:
+    opacity: 1.0
+  $on-out:
+    @transition opacity: 1ms cubic
+
+Label < UILabel
+  color: white
+  font-size: 1em
+
+Button < UIButton.hover-hand
+  size: 120sp 30sp
+  text-offset: 0sp 1sp
+  //background-border-radius: 4sp
+  font-size: 1em
+  text-align: center
+  opacity: 1
+  color: text-light-idle
+  //background-color: button-idle
+
+  $hover !disabled:
+    //background-color: button-hover
+    color: text-light-hover
+  $pressed:
+    //background-color: button-pressed
+    text-offset: 1sp 2sp
+    color: text-light-pressed
+  $disabled:
+    opacity: 0.5
+
+  @transition opacity: 0.2s cubic ease-out
+  @transition color: 0.2s cubic ease-out
+  //@transition background-color: 0.2s cubic ease-out
+
+IconButtonFlat < IconButton
+  @transition background-color: 0.2s cubic ease-out
+
+TabBarButton < UIButton
+  focusable: true
+  size: 140sp 30sp
+  text-offset: 0sp 1sp
+  background-border-radius: 4sp
+  font-size: 1em
+  text-align: center
+  opacity: 1
+  color: text-light-idle
+  background-color: button-idle
+  cursor: none
+
+  $hover !disabled !focus:
+    background-color: button-hover
+    color: text-light-hover
+    cursor: hand
+  $focus:
+    background-color: button-focus
+    color: text-light-focus
+  $disabled:
+    opacity: 0.5
+
+  @transition opacity: 0.2s cubic ease-out
+  @transition color: 0.2s cubic ease-out
+  @transition background-color: 0.2s cubic ease-out
+
+CategoryTabBarButton < UIButton.hover-hand.sound-click-02.h5
+  color: text-dark-idle
+  focusable: true
+  icon-source: @FontAwesome-flat-16sp-xf35d
+  icon-align: right
+  icon-color: alpha
+  icon-offset-x: -10sp
+  text-align: topLeft
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state hover
+  @forward-state focus
+
+  $focus:
+    color: text-light-hover
+    font-size: 1.5em
+    font-style: normal
+  $hover:
+    color: text-light-hover
+  $on hover:
+    icon-color: white
+
+  @transition font-size: 0.2s cubic ease-out
+
+  UIWidget
+    id: bookmarkColor
+    size: 5sp 1.75em
+    anchors.top: parent.top
+    anchors.right: parent.right
+    background-color: alpha
+
+    $focus:
+      background-color: pallet-blue-focus
+
+    $hover !focus:
+      background-color: pallet-blue-hover
+
+TabBarPanel < Panel
+  focusable: true
+  visible: false
+  $focus:
+    visible: true
+
+TabBar < UITabBar
+  size: 140sp 30sp
+
+TabBarHorizontal < TabBar
+  size: 280sp 30sp
+  layout: horizontalBox
+    align: left
+    spacing: 2sp
+
+TabBarVertical < TabBar
+  size: 140sp 60sp
+  layout: verticalBox
+    align: top
+    spacing: 2sp
+
+MoveableTabBarPanel < TabContent
+
+MoveableTabBarButton < UIButton.sound-click-01.hover-hand
+  focusable: true
+  size: 140sp 30sp
+  font-family: Lato
+  font-style: bold
+  text-align: center
+  opacity: 1
+  color: text-light-idle
+  background-color: alpha
+  cursor: none
+
+  $disabled:
+    opacity: 0.5
+  $dragging:
+    cursor: sizeall
+
+  $on !focus:
+    color: danger-lighter
+
+  @transition opacity: 0.2s cubic ease-out
+  @transition color: 0.2s cubic ease-out
+  @transition background-color: 0.2s cubic ease-out
+
+MoveableTabBar < UITabBar
+  auto-focus: first
+  size: 140sp 30sp
+  layout: horizontalBox
+    align: left
+
+PrimaryButton < Button
+SuccessButton < Button
+  background-color: success
+  $hover !disabled:
+    background-color: success-lighter
+InfoButton < Button
+  background-color: info
+  $hover !disabled:
+    background-color: info-lighter
+WarningButton < Button
+  background-color: warning
+  $hover !disabled:
+    background-color: warning-lighter
+DangerButton < Button
+  background-color: danger
+  $hover !disabled:
+    background-color: danger-lighter
+
+PanelFlat < Panel.flat
+
+ScrollablePanelFlat < UIScrollArea.flat
+
+Window < UIWindow
+  size: 280sp 280sp
+  image-source: /assets/images_ui/mainwindow
+  image-border-top: 19
+  image-border-left: 5
+  image-border-right: 5
+  image-border-bottom: 5
+  text-offset: 0sp 29sp
+  text-align: top
+  opacity: 1
+  padding-top: 29sp
+  padding-left: 22sp
+  padding-right: 22sp
+  padding-bottom: 22sp
+  font-family: Lato
+  font-style: normal
+  font-size: 0.8em
+  cursor: none
+
+  $disabled:
+    color: #aaaaaa88
+
+  $dragging:
+    opacity: 0.8
+    cursor: sizeall
+
+MainWindow < Window
+  anchors.centerIn: parent
+  visible: false
+  @field onFocusBlurGameMap: true
+
+CloseButton < IconButtonBase.sound-button-02-click
+  size: 32sp 32sp
+  icon-color: danger
+  icon-source: @FontAwesome-flat-32sp-xf00d
+
+  $hover !disabled:
+    icon-color: danger-lighter
+  $pressed:
+    icon-color: danger-darker
+
+WindowHeader < UIWidget.h3
+  id: windowHeader
+  height: 56sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  phantom: true
+  focusable: false
+  font-family: Lato
+  text-align: top
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 3sp
+    @slot onClick: emit(self:getParent():getParent(), 'onEscape', true)
+
+  HorizontalSeparator
+    width: 420sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 38sp
+
+SmallWindowHeader < UIWidget.h4
+  id: windowHeader
+  height: 40sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  phantom: true
+  focusable: false
+  text-align: top
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @slot onClick: emit(self:getParent():getParent(), 'onEscape', true)
+
+  HorizontalSeparator
+    width: 70%
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+
+WindowBody < Panel
+  id: windowBody
+  anchors.fill: parent
+  padding: 10sp
+  padding-top: 48sp
+  margin-top: 7sp
+
+TextListLabel < Label
+  background-color: alpha
+  text-offset: 2 0
+  focusable: true
+  phantom: false
+  color: text-light-idle
+  cursor: none
+
+  $hover !focus:
+    cursor: hand
+    color: text-light-hover
+    background-color: #ffffff22
+  $focus:
+    background-color: #ffffff22
+  $alternate !focus !hover:
+    background-color: #ffffff03
+
+RemoveableTextListLabel < Label.hover-on
+  background-color: #ffffff22
+  text-offset: 2sp 0sp
+  focusable: true
+  color: #ffffff
+  phantom: false
+  cursor: hand
+  text-vertical-auto-resize: true
+
+  $!hover !on:
+    background-color: alpha
+    cursor: none
+  $focus:
+    background-color: #ffffff22
+    color: #ffffff
+
+  IconButton.hover-parent-on
+    id: remove
+    size: 18sp 18sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    opacity: 1
+    icon-source: @FontAwesome-flat-18sp-xf00d
+    icon-color: danger
+    !tooltip: tr('Remove')
+    @transition color: 200ms
+
+    $disabled:
+      opacity: 0
+    $!hover !on:
+      opacity: 0
+    $hover on:
+      icon-color: danger-lighter
+
+TextList < ScrollablePanel
+  layout: verticalBox
+    align: top
+  padding: 2sp
+  auto-focus: none
+
+ResizeBorder < UIResizeBorder
+  *!mobile size: 3sp 3sp
+  *mobile size: 9sp 9sp
+  minimum-size: 3 3
+  background-color: text-light-hover
+  *mobile phantom: false
+
+  *mobile $disabled:
+    phantom: true
+  $!on:
+    background-color: alpha
+
+CombinedResizeBorder < UICombinedResizeBorder
+  *!mobile size: 6sp 6sp
+  *mobile size: 9sp 9sp
+  minimum-size: 6 6
+  *mobile phantom: false
+
+  *mobile $disabled:
+    phantom: true
+
+TooltipLabelBordered < TooltipLabel
+  text-padding: 6 8
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #000000f4
+  font-family: Lato
+  font-style: normal
+  text-wrap-width: 30em
+  show-delay: 500

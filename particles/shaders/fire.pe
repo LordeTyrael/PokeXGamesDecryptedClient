@@ -1,0 +1,33 @@
+Particle
+  name: firefogp1
+  duration: 1
+  scale: 0.03
+  min-velocity: 0
+  max-velocity: 0.5
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  texture: /assets/particles/textures/particle_red
+  blend-mode: add
+  color: white
+
+Effect
+  name: fire-effect
+
+  System
+    RectangleEmitter
+      min-position: -2 -1
+      max-position: 2 1
+      burst-rate: 5
+      burst-count: 1
+      particle-type: firefogp1
+    ColorInterpolatorAffector
+      steps:
+        - 0.0 ; #000000
+        - 0.1 ; #ffffff
+        - 0.9 ; #ffffff
+        - 1.0 ; #000000
+    SizeInterpolatorAffector
+      steps:
+        - 0.0 ; 0 0
+        - 0.5 ; 1 1
+        - 1.0 ; 0 0

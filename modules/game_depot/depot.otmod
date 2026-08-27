@@ -1,0 +1,7 @@
+Module
+  name: game_depot
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ depot ]
+  @onLoad: init()
+  @onUnload: terminate()

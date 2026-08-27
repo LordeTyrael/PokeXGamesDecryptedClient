@@ -1,0 +1,190 @@
+OfferRow < Panel
+  background-color: alpha
+  border-width: 1sp
+  border-color: alpha
+  padding-bottom: 3sp
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state focus
+  @forward-state checked
+
+  $focus:
+    background-color: #4444
+    border-color: pallet-blue-focus
+
+  Label
+    id: playerName
+    text-auto-resize: true
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  Panel
+    id: items
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    layout: flow
+      align: top
+      spacing: 2sp 2sp
+      fit-children: true
+
+  Label
+    id: cashLabel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 2sp 4sp 0 4sp
+    font-auto-resize: true
+    text-vertical-auto-resize: true
+    text-padding-right: 1em
+    @field baseText: tr('Cash in this offer: %s')
+    @forward-state on
+
+    $on:
+      color: danger
+    $hidden:
+      height: 0
+      text-vertical-auto-resize: false
+
+    UIWidget
+      id: exactValue
+      width: 1em
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      icon-source: @FontAwesome-regular-1em-xf059
+      icon-color: pallet-gray-idle
+      icon-align: topRight
+      tooltip-delay: 200
+      focusable: false
+      @field warningText: tr('This offer is below the NPC price of your item')
+      @field listedWarningText: tr('This offer is below the price you chose for your item')
+
+      $on:
+        icon-source: @FontAwesome-regular-1em-xf071
+        icon-color: danger
+        *accelerated @animation icon-color: 1s -1 alternate
+          - pallet-gray-idle
+          - danger
+
+  Panel
+    height: 32sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    visible: false
+    layout: horizontalBox
+      spacing: 5sp
+      align: center
+
+    $focus checked:
+      visible: true
+
+    IconButton
+      id: accept
+      size: 20sp 20sp
+      icon-source: @FontAwesome-flat-18sp-xf00c
+      icon-color: success
+      !tooltip: tr('Accept offer')
+      @slot onClick: requestAcceptOffer()
+
+      $hover:
+        icon-color: success-lighter
+      $pressed:
+        icon-color: success-darker
+
+    IconButton
+      id: reject
+      size: 20sp 20sp
+      icon-source: @FontAwesome-flat-18sp-xf00d
+      icon-color: danger
+      !tooltip: tr('Decline offer')
+      @slot onClick: requestDeclineOffer()
+
+      $hover:
+        icon-color: danger-lighter
+      $pressed:
+        icon-color: danger-darker
+
+    IconButton
+      id: ignore
+      size: 20sp 20sp
+      icon-source: @FontAwesome-flat-18sp-xf05e
+      icon-color: danger
+      !tooltip: tr('Ignore player')
+      @slot onClick: ignorePlayerOffers()
+
+      $hover:
+        icon-color: danger-lighter
+      $pressed:
+        icon-color: danger-darker
+
+
+EvaluateOffersWindow < MainWindowHeadless
+  !text: tr('Offers')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: |
+    closeEvaluateOffersWindow()
+    showMarketWindow()
+  @slot onSetup: |
+    self:bindKeyPress('Up', function() self:getChildById('offers'):focusPreviousChild(FocusReason.Keyboard) end)
+    self:bindKeyPress('Down', function() self:getChildById('offers'):focusNextChild(FocusReason.Keyboard) end)
+
+  UIItem
+    id: item
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    focusable: false
+    virtual: true
+
+  ItalicLabel
+    id: name
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    text-wrap: true
+
+  ScrollablePanel
+    id: offers
+    width: 330sp
+    minimum-height: 3em
+    maximum-height: 300sp
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    vertical-scrollbar: scrollBar
+    margin-top: 10sp
+    margin-bottom: 40sp
+    margin-right: 11sp
+    auto-focus: first
+    layout: verticalBox
+      align: topLeft
+      spacing: 4sp
+      fit-children: true
+    @forward-state checked
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: offers.top
+    anchors.bottom: offers.bottom
+    anchors.left: offers.right
+    margin-left: 1sp
+    step: 14sp
+    pixels-scroll: true
+
+  ItalicLabel
+    id: noOffersLabel
+    !text: tr('No offers')
+    anchors.fill: offers
+    text-align: center
+
+  SmallButton
+    id: close
+    !text: tr('Close')
+    anchors.top: offers.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

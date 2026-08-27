@@ -1,0 +1,604 @@
+DailyCatchTabBar < TabBarHorizontal
+  height: 2em
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: horizontalBox
+    spacing: 5sp
+    align: center
+
+DailyCatchTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+DailyCatchTabBarButton < MoveableTabBarButton
+  image-source: images/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+DailyPokeballWidget < UIWidget
+  size: 40sp 30sp
+  icon-align: left
+  icon-size: 40sp 30sp
+  icon-source: /assets/images_ui/pokeball_open
+  opacity: 1
+  phantom: true
+
+  $checked:
+    icon-source: /assets/images_ui/pokeball
+    opacity: 0.6
+
+PokemonWidget < ImageFixed
+  size: 32 32
+  *max-sp-scale=0.87 size: 32sp 32sp
+  *min-sp-scale=1.01 size: 32sp 32sp
+  image-color: #ddd
+  image-align: left
+  font-auto-resize: true
+  text-align: left
+  icon-source: @FontAwesome-blackrounded-1em-xf00c
+  icon-align: topRight
+  icon-color: alpha
+  tooltip-delay: 0
+  phantom: false
+
+  $checked:
+    icon-color: pallet-green-idle
+    opacity: 0.7
+
+  $hover:
+    image-color: #fff
+  @transition image-color: 0.2s cubic
+
+RewardItem < PlainItem
+  @field hideLook: true
+
+DailyCatchPlaceHolder < UIWidget
+  height: 110sp
+  layout: anchor
+  @slot onFirstDraw: onDailyCatchPanelFirstDraw(self)
+
+DailyCatchPanel < Panel
+  layout: anchor
+    fit-children: true
+
+  Label
+    id: dificultyLabel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2sp
+    font-style: baserounded
+    text-auto-resize: true
+    text-align: center
+    color: table-header-text-idle
+
+  FlatPanel
+    id: catchPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    layout: anchor
+      fit-vertical-children: true
+
+    VerticalSeparator
+      id: separator
+      size: 5sp 100sp
+      anchors.left: parent.horizontalGrid-6/7
+      anchors.verticalCenter: parent.verticalCenter
+
+    Panel
+      id: pokemonPanel
+      anchors.left: parent.left
+      anchors.right: separator.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2sp
+      padding-left: 7sp
+      layout: flow
+        align: topLeft
+        fit-children: true
+
+    Panel
+      id: rewardPanel
+      anchors.left: separator.right
+      anchors.right: parent.right
+      anchors.verticalCenter: separator.verticalCenter
+      layout: anchor
+        fit-children: true
+
+      Label
+        !text: tr("Reward")
+        !tooltip: tr("You will always earn this reward when catching a Pokémon of a certain difficulty for the first time in the day.")
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        font-style: baserounded
+        font-size: 0.9em
+        font-auto-resize: true
+        text-align: center
+        color: table-header-text-idle
+        phantom: false
+
+      Panel
+        id: normalRewardPanel
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 2sp
+        layout: flow
+          align: top
+          fit-children: true
+
+      Label
+        id: extraRewardLabel
+        !text: tr("Extra")
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        font-style: baserounded
+        font-size: 0.9em
+        font-auto-resize: true
+        text-align: center
+        color: table-header-text-idle
+        visible: false
+        phantom: false
+
+      Panel
+        id: extraRewardPanel
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 2sp
+        layout: flow
+          align: top
+          fit-children: true
+
+      UIWidget
+        id: starIcon
+        !tooltip: tr('Daily reward is available for this difficulty')
+        size: 1em 1em
+        anchors.top: parent.top
+        anchors.right: parent.right
+        icon-align: center
+        icon-source: @FontAwesome-rounded-1em-xf005
+        icon-color: table-header-text-idle
+        visible: false
+
+PokeballWidget < Panel.h6
+  size: 54sp 20sp
+  image-align: left
+  image-color: white
+  image-offset-x: 1sp
+  !image-width: math.max(dpunittopixels('13sp'), 13)
+  !image-height: math.max(dpunittopixels('13sp'), 13)
+  color: white
+  font-auto-resize: true
+  text-align: left
+  !text-padding-left: math.max(dpunittopixels('13sp'), 13) + dpunittopixels('4sp')
+  opacity: 1
+  @slot onTextChange: function(self, text) self:setEnabled(text ~= '0') end
+
+  $changed:
+    opacity: 0.5
+  $checked:
+    image-offset-x: 0
+    !image-width: math.max(dpunittopixels('14sp'), 14)
+    !image-height: math.max(dpunittopixels('11sp'), 11)
+  $disabled:
+    color: text-light-disabled
+    image-color: pallet-disabled
+  @transition opacity: 0.2s cubic ease-out
+
+PokemonDataLabel < Label
+  text-align: center
+  opacity: 1
+
+  $changed:
+    opacity: 0.5
+  @transition opacity: 0.2s cubic
+
+PokemonDataPlaceholder < UIWidget
+  height: 63sp
+  layout: anchor
+  @slot onFirstDraw: onPokemonDataFirstDraw(self)
+
+PokemonData < Panel.hover-on
+  background-color: table-row-bg-secondary
+  phantom: false
+
+  $alternate:
+    background-color: table-row-bg-primary
+
+  FavoriteButton.hover-parent-on
+    id: dataFavorite
+    !tooltip: tr('Add to your favorites')
+    size: 16sp 16sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 16sp
+    icon-source: @FontAwesome-regularblackrounded-16sp-xf005
+    icon-color: pallet-yellow-idle
+    opacity: 1
+
+    $checked:
+      !tooltip: tr('Remove from your favorites')
+      icon-source: @FontAwesome-blackrounded-16sp-xf005
+    $hover:
+      icon-color: pallet-yellow-hover
+    $!on !checked:
+      opacity: 1e-12
+    @transition opacity: 0.2s cubic ease-out
+
+  PokemonDataLabel
+    id: dataNumber
+    width: 8.5%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    color: text-light-inactive
+    text-align: center
+    text-padding-left: 40sp
+
+  ImageFixed.hover-parent-on
+    id: dataImage
+    size: 48 48
+    *max-sp-scale=0.87 size: 48sp 48sp
+    *min-sp-scale=1.01 size: 48sp 48sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: dataNumber.right
+    margin-left: 10sp
+    phantom: false
+    tooltip-delay: 0
+    image-color: #ddd
+
+    $hover:
+      image-color: #fff
+    @transition image-color: 0.2s cubic
+
+  PokemonDataLabel
+    id: dataName
+    width: 21%
+    anchors.top: parent.top
+    anchors.left: dataNumber.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    text-align: left
+    text-offset-x: 64sp
+
+  Panel
+    id: dataPokeballs
+    width: 63.2%
+    anchors.top: parent.top
+    anchors.left: dataName.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    padding-left: 7sp
+    layout: flow
+      align: topLeft
+    @forward-state changed
+
+  IconButton.hover-hand
+    id: copyIcon
+    !tooltip: tr('Copy used Poké Balls')
+    anchors.fill: prev
+    icon-source: @FontAwesome-flat-30sp-xf0c5
+    icon-align: center
+    icon-color: alpha
+    @slot onClick: copyUsedBalls(self:getParent())
+    @slot onHoverChange: |
+      function(self, hovered)
+        self:getSiblingWidget('dataPokeballs'):setChanged(hovered)
+        self:getParent():setOn(hovered)
+      end
+
+  PokemonDataLabel
+    id: dataTotal
+    width: 7%
+    anchors.top: parent.top
+    anchors.left: dataPokeballs.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    text-align: center
+
+SortButton < LegacyTableHeaderColumn.hover-hand.sound-click-02
+  enabled: true
+
+UsedPokeballsWindow < MainWindow
+  id: pokeballsWindow
+  focusable: true
+  width: 1040sp
+  height: 578sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Catch Management')
+
+  WindowBody
+    id: windowBody
+
+    DailyCatchTabBar
+      id: tabBar
+      content-widget: tabBarContent
+
+      DailyCatchTabBarButton
+        id: dailyCatchButton
+        !text: tr('Daily Catch')
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+      DailyCatchTabBarButton
+        id: updatePokeballs
+        !text: tr('Used Poké Balls')
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+    Panel
+      id: tabBarContent
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      DailyCatchTabBarPanel
+        id: dailyCatchButton
+        anchors.fill: parent
+
+        ScrollablePanel
+          id: borderedPanelDaily
+          anchors.fill: parent
+          margin-bottom: 70sp
+          margin-right: 15sp
+          padding: 9
+          image-color: pallet-blue-focus
+          image-source: images/panel-border
+          image-border: 9
+          vertical-scrollbar: pokemonsScrollBarDailyCatch
+          visible: true
+          focusable: false
+          layout: verticalBox
+            align: topLeft
+            spacing: 20sp
+
+        Label
+          @bind self: e_loadingDailyCatchLabel
+          id: loadingDailyCatchLabel
+          !text: tr('Loading data') .. '...'
+          !height: math.max(dpunittopixels('50sp'), dpunittopixels('2em'))
+          anchors.centerIn: borderedPanelDaily
+          font-size: 1.5em
+          icon-source: @FontAwesome-normal-1.5em-xf110
+          icon-align: left
+          icon-color: text-light-placeholder
+          icon-size: 1.5em 1.5em
+          text-align: right
+          text-horizontal-auto-resize: true
+          text-padding-left: 2em
+          color: text-light-placeholder
+          opacity: 1
+
+        VerticalScrollBar
+          @bind self: e_pokemonsScrollBarDailyCatch
+          id: pokemonsScrollBarDailyCatch
+          anchors.top: borderedPanelDaily.top
+          anchors.bottom: borderedPanelDaily.bottom
+          anchors.right: parent.right
+          margin-bottom: 1sp
+          step: 42sp
+
+          $disabled:
+            image-color: alpha
+
+        SearchEdit
+          @bind self: e_searchEditDailyCatch
+          id: searchEditDailyCatch
+          !placeholder: tr('Pokémon name') .. '...'
+          anchors.top: borderedPanelDaily.bottom
+          anchors.left: parent.left
+          margin-top: 21sp
+          @slot onTextChange: filterDailyCatch()
+
+        UIWidget
+          id: infoIcon
+          size: 32sp 32sp
+          !tooltip: tr('Pokémon that are not on any list are either uncatchable or not included in the daily catch system.')
+          anchors.left: searchEditDailyCatch.right
+          anchors.verticalCenter: searchEditDailyCatch.verticalCenter
+          margin-left: 10sp
+          icon-align: center
+          icon-source: @FontAwesome-blackrounded-1.5em-xf05a
+          icon-color: pallet-idle
+
+          $hover:
+            icon-color: pallet-hover
+
+        Panel
+          id: catchAmountPanel
+          anchors.top: searchEditDailyCatch.top
+          anchors.bottom: searchEditDailyCatch.bottom
+          anchors.left: prev.right
+          margin-left: 20sp
+          phantom: false
+          layout: horizontalBox
+            align: top
+            spacing: 2sp
+            fit-children: true
+
+        UIWidget
+          id: chestIcon
+          size: 40sp 30sp
+          anchors.verticalCenter: catchAmountPanel.verticalCenter
+          anchors.left: catchAmountPanel.right
+          margin-left: 20sp
+          icon-align: center
+          icon-source: /assets/images_ui/game/chest
+          icon-color: table-header-text-idle
+          opacity: 1
+
+          $checked:
+            opacity: 0.6
+
+        Panel
+          id: dailyAmountPanel
+          anchors.top: chestIcon.top
+          anchors.bottom: chestIcon.bottom
+          anchors.left: chestIcon.right
+          margin-left: 10sp
+          phantom: false
+          layout: horizontalBox
+            align: top
+            spacing: 2sp
+            fit-children: true
+
+        CheckBox
+          id: uncaughtCheckBox
+          @bind self: e_uncaughtCheckBox
+          !text: tr("Hide caught Pokémon")
+          !tooltip: tr("When this filter is active, it will only show those Pokémon that you don't have a capture record in your Pokédex yet.")
+          anchors.left: prev.right
+          anchors.verticalCenter: searchEditDailyCatch.verticalCenter
+          margin-left: 20sp
+          @slot onCheckedChange: filterDailyCatch()
+
+      DailyCatchTabBarPanel
+        id: updatePokeballs
+        anchors.fill: parent
+
+        PanelBordered
+          id: borderedPanel
+          anchors.fill: parent
+          margin-bottom: 70sp
+          margin-right: 15sp
+          focusable: false
+
+        Panel
+          id: orderPanel
+          focusable: false
+          height: 28sp
+          anchors.top: borderedPanel.top
+          anchors.left: borderedPanel.left
+          anchors.right: borderedPanel.right
+          margin: 2 2 0 2
+          padding-bottom: 1sp
+          layout: horizontalBox
+            align: left
+
+          SortButton
+            id: orderByNumber
+            text: #
+            text-padding-left: 40sp
+            width: 8.5%
+            @slot onClick: refreshData("id")
+
+          SortButton
+            id: orderByName
+            !text: tr("Name")
+            width: 21%
+            @slot onClick: refreshData("name")
+
+          SortButton
+            id: pokeballsButton
+            !text: tr("Poké Balls")
+            width: 63.2%
+            @slot onClick: refreshData("total")
+
+          SortButton
+            id: orderByTotal
+            !text: tr("Total")
+            width: 7%
+            @slot onClick: refreshData("total")
+
+        TextList
+          id: pokemonsList
+          @bind self: e_pokemonsList
+          anchors.top: orderPanel.bottom
+          anchors.left: orderPanel.left
+          anchors.right: orderPanel.right
+          anchors.bottom: borderedPanel.bottom
+          padding: 0
+          padding-bottom: 3
+          vertical-scrollbar: pokemonsScrollBar
+          layout: verticalBox
+            align: topLeft
+          @field orderType: "id"
+          @field sortOrder: "asc"
+
+        VerticalScrollBar
+          id: pokemonsScrollBar
+          @bind self: e_pokemonsScrollBar
+          anchors.top: prev.top
+          anchors.right: parent.right
+          anchors.bottom: prev.bottom
+          margin: 2sp 0sp 1sp 0sp
+          step: 42sp
+          pixels-scroll: true
+
+          $disabled:
+            image-color: alpha
+
+        Label
+          id: loadingLabel
+          @bind self: e_loadingLabel
+          !text: tr('Loading data') .. '...'
+          !height: math.max(dpunittopixels('50sp'), dpunittopixels('2em'))
+          anchors.centerIn: borderedPanel
+          color: text-light-placeholder
+          font-size: 1.5em
+          icon-source: @FontAwesome-normal-1.5em-xf110
+          icon-align: left
+          icon-color: text-light-placeholder
+          icon-size: 1.5em 1.5em
+          text-align: right
+          text-horizontal-auto-resize: true
+          text-padding-left: 2em
+          opacity: 1
+
+          $changed:
+            !text: tr('No data found.')
+            icon-source: /assets/images_ui/pokeball_icon
+            icon-size: 40sp 40sp
+            text-padding-left: 50sp
+          $!on !changed:
+            opacity: 0
+
+        SearchEdit
+          id: searchEdit
+          @bind self: e_searchEdit
+          !placeholder: tr('Name or number') .. '...'
+          anchors.top: borderedPanel.bottom
+          anchors.left: parent.left
+          margin-top: 21sp
+          @slot onTextChange: onSearchTextChange(self:getText())
+
+        CheckBox
+          id: showAllCheckBox
+          !text: tr("Show all Poké Balls")
+          anchors.verticalCenter: searchEdit.verticalCenter
+          anchors.right: pokemonsList.right
+          checked: true
+          @slot onCheckedChange: onShowAllChecked(self:isChecked())
+
+        PageNavPanel
+          id: pageNavPanel
+          @bind self: e_pageNavPanel
+          height: 2em
+          anchors.verticalCenter: searchEdit.verticalCenter
+          anchors.left: searchEdit.right
+          anchors.right: showAllCheckBox.left
+          focusable: false
+          @field onNavCallback: function(...) _onChangeWindowPage(...) end

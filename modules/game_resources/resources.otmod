@@ -1,0 +1,7 @@
+Module
+  name: game_resources
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, resources ]
+  @onLoad: init()
+  @onUnload: terminate()

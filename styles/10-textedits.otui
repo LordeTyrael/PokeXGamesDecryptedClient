@@ -1,0 +1,108 @@
+@undef LineEdit
+@undef PasswordEdit
+LineEdit < UITextEdit
+  size: 57sp 3em
+  text-align: left
+  text-padding: 0sp 22sp
+  font-size: 0.9em
+  font-family: Lato
+  font-style: normal
+  color: #ffffff
+  selection-color: #ffffff
+  selection-background-color: #035fcf
+  image-source: /assets/images_ui/glineedit
+  image-border: 3
+  image-repeated: true
+  image-color: white
+  border-width: 1
+  border-color: black
+  cursor: none
+
+  $disabled:
+    color: pallet-disabled
+    image-color: pallet-disabled
+  $hover:
+    cursor: ibeam
+  *!mobile $active:
+    border-color: #406bf9
+  $pressed-in !active:
+    @sound ui/button_04
+
+PasswordEdit < LineEdit
+  text-hidden: true
+  *!mobile $active:
+    border-color: black
+
+  BorderBlue
+
+TextEdit < LineEdit
+  text-align: topLeft
+  text-padding-top: 13sp
+  text-padding-bottom: 13sp
+  multiline: true
+  text-wrap: true
+
+PasswordTextEdit < TextEdit
+  text-hidden: true
+
+MultilineTextEdit < TextEdit
+  multiline: true
+
+SearchEdit < LineEdit
+  !placeholder: tr('Search...')
+  size: 280sp 45sp
+  text-padding-left: 45sp
+  icon-size: 24sp 24sp
+  icon-align: left
+  icon-offset: 10sp 0sp
+  icon-source: @FontAwesome-blackglowed-24sp-xf002
+
+LabelEdit < UITextEdit
+  font-family: Lato
+  font-style: normal
+  font-size: 1em
+  selection-color: #ffffff
+  selection-background-color: #035fcf
+  color: pallet-inactive
+  cursor: none
+
+  $hover:
+    color: pallet-hover
+    cursor: ibeam
+  *!mobile $active:
+    color: pallet-focus
+  $pressed-in !active:
+    @sound ui/button_04
+
+LineEditME < UITextEdit
+  size: 114sp 57sp
+  !background-height: dpunittopixels('57sp') - dpunittopixels('2sp') * 2
+  background-width: -1
+  background-offset-x: 6sp
+  background-offset-y: 2sp
+  background-color: background-me-idle
+  color: white
+  cursor: none
+  font-size: 1.1em
+  icon-source: /assets/images_ui/game/header_icon_thin
+  icon-align: left
+  placeholder-opacity: 0.5
+  selection-color: white
+  selection-background-color: #035fcf
+  text-align: left
+  text-padding: 0sp 30sp
+  @slot onGeometryChange: |
+    function(self)
+      local height = self:getHeight()
+      self:setBackgroundHeight(height - self:getBackgroundOffsetY() * 2)
+      self:setIconHeight(height)
+      self:setIconWidth(height / 4)
+    end
+
+  $disabled:
+    color: pallet-disabled
+  $pressed-in !active:
+    @sound ui/button_04
+
+PasswordEditME < LineEditME
+  text-hidden: true

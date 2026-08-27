@@ -1,0 +1,297 @@
+DayFilter < CircleButton
+  size: 26sp 26sp
+  image-color: whiteAlpha
+  text-padding-left: 1sp
+  image-source: /assets/images_ui/circle
+  @slot onClick: clickOnFilter(self)
+
+  $changed:
+    image-color: pallet-disabled
+  $hover:
+    image-color: pallet-blue-hover
+  $checked:
+    image-color: pallet-blue-focus
+  $disabled:
+    image-color: whiteAlpha
+
+ClearFilter < HandButton
+  height: 35sp
+  background-color: alpha
+  @forward-state checked
+  @slot onClick: clearFilter()
+
+  $hover:
+    background-color: pallet-gray-pressed
+
+  UIWidget
+    id: icon
+    size: 16sp 16sp
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-16sp-xe5d1
+    phantom: true
+
+  Label
+    id: name
+    !text: tr('Clear filter')
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: check.left
+    anchors.left: parent.left
+    margin-right: 5sp
+    margin-left: 10sp
+    font-auto-resize: true
+    text-align: left
+
+NameFilter < HandButton
+  height: 35sp
+  background-color: alpha
+  @forward-state checked
+  @slot onClick: clickOnFilter(self)
+
+  $hover:
+    background-color: pallet-gray-pressed
+
+  UIWidget
+    id: check
+    size: 16sp 16sp
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf00c
+    icon-color: pallet-green-idle
+    visible: false
+
+    $checked:
+      visible: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: check.left
+    anchors.left: parent.left
+    margin-right: 5sp
+    margin-left: 10sp
+    font-auto-resize: true
+    text-align: left
+
+ActionFilter < HandButton
+  height: 35sp
+  background-color: alpha
+  @forward-state checked
+  @slot onClick: clickOnFilter(self)
+
+  $hover:
+    background-color: pallet-gray-pressed
+
+  UIWidget
+    id: check
+    size: 16sp 16sp
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf00c
+    icon-color: pallet-green-idle
+    visible: false
+    phantom: true
+
+    $checked:
+      visible: true
+
+  UIWidget
+    id: icon
+    size: 20sp 20sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10sp
+    phantom: true
+
+    $hidden:
+      size: 0 0
+      margin-left: 0
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: check.left
+    anchors.left: icon.right
+    margin-right: 5sp
+    margin-left: 10sp
+    font-auto-resize: true
+    text-align: left
+
+NormalFilterPanel < Panel
+  width: 220sp
+  minimum-height: 38sp
+  anchors.centerIn: parent
+  padding: 2
+  color: #aaaaaa
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #000E
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onFocusChange: function(self, focused, reason) onFilterFocusChange(self, focused, reason) end
+
+  ScrollablePanel
+    id: container
+    maximum-height: 225sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: containerScroll.left
+    margin-right: 2sp
+    vertical-scrollbar: containerScroll
+    layout: verticalBox
+      align: top
+      spacing: 3sp
+      fit-children: true
+
+  VerticalScrollBar
+    id: containerScroll
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 50sp
+
+    $hidden:
+      size: 0 0
+
+DateFilterPanel < Panel
+  size: 200sp 110sp
+  anchors.centerIn: parent
+  padding: 2
+  color: #aaaaaa
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #000E
+  visible: false
+  phantom: false
+  @slot onFocusChange: function(self, focused, reason) onFilterFocusChange(self, focused, reason) end
+
+  UIWidget
+    id: warning
+    !tooltip: tr('You can only access logs from the last 7 days')
+    size: 20sp 20sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8sp
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-20sp-xf05a
+
+  HandButton
+    id: clear
+    !tooltip: tr('Clear filter')
+    size: 20sp 20sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-20sp-xe5d1
+    @slot onClick: clearFilter()
+
+  Label
+    id: title
+    !text: tr('Select the days')
+    anchors.top: warning.top
+    anchors.bottom: warning.bottom
+    anchors.left: warning.right
+    anchors.right: clear.left
+    margin-left: 5sp
+    margin-right: 5sp
+    text-align: center
+    font-auto-resize: true
+
+  Panel
+    id: container
+    anchors.top: title.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 8sp 5sp 5sp 5sp
+    padding-left: 7sp
+    layout: flow
+      align: topLeft
+      spacing: 10sp 10sp
+
+PositionFilterPanel < Panel
+  width: 320sp
+  anchors.centerIn: parent
+  padding: 2
+  color: #aaaaaa
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #000E
+  phantom: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onFocusChange: function(self, focused, reason) onFilterFocusChange(self, focused, reason) end
+
+  UIWidget
+    id: invalidCoordIcon
+    size: 18sp 18sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 10sp
+    icon-source: @FontAwesome-normal-18sp-xf071
+    icon-color: pallet-red-idle
+    margin-top: 10sp
+    visible: false
+
+    $changed:
+      icon-source: @FontAwesome-normal-18sp-xf00c
+      icon-color: pallet-green-idle
+    $hidden:
+      size: 0 0
+      margin-top: 0
+
+  ResizableLabel
+    id: invalidCoordText
+    anchors.top: invalidCoordIcon.top
+    anchors.left: invalidCoordIcon.right
+    margin-left: 4sp
+    !text: tr('Invalid coordinate')
+    color: pallet-red-idle
+    visible: false
+
+    $changed:
+      !text: tr('Valid coordinate: %d, %d, %d')
+      color: pallet-green-idle
+
+    $hidden:
+      size: 0 0
+
+  LineEdit
+    id: coordinateInput
+    !placeholder: tr('Coordinate (x, y, z)') .. '...'
+    height: 48sp
+    anchors.top: invalidCoordIcon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 8sp 10sp 0 10sp
+    max-length: 35
+    @slot onTextChange: function(self, text) onFilterPosSearchTextChange(self, text) end
+
+  BlueSmallButton
+    id: applyButton
+    !text: tr('Apply')
+    anchors.right: parent.horizontalCenter
+    anchors.top: coordinateInput.bottom
+    margin: 8sp 5sp 5sp 0
+    enabled: false
+    @slot onClick: clickOnFilter(self)
+
+  SmallButton
+    id: clearButton
+    !text: tr('Clear')
+    anchors.left: parent.horizontalCenter
+    anchors.top: coordinateInput.bottom
+    margin: 8sp 0 10sp 5sp
+    @slot onClick: clearFilter()

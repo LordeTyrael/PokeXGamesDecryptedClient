@@ -1,0 +1,499 @@
+MinimapFlag < UIWidget
+  size: 16sp 16sp
+  draggable: true
+  focusable: false
+  z-index: 2
+
+  $checked:
+    size: 11sp 11sp
+
+MinimapCross < UIWidget
+  size: 16sp 16sp
+  minimum-size: 16 16
+  free-position: true
+  focusable: false
+  phantom: true
+  image-source: /assets/images_ui/game/minimap/cross
+  z-index: 99
+
+MinimapWidgetArrowPanel < Panel
+  id: arrowPanel
+  anchors.fill: parent
+  icon-source: @FontAwesome-blackrounded-16-xf0d8
+  icon-align: top
+  icon-color: pallet-green-idle
+  phantom: true
+  @animation icon-offset-y: 450ms -1 alternate
+    - 5sp
+    - -5sp
+
+  $changed !checked:
+    icon-source: @FontAwesome-blackrounded-16-xf0d7
+    icon-align: bottom
+    icon-color: pallet-red-idle
+    @animation icon-offset-y: 450ms -1 alternate
+      - 5sp
+      - -5sp
+  $checked:
+    icon-color: alpha
+
+MinimapButton < CircleButton
+  icon-size: 14sp 14sp
+  icon-align: center
+  @custom-state isFullMap
+  @custom-state legacy
+
+MinimapFloorUpButton < MinimapButton
+  anchors.top: none
+  anchors.left: none
+  anchors.right: parent.horizontalCenter
+  anchors.bottom: parent.bottom
+  margin: 0 54sp 2sp 0
+  icon-source: @FontAwesome-flat-16sp-xf062
+  @field hasAnchorsChange: true
+
+  $!isFullMap !legacy:
+    anchors.top: none
+    anchors.left: parent.left
+    anchors.right: none
+    anchors.bottom: parent.verticalCenter
+    margin: 0 0 3sp 2sp
+  $isFullMap:
+    margin: 0 65sp 2sp 0
+
+MinimapFloorDownButton < MinimapButton
+  anchors.top: none
+  anchors.left: none
+  anchors.right: parent.horizontalCenter
+  anchors.bottom: parent.bottom
+  margin: 0 20sp 2sp 0
+  icon-source: @FontAwesome-flat-16sp-xf063
+  @field hasAnchorsChange: true
+
+  $!isFullMap !legacy:
+    anchors.top: parent.verticalCenter
+    anchors.left: parent.left
+    anchors.right: none
+    anchors.bottom: none
+    margin: 3sp 0 0 2sp
+  $isFullMap:
+    margin: 0 26sp 2sp 0
+
+MinimapZoomInButton < MinimapButton
+  anchors.top: none
+  anchors.left: parent.horizontalCenter
+  anchors.right: none
+  anchors.bottom: parent.bottom
+  margin: 0 0 2sp 19sp
+  icon-source: @FontAwesome-flat-16sp-xf067
+  @field hasAnchorsChange: true
+
+  $!isFullMap !legacy:
+    anchors.top: none
+    anchors.left: none
+    anchors.right: parent.right
+    anchors.bottom: parent.verticalCenter
+    margin: 0 2sp 3sp 0
+  $isFullMap:
+    margin: 0 0 2sp 26sp
+
+MinimapZoomOutButton < MinimapButton
+  anchors.top: none
+  anchors.left: parent.horizontalCenter
+  anchors.right: none
+  anchors.bottom: parent.bottom
+  margin: 0 0 2sp 53sp
+  icon-source: @FontAwesome-flat-16sp-xf068
+  @field hasAnchorsChange: true
+
+  $!isFullMap !legacy:
+    anchors.top: parent.verticalCenter
+    anchors.left: none
+    anchors.right: parent.right
+    anchors.bottom: none
+    margin: 3sp 2sp 0 0
+  $isFullMap:
+    margin: 0 0 2sp 65sp
+
+MinimapResetButton < MinimapButton
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-bottom: 2sp
+  icon-source: @FontAwesome-flat-16sp-xf05b
+
+MinimapFullMapButton < MinimapButton.sound-page-01-click
+  anchors.top: parent.top
+  anchors.right: parent.right
+  margin-top: 2sp
+  margin-right: 1sp
+  icon-source: @FontAwesome-flat-16sp-xf279
+
+MinimapLockButton < MinimapButton
+  anchors.top: prev.top
+  anchors.right: prev.left
+  margin-right: 5sp
+  icon-source: @FontAwesome-flat-16sp-xf09c
+  rotation: 0
+
+  $on:
+    icon-source: @FontAwesome-flat-16sp-xf023
+  $checked:
+    icon-color: pallet-red-idle
+    rotation: 1
+    *accelerated @animation rotation: 200ms -1 alternate
+      - -10
+      - 10
+
+MinimapSearchButton < MinimapButton
+  anchors.top: prev.top
+  anchors.right: prev.left
+  anchors.bottom: none
+  margin: 0 5sp 0 0
+  visible: true
+  icon-source: @FontAwesome-flat-16sp-xf5a0
+  @field hasAnchorsChange: true
+
+  $!isFullMap !legacy:
+    anchors.top: none
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 2sp 2sp 0
+  $isFullMap:
+    visible: false
+
+Minimap < UIMinimap
+  draggable: true
+  focusable: false
+  color: black
+
+MapIcons < Image
+  z-index: 1
+
+MapCities < ResizableLabel
+  font-style: rounded
+  z-index: 3
+
+  $changed:
+    color: text-highlight-idle
+    font-size: 1.5em
+  @transition color: 0.5s cubic
+  @transition font-size: 0.5s cubic
+
+MinimapWindow < MDIWindowBorderless
+  id: minimapWindow
+  height: 230sp
+  savable: true
+  close-locked: false
+  padding: 0
+  padding-top: 1sp
+  background-color: alpha
+  cursor: none
+  @field opacityGroup: 3
+  @slot onHoverChange: trackWindowMouse()
+  @slot onDragLeave: self:setChecked(self:getParent():getClassName() == 'UIMDIDock')
+  @slot onSetup: self:setChecked(self:getParent():getClassName() == 'UIMDIDock')
+  @custom-state legacy
+  @custom-state locked
+  @forward-state checked
+  @forward-state changed
+  @forward-state legacy
+
+  $hover !locked:
+    cursor: sizeall
+
+  MDIWindowHeader
+    visible: false
+    height: 0
+
+  MDIWindowBody
+    id: contentsPanel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 0
+    padding: 15sp
+    *mobile phantom: true
+    @custom-state legacy
+
+    $checked !changed !legacy:
+      padding: 0
+    $legacy:
+      padding: 10sp 0sp 10sp 0sp
+    @transition padding: 0.2s cubic ease-out
+
+    UIWidget
+      id: minimapPanel
+      @bind self: e_minimapPanel
+      anchors.fill: parent
+      phantom: true
+      opacity: 1
+
+      $disabled:
+        opacity: 0.1
+
+      Minimap
+        id: minimap
+        @bind self: e_minimapWidget
+        anchors.fill: parent
+        @slot onHoverChange: trackWindowMouse()
+
+        UIWidget.phantom
+          id: minimapMembers
+          anchors.fill: parent
+          z-index: 4
+          propagate-mouse-event: false
+
+      ResizableLabel
+        id: mapCoordinates
+        @bind self: e_mapCoordinates
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: none
+        anchors.bottom: none
+        margin: 4sp 6sp
+        font-style: baserounded
+        !font-size: math.max(11, dpunittopixels('0.75em'))
+        z-index: 100
+        @custom-state legacy
+        @custom-state isFullMap
+        @custom-state ignoreGameTime
+
+        $!legacy !ignoreGameTime changed:
+          margin: 22sp 10sp
+        $legacy !ignoreGameTime:
+          margin: 22sp 10sp
+        $isFullMap !ignoreGameTime:
+          margin: 22sp 10sp
+        @transition margin: 0.2s cubic ease-out
+
+      UIWidget
+        id: mapBorder
+        @bind self: e_minimapBorder
+        phantom: true
+        anchors.fill: parent
+        image-source: /assets/images_ui/square_black_border
+        image-border: 5
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 15sp
+    margin-right: 15sp
+    margin-bottom: 15sp
+    bound-widget: parent
+    bound-edge: bottom
+    @custom-state legacy
+
+    $checked !changed !legacy:
+      margin-left: 0
+      margin-right: 0
+      margin-bottom: 0
+    $legacy:
+      margin-left: 0
+      margin-right: 0
+      margin-bottom: 10sp
+    @transition margin-left: 0.2s cubic ease-out
+    @transition margin-right: 0.2s cubic ease-out
+    @transition margin-bottom: 0.2s cubic ease-out
+
+  ResizeBorder
+    id: rightResizeBorder
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 15sp
+    margin-right: 15sp
+    margin-bottom: 15sp
+    !minimum: dpunittopixels('150sp')
+    bound-widget: parent
+    bound-edge: right
+    @custom-state legacy
+
+    $checked !changed !legacy:
+      margin-top: 0
+      margin-right: 0
+      margin-bottom: 0
+    $legacy:
+      margin-right: 0
+      margin-bottom: 10sp
+      !minimum: dpunittopixels('200sp')
+    @transition margin-top: 0.2s cubic ease-out
+    @transition margin-right: 0.2s cubic ease-out
+    @transition margin-bottom: 0.2s cubic ease-out
+
+  ResizeBorder
+    id: topResizeBorder
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 15sp
+    margin-right: 15sp
+    margin-top: 15sp
+    bound-widget: parent
+    bound-edge: top
+    @custom-state legacy
+
+    $checked !changed !legacy:
+      margin-left: 0
+      margin-right: 0
+      margin-top: 0
+    $legacy:
+      margin-left: 0
+      margin-right: 0
+      margin-top: 10sp
+    @transition margin-left: 0.2s cubic ease-out
+    @transition margin-right: 0.2s cubic ease-out
+    @transition margin-top: 0.2s cubic ease-out
+
+  ResizeBorder
+    id: leftResizeBorder
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 15sp
+    margin-left: 15sp
+    margin-bottom: 15sp
+    !minimum: dpunittopixels('150sp')
+    bound-widget: parent
+    bound-edge: left
+    @custom-state legacy
+
+    $checked !changed !legacy:
+      margin-top: 0
+      margin-left: 0
+      margin-bottom: 0
+    $legacy:
+      margin-left: 0
+      margin-bottom: 10sp
+      !minimum: dpunittopixels('200sp')
+    @transition margin-top: 0.2s cubic ease-out
+    @transition margin-left: 0.2s cubic ease-out
+    @transition margin-bottom: 0.2s cubic ease-out
+
+  CombinedResizeBorder
+    id: bottomRightResizeBorder
+    anchors.right: rightResizeBorder.right
+    anchors.bottom: bottomResizeBorder.bottom
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: rightResizeBorder
+
+  CombinedResizeBorder
+    id: topRightResizeBorder
+    anchors.right: rightResizeBorder.right
+    anchors.top: topResizeBorder.top
+    bound-vertical-border: topResizeBorder
+    bound-horizontal-border: rightResizeBorder
+
+  CombinedResizeBorder
+    id: bottomLeftResizeBorder
+    anchors.left: leftResizeBorder.left
+    anchors.bottom: bottomResizeBorder.bottom
+    bound-vertical-border: bottomResizeBorder
+    bound-horizontal-border: leftResizeBorder
+
+  CombinedResizeBorder
+    id: topLeftResizeBorder
+    anchors.left: leftResizeBorder.left
+    anchors.top: topResizeBorder.top
+    bound-vertical-border: topResizeBorder
+    bound-horizontal-border: leftResizeBorder
+
+  UIWidget
+    id: minimapButtons
+    @bind self: e_minimapButtons
+    phantom: true
+    anchors.fill: parent
+    opacity: 0.8
+    @custom-state isFullMap
+    @custom-state legacy
+
+    $!isFullMap !changed !legacy:
+      opacity: 0
+    @transition opacity: 0.2s cubic ease-out
+
+    MinimapFloorUpButton
+      id: floorUp
+      @slot onClick: onClickFloorUp()
+
+    MinimapFloorDownButton
+      id: floorDown
+      @slot onClick: onClickFloorDown()
+
+    MinimapZoomInButton
+      id: zoomIn
+      @slot onClick: onClickZoomIn()
+
+    MinimapZoomOutButton
+      id: zoomOut
+      @slot onClick: onClickZoomOut()
+
+    MinimapResetButton
+      id: reset
+      @slot onClick: onClickReset()
+
+    MinimapFullMapButton
+      id: fullMap
+      @slot onClick: toggleFullMap()
+
+    MinimapLockButton
+      id: lock
+      @slot onClick: onClickLock()
+
+    MinimapSearchButton
+      id: searchButton
+      @slot onClick: onClickSearchCoordinate()
+
+    UIWidget
+      @bind self: e_minimapTimeWidget
+      id: timeWidget
+      width: 100sp
+      !height: math.round(dpunittopixels('15sp')) * 2
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 2sp 2sp
+      opacity: 0.8
+      @custom-state legacy
+      @custom-state isFullMap
+      @transition opacity: 0.2s cubic ease-out
+
+      UIWidget.phantom
+        id: overlay
+        anchors.fill: parent
+        image-source: /assets/images_ui/rounded_rectangle_black_small
+        image-align: left
+        image-repeated: true
+        image-border-left: 16
+        image-border-right: 16
+        image-border-top: 13
+        image-border-bottom: 13
+
+      UIWidget
+        id: icon
+        size: 15sp 15sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        margin-left: 9sp
+        icon-source: @FontAwesome-flat-17sp-xf186
+
+      Label
+        @bind self: e_minimapWorldTime
+        id: time
+        size: 43sp 20sp
+        anchors.verticalCenter: icon.verticalCenter
+        anchors.left: icon.right
+        margin-left: 4sp
+        font-style: rounded
+        font-size: 0.8em
+        font-auto-resize: true
+        text-align: bottomLeft
+
+      Label
+        @bind self: e_minimapWorldTimeSuffix
+        id: timeSuffix
+        anchors.left: time.right
+        anchors.bottom: time.bottom
+        font-style: rounded
+        font-size: 0.70em
+        font-auto-resize: true
+        text-align: left

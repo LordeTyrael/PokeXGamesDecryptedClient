@@ -1,0 +1,98 @@
+ComputerButton < UIButton.hover-hand
+
+ComputerWindow < MainWindow
+  id: computer
+  size: 703sp 435sp
+  visible: false
+  image-source: images/background
+  padding-top: 0sp
+  @slot onEscape: hide()
+
+  ComputerButton
+    size: 32sp 32sp
+    margin-top: 38sp
+    margin-right: 52sp
+    image-source: images/close
+    anchors.verticalCenter: parent.top
+    anchors.horizontalCenter: parent.right
+    @slot onClick: hide()
+    $hover:
+      size: 34sp 34sp
+
+  ComputerButton
+    size: 128sp 128sp
+    image-source: images/facebook
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.left
+    margin-bottom: 16sp
+    margin-left: 100sp
+    @slot onClick: g_platform.openUrl(ComputerConst.iconsUrlRedirect.facebook)
+    $hover:
+      size: 140sp 140sp
+
+  ComputerButton
+    size: 128sp 128sp
+    image-source: images/youtube
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.left
+    margin-bottom: 16sp
+    margin-left: 250sp
+    @slot onClick: g_platform.openUrl(ComputerConst.iconsUrlRedirect.youtube)
+    $hover:
+      size: 140sp 140sp
+
+  ComputerButton
+    size: 128sp 128sp
+    image-source: images/twitter
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.left
+    margin-bottom: 16sp
+    margin-left: 400sp
+    @slot onClick: g_platform.openUrl(ComputerConst.iconsUrlRedirect.twitter)
+    $hover:
+      size: 140sp 140sp
+
+  ComputerButton
+    size: 128sp 128sp
+    id: statisticsButton
+    image-source: images/statistics
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.left
+    margin-bottom: 16sp
+    margin-left: 550sp
+    @slot onClick: openStatistics()
+    $hover:
+      size: 140sp 140sp
+
+  ComputerButton
+    size: 350sp 219sp
+    !image-source: 'images/' .. ComputerConst.videos.main.image
+    anchors.verticalCenter: parent.top
+    anchors.horizontalCenter: parent.left
+    margin-top: 148sp
+    margin-left: 225sp
+    @slot onClick: g_platform.openUrl(ComputerConst.videos.main.urlRedirect)
+    $hover:
+      size: 360sp 229sp
+
+  ComputerButton
+    size: 175sp 105sp
+    !image-source: 'images/' .. ComputerConst.videos.secondaryTop.image
+    anchors.verticalCenter: parent.top
+    anchors.horizontalCenter: parent.right
+    margin-top: 92sp
+    margin-right: 160sp
+    @slot onClick: g_platform.openUrl(ComputerConst.videos.secondaryTop.urlRedirect)
+    $hover:
+      size: 179sp 109sp
+
+  ComputerButton
+    size: 175sp 105sp
+    !image-source: 'images/' .. ComputerConst.videos.secondaryBottom.image
+    anchors.verticalCenter: parent.top
+    anchors.horizontalCenter: parent.right
+    margin-top: 204sp
+    margin-right: 160sp
+    @slot onClick: g_platform.openUrl(ComputerConst.videos.secondaryBottom.urlRedirect)
+    $hover:
+      size: 179sp 109sp

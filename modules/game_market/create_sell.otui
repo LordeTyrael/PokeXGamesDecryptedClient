@@ -1,0 +1,144 @@
+CreateSellWindow < MainWindowHeadless
+  !text: tr('Sell Item')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEnter: sellItem() return true
+  @slot onEscape: |
+    self:hide()
+    showMarketWindow()
+
+  UIItem
+    id: item
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    focusable: false
+    virtual: true
+
+  ItalicLabel
+    id: itemName
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    text-wrap: true
+
+  TextComboBox
+    id: sellDurationComboBox
+    @bind self: e_sellDurationComboBox
+    height: 30sp
+    !text: tr('Duration')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+
+  Label
+    !text: tr('Amount')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    text-auto-resize: true
+
+  ArrowHorizontalSlider
+    id: count
+    width: 230sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2sp
+    step: 1
+    minimum: 0
+    maximum: 0
+    show-value: %d
+    @field onValueChangeCallback: function(self, value) self:getParent():getChildById('item'):setItemCount(self:getValue()) end
+
+  CheckBox
+    id: onlyOffers
+    !text: tr('Only offers')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    @slot onCheckedChange: |
+      self:getParent():getChildById('price'):setEnabled(not self:isChecked())
+      if self:isChecked() then
+        self:getParent():getChildById('price'):setText('')
+        e_sellPriceOverview:clearText()
+      end
+
+  Label
+    id: priceLabel
+    !text: tr('Price per unit')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 10sp
+    text-auto-resize: true
+
+  UIWidget
+    id: statistics
+    size: 18sp 18sp
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-flat-18sp-xf688
+    icon-color: pallet-gray-idle
+    tooltip-delay: 200
+    focusable: false
+
+  UIWidget
+    id: priceOverview
+    @bind self: e_sellPriceOverview
+    width: 100sp
+    anchors.verticalCenter: priceLabel.verticalCenter
+    anchors.right: parent.right
+    margin-left: 5sp
+    text-align: right
+    text-auto-resize: true
+
+  LineEdit
+    id: price
+    anchors.top: priceLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    text-padding-left: 15sp
+    max-length: 12
+    @slot onTextChange: function(...) onSellPriceChange(...) end
+
+  Label
+    id: messageLabel
+    !text: tr('Message')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    text-auto-resize: true
+    visible: false
+
+  LineEdit
+    id: message
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    text-padding-left: 15sp
+    max-length: 200
+    visible: false
+
+  BlueSmallButton
+    id: sell
+    !text: tr('Sell')
+    anchors.top: price.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

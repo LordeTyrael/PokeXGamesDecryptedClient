@@ -1,0 +1,270 @@
+PassProgressBarBase < UIProgressBar
+  id: passProgress
+  size: 255sp 16px
+  anchors.top: passLevelLabel.bottom
+  anchors.left: passLevelLabel.left
+  margin-top: 5sp
+  image-source: /assets/images_ui/progressbar_load_bg
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+
+PassProgressBarOverlayBase < UIWidget.phantom
+  id: overlay
+  anchors.fill: parent
+  image-source: /assets/images_ui/progressbar_load_overlay
+  image-align: left
+  image-repeated: true
+  image-border-left: 9
+  image-border-right: 9
+
+PassProgressBar < PassProgressBarBase
+  PassProgressBarOverlayBase
+
+PassLandingPageBase < Panel
+  id: landingPage
+  anchors.fill: parent
+  margin: -29sp -22sp -22sp -22sp
+  padding: 10sp
+  background-color: #000c
+  phantom: false
+
+PassLandingPage < PassLandingPageBase
+  UIWidget
+    size: 300sp 300sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-source: images/landing
+
+  ResizableLabel.h3
+    id: titleLabel
+    !text: tr('Game Pass'):utf8upper()
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 15sp
+    font-style: bold
+
+  Label.h5
+    !text: tr('Buy the pass and claim exclusive rewards!')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    font-style: light
+
+  Panel
+    id: rewardsPanel
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    margin-top: 15sp
+    layout: flow
+      fit-children: true
+      spacing: 15sp 15sp
+      align: left
+
+  PassBuyButton
+    id: continueButton
+    !text: tr('Continue'):utf8upper()
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 15sp
+    @slot onClick: self:getParent():destroy() e_landingPagePanel = nil
+
+PassOutfit < UIOutfit
+  size: 40sp 40sp
+  anchors.centerIn: parent
+  image-color: #fff
+  color: #fff
+
+  $changed:
+    image-color: #fff4
+    color: #fff9
+
+PassItemReward < PlainItem
+  anchors.centerIn: parent
+  item-color: #fff
+  color: #fff
+
+  $changed:
+    item-color: #fff4
+
+PassRewardBase < HandButton
+  size: 90sp 95sp
+  image-source: images/reward
+  image-size: 50sp 50sp
+  phantom-children: true
+  @custom-state multiple
+  @forward-state on
+  @forward-state changed
+  @forward-state checked
+  @forward-state hover
+  @slot onClick: claimReward(self)
+
+  $multiple:
+    image-source: images/rewardmultiple
+    image-size: 53sp 53sp
+  $changed:
+    color: #fff9
+
+  Panel
+    id: rewardsPanel
+    size: 40sp 40sp
+    anchors.centerIn: parent
+    layout: anchor
+    @forward-state changed
+
+  ItemParticles
+    id: particle
+    anchors.centerIn: parent
+    effect: nova_effect
+    visible: true
+    opacity: 0.75
+
+    $changed:
+      visible: false
+
+  ResizableLabel
+    id: level
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font-style: rounded
+
+  Label
+    id: unlock
+    !text: tr('Unlock')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    font-auto-resize: true
+    font-style: rounded
+    color: alpha
+
+    $hover on changed:
+      color: pallet-idle
+
+    @transition color: 0.2s cubic ease-out
+
+PremiumPassRewardBase < PassRewardBase
+  image-source: images/premiumreward
+
+  $multiple:
+    image-source: images/premiumrewardmultiple
+
+PassRewardLockBase < UIWidget
+  id: lock
+  size: 25sp 25sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 10sp
+  margin-left: 10sp
+  visible: false
+
+  $changed !checked:
+    visible: true
+
+PassRewardClaimedBase < UIWidget
+  id: claimed
+  size: 25sp 25sp
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-bottom: 5sp
+  visible: false
+
+  $changed checked:
+    visible: true
+
+PassMissionBase < Panel
+  id: passMission
+  size: 230sp 90sp
+  image-source: images/panel-border
+  image-border: 9
+  image-color: #427efa44
+
+  ImageFixed
+    id: groupCount
+    size: 21sp 21sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 7sp
+    margin-right: 7sp
+    image-source: images/group-circle
+    font-style: bold
+    font-size: 0.7em
+    text-offset: 1sp 1sp
+
+    $hidden:
+      size: 0 0
+      margin-top: 2sp
+
+  UIWidget
+    id: stackMission
+    !tooltip: tr('This mission is stackable. Your progress will count towards all identical missions.')
+    size: 16sp 16sp
+    anchors.top: groupCount.bottom
+    anchors.right: groupCount.right
+    margin-top: 7sp
+    margin-right: 2sp
+    icon-source: @FontAwesome-normal-16sp-xf5ff
+    font-style: bold
+    font-size: 0.7em
+
+  ImageFixed
+    id: icon
+    size: 48sp 48sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-bottom: 5sp
+    margin-left: 4sp
+    image-source: images/missions/pokeball
+    image-aspect-ratio: keep
+
+  Label
+    id: points
+    anchors.top: icon.bottom
+    anchors.left: icon.left
+    anchors.right: icon.right
+    margin-top: 2sp
+    font-auto-resize: true
+    font-style: rounded
+    text-align: center
+    @field baseText: tr('%s points')
+
+  Label
+    id: text
+    anchors.top: parent.top
+    anchors.bottom: progress.top
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin: 4sp
+    text-wrap: true
+    text-align: center
+    text-padding: 5sp 10sp
+    font-size: 0.9em
+    font-auto-resize: true
+
+    $changed:
+      text-padding: 5sp 25sp
+
+  PassProgressBar
+    id: progress
+    text: 0/1
+    anchors.bottom: parent.bottom
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin: 0 5sp 8sp 5sp
+
+  UIWidget
+    id: region
+    size: 18sp 18sp
+    anchors.top: parent.top
+    anchors.left: text.left
+    margin-top: 8sp
+    margin-left: 2sp
+    visible: false
+    @field baseText: tr('You received this mission based on your progress in the %s region')

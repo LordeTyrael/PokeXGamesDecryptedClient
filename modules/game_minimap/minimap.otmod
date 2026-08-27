@@ -1,0 +1,7 @@
+Module
+  name: game_minimap
+  sandboxed: true
+  dependencies: [ menu_game, uikit, menu_options ]
+  scripts: [ minimap, fullmap, mapconfs ]
+  @onLoad: init()
+  @onUnload: terminate()

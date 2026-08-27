@@ -1,0 +1,203 @@
+GeneralWindow < MainWindow
+  width: 480sp
+  visible: false
+  padding-bottom: 10sp
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: toggleCalendar()
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr("Events Calendar")
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    layout: anchor
+      fit-vertical-children: true
+
+    Calendar
+      id: calendar
+      size: 386sp 386sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    IconButton
+      id: dailyGift
+      !tooltip: tr('Available') .. '!'
+      size: 24sp 24sp
+      anchors.top: parent.top
+      anchors.left: prev.left
+      margin-left: 4sp
+      visible: false
+      icon-source: @FontAwesome-glowed-24sp-xf06b
+      icon-color: pallet-yellow-idle
+      @slot onClick: openDailyGift()
+
+      $hover on:
+        icon-color: pallet-yellow-hover
+      $pressed on:
+        icon-color: pallet-yellow-pressed
+      $!on:
+        icon-color: pallet-gray-idle
+      $hover !on:
+        icon-color: pallet-gray-hover
+      $pressed !on:
+        icon-color: pallet-gray-pressed
+
+    IconButton
+      id: activeEvents
+      @bind self: e_activeEventsButton
+      !tooltip: tr('Active Events')
+      size: 24sp 24sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      visible: false
+      icon-source: @FontAwesome-normal-24sp-xf02e
+      icon-color: pallet-idle
+      @slot onClick: showActiveEvents()
+
+      $hover:
+        icon-color: pallet-hover
+      $pressed:
+        icon-color: pallet-pressed
+
+    IconButton
+      id: dungeons
+      @bind self: e_dungeonsButton
+      !tooltip: tr('Dungeons')
+      size: 24sp 24sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      visible: false
+      icon-source: @FontAwesome-normal-24sp-xf6d9
+      icon-color: pallet-brown-idle
+      @slot onClick: showDungeons()
+
+      $hover:
+        icon-color: pallet-brown-hover
+      $pressed:
+        icon-color: pallet-brown-pressed
+
+    Panel
+      id: dungeonRotation
+      @bind self: e_dungeonRotation
+      anchors.top: calendar.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: anchor
+        fit-children: true
+      @forward-state checked
+
+      ResizableLabel.h4
+        id: title
+        @bind self: e_rotationTitle
+        !text: tr('Dungeon Rotation')
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        padding: 0 14sp
+        clipping: false
+        font-style: regularrounded
+        text-padding: 0 14sp
+        $changed:
+          color: #ffe219
+          !text: tr('Golden Week')
+          *accelerated @animation color: 1s -1 alternate
+            - #ffe219
+            - #99870f
+        @forward-state changed
+
+        UIParticles
+          anchors.fill: parent
+          effect: sparkling_label_effect
+          phantom: true
+          visible: false
+          $changed:
+            visible: true
+
+      UIWidget
+        !tooltip: tr('Dungeons that are temporary active in the dimensional zone')
+        size: 12sp 12sp
+        anchors.top: prev.top
+        anchors.right: prev.right
+        margin-top: 3sp
+        icon-source: @FontAwesome-regular-12sp-xf059
+        icon-color: pallet-gray-idle
+        tooltip-delay: 200
+
+      Panel
+        id: navigation
+        anchors.top: title.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 0.5em
+        layout: anchor
+          fit-children: true
+        @forward-state checked
+
+        Label
+          id: date
+          @bind self: e_rotationDate
+          size: 6.5em 1.5em
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          phantom: false
+          text-align: center
+          $!checked:
+            !text: ''
+
+        PaginationButton
+          id: prev
+          @bind self: e_rotationPrevButton
+          size: 1.5em 1.5em
+          anchors.verticalCenter: date.verticalCenter
+          anchors.right: date.left
+          icon-source: @FontAwesome-normal-1.5em-xf104
+          $hover !disabled:
+            icon-source: @FontAwesome-glowed-1.5em-xf104
+          @slot onClick: _prevRotation()
+
+        PaginationButton
+          id: next
+          @bind self: e_rotationNextButton
+          size: 1.5em 1.5em
+          anchors.verticalCenter: date.verticalCenter
+          anchors.left: date.right
+          icon-source: @FontAwesome-normal-1.5em-xf105
+          $hover !disabled:
+            icon-source: @FontAwesome-glowed-1.5em-xf105
+          @slot onClick: _nextRotation()
+
+      ScrollablePanel
+        id: pokemons
+        @bind self: e_rotationPokemons
+        height: 54sp
+        maximum-width: 385sp
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 0.5em
+        padding-bottom: 14sp
+        color: text-light-placeholder
+        font-style: italic
+        !text: ''
+        text-align: top
+        text-horizontal-auto-resize: false
+        horizontal-scrollbar: pokemonsScroll
+        layout: horizontalBox
+          align: left
+          fit-children: true
+          !spacing: math.floor(dpunittopixels('3sp'))
+
+        $!checked:
+          layout: horizontalBox
+            fit-children: false
+          text-horizontal-auto-resize: true
+          !text: tr('Empty')
+
+      HorizontalScrollBar
+        id: pokemonsScroll
+        anchors.left: prev.left
+        anchors.right: prev.right
+        anchors.bottom: prev.bottom
+        step: 43sp

@@ -1,0 +1,86 @@
+MinimapFlagWindow < MainWindowHeadless
+  !text: tr('Create Map Mark')
+  width: 350sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: self:hide()
+
+  $checked:
+    !text: tr('Edit Map Mark')
+
+  ResizableLabel
+    !text: tr('Position')
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  ResizableLabel
+    id: position
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+
+  ResizableLabel
+    !text: tr('Mark')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 3sp
+
+  Panel
+    id: flagsPanel
+    @bind self: e_flagsPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    focusable: false
+    auto-focus: first
+    layout: flow
+      align: topLeft
+      spacing: 3sp 3sp
+      fit-children: true
+    @slot onChildFocusChange: function(...) _onChangeIcon(...) end
+
+  ResizableLabel
+    !text: tr('Color')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    margin-top: 3sp
+
+  Panel
+    id: colorsPanel
+    @bind self: e_colorsPanel
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    focusable: false
+    auto-focus: first
+    layout: flow
+      align: topLeft
+      spacing: 3sp 3sp
+      fit-children: true
+    @slot onChildFocusChange: function(...) _onChangeIconColor(...) end
+    @forward-state disabled
+
+  LineEdit
+    id: desc
+    !placeholder: tr('Description') .. '...'
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    max-length: 140
+
+  BlueSmallButton
+    id: okButton
+    !text: tr('Ok')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 15sp
+    margin-right: 5sp
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: self:getParent():hide()

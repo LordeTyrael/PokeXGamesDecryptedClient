@@ -1,0 +1,7 @@
+Module
+  name: game_pokemoves
+  sandboxed: true
+  dependencies: [ game_actionbar, menu_game, game_pokemon_legacy, uikit ]
+  scripts: [ const, uimove, uimovebar, pokemoves ]
+  @onLoad: init()
+  @onUnload: terminate()

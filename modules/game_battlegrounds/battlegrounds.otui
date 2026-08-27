@@ -1,0 +1,142 @@
+PreviewMap < Panel
+  size: 250sp 280sp
+
+  UIWidget
+    id: screenshot
+    height: 250sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    border-width: 1sp
+    border-color: #000
+    @field defaultImage: 'images/maps/none'
+
+  ItalicLabel
+    id: mapName
+    text-align: center
+    text-auto-resize: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    @field defaultName: '-'
+
+MapInfoLabel < ResizableLabel
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  color: text-highlight-idle
+  text-padding-left: 10sp
+
+MapInfoValue < ResizableLabel
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: parent.right
+  text-padding-right: 10sp
+
+MapInfoPanel < Panel
+  height: 1.5em
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  background-color: alpha
+  $alternate:
+    background-color: table-header-bg-idle
+
+BattlegroundsWindow < MainWindow
+  size: 650sp 475sp
+  visible: false
+  @slot onEscape: close()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Battlegrounds')
+
+  WindowBody
+    id: windowBody
+
+    Panel
+      id: chooseMapPanel
+      size: 310sp 280sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+      PreviewMap
+        id: previewMap
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 30sp
+
+      PaginationButton
+        id: prevMap
+        size: 36p 36sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: parent.left
+        icon-source: @FontAwesome-normal-36sp-xf104
+        @slot onClick: gotoPrevMap()
+
+      PaginationButton
+        id: nextMap
+        size: 36p 36sp
+        anchors.top: prev.top
+        anchors.right: parent.right
+        icon-source: @FontAwesome-normal-36sp-xf105
+        @slot onClick: gotoNextMap()
+
+    Panel
+      id: mapInfos
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-left: 20sp
+      layout: anchor
+        fit-vertical-children: true
+
+      ResizableLabel.h5
+        !text: tr('Map Information')
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+
+      MapInfoPanel
+        margin-top: 10sp
+
+        MapInfoLabel
+          !text: tr('Max Duration')
+        MapInfoValue
+          id: maxDurationTime
+          @field defaultText: '-:-:-'
+
+      MapInfoPanel
+        MapInfoLabel
+          !text: tr('Players on Lobby')
+        MapInfoValue
+          id: playersOnLobby
+          @field defaultText: '?/?'
+          @field baseText: '%d / %d'
+
+      MapInfoPanel
+        MapInfoLabel
+          !text: tr('Size')
+        MapInfoValue
+          id: mapSize
+          @field defaultText: '-'
+
+    SquareButton
+      id: joinButton
+      !text: tr('Join')
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      visible: true
+      @slot onClick: onClickJoin()
+
+    RedSquareButton
+      id: leaveButton
+      !text: tr('Leave')
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      visible: false
+      @slot onClick: onClickLeave()
+
+    SquareButton
+      !text: tr('Rank')
+      anchors.right: prev.left
+      anchors.bottom: parent.bottom
+      margin-right: 20sp
+      @slot onClick: onClickRank()

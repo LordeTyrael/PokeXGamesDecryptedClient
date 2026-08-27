@@ -1,0 +1,22 @@
+TextListLabel < Label
+  font-size: 16
+  background-color: alpha
+  text-offset: 2 0
+  focusable: true
+
+  $focus:
+    background-color: #ffffff22
+    color: #ffffff
+
+TextList < UIScrollArea
+  phantom: true
+  layout: verticalBox
+    align: top
+  padding: 2
+  auto-focus: none
+
+HorizontalList < UIScrollArea
+  layout: horizontalBox
+  border-width: 1
+  border-color: #1d222b
+  background-color: #222833

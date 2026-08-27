@@ -1,0 +1,126 @@
+CategoryButton < MoveableTabBarButton.h6
+  size: 83sp 40sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 5sp
+  font-auto-resize: true
+  text-align: center
+  border-width: 1sp
+  border-color: pallet-blue-idle
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 5sp
+  $hover:
+    color: pallet-blue-hover
+    border-color: pallet-blue-hover
+  $checked:
+    color: pallet-blue-idle
+  $!checked !hover:
+    color: #777777
+    border-color: #333
+  @transition border-color: 0.2s cubic ease-out
+
+RankHeaderColumn < TableHeaderColumn
+  enabled: true
+  phantom: true
+
+RankHeader < TableHeaderRow
+  height: 1.5em
+  background-color: #00000030
+
+  RankHeaderColumn
+    !text: '#'
+    width: 40sp
+  RankHeaderColumn
+    !text: tr('Name')
+    width: 212sp
+  RankHeaderColumn
+    id: valueHeader
+    width: 90sp
+
+RankRow < TableRow
+  phantom: true
+  focusable: false
+
+  TableColumn
+    id: position
+    width: 40sp
+  TableColumn
+    id: name
+    width: 212sp
+  TableColumn
+    id: value
+    width: 90sp
+
+BattlegroundsRank < MainWindowThin.h5
+  !text: tr('Rank')
+  size: 400sp 389sp
+  visible: false
+  padding-top: 18sp
+  @slot onEscape: self:hide() open()
+
+  CloseButton
+    id: closeButton
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @slot onClick: emit(self:getParent(), 'onEscape', true)
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 35sp
+    layout: anchor
+      fit-vertical-children: true
+
+    CategoryButton
+      id: categoryKills
+      !text: tr('KILLS')
+      @field category: 'kills'
+
+    CategoryButton
+      id: categoryKDR
+      !text: tr('KDR')
+      @field category: 'KDR'
+    CategoryButton
+      id: categoryVictories
+      !text: tr('VICTORIES')
+      @field category: 'victories'
+    CategoryButton
+      id: categoryMatches
+      !text: tr('MATCHES')
+      @field category: 'matches'
+
+  RankHeader
+    id: rankHeader
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-right: 12sp
+    border-width: 1sp
+    border-color: #191f27
+
+  TableData
+    id: rankTable
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 12sp
+    background-color: #00000030
+    border-width: 1sp
+    border-color: #191f27
+    vertical-scrollbar: detailsTableScrollBar
+    padding: 1sp
+    layout: verticalBox
+      align: top
+
+  VerticalScrollBar
+    id: detailsTableScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 100sp
+    pixels-scroll: false

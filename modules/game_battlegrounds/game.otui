@@ -1,0 +1,149 @@
+ScoreTableRow < TableRow
+  focusable: false
+  phantom: true
+  @forward-state on
+  @forward-state checked
+
+  TableColumn
+    id: name
+    width: 126sp
+    font-auto-resize: true
+    font-size: 1em
+    font-style: rounded
+    text-padding: 0sp 3sp
+    text-wrap: false
+
+    $checked !on:
+      color: pallet-red-idle
+    $on:
+      color: pallet-blue-idle
+
+  TableColumn
+    id: frag
+    width: 44sp
+    font-style: rounded
+
+    $checked !on:
+      color: pallet-red-idle
+    $on:
+      color: pallet-blue-idle
+
+ScoreTableHeaderColumn < TableHeaderColumn
+  enabled: true
+  phantom: true
+
+ScoreTableHeader < TableHeaderRow
+  width: 172sp
+  background-color: #00000030
+  border-width: 1sp
+  border-color: pallet-a-3
+
+  ScoreTableHeaderColumn
+    !text: tr('Name')
+    width: 126sp
+    font-style: rounded
+
+  ScoreTableHeaderColumn
+    !text: tr('Frag')
+    width: 46sp
+    font-style: rounded
+
+BattlegroundsGameInfo < MDIWindow
+  id: battlegroundsWindow
+  height: 260sp
+  content-minimum-height: 260sp
+  maximum-height: 260sp
+  visible: false
+  savable: true
+  @slot onClose: onMiniWindowClose()
+
+  MDIWindowHeader
+    !text: tr('Game Info')
+    icon-source: /assets/images_ui/game/topmenu/battlegrounds
+
+  MDIWindowBody
+    ScoreTableHeader
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    TableData
+      id: scoreTable
+      size: 172sp 122sp
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      padding: 1sp
+      background-color: #00000030
+      border-width: 1sp
+      border-color: pallet-a-3
+      vertical-scrollbar: detailsTableScrollBar
+
+    VisibleVerticalScrollBar
+      id: detailsTableScrollBar
+      anchors.top: prev.top
+      anchors.right: parent.right
+      anchors.bottom: scoreTable.bottom
+      step: 3em
+      pixels-scroll: false
+
+    Panel
+      id: statsGame
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      padding-left: 10sp
+      padding-right: 10sp
+
+      ResizableLabel
+        id: safezones
+        !text: tr('Safe zones')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 5sp
+        margin-left: 5sp
+        font-style: rounded
+
+      ResizableLabel
+        id: safezoneLabel
+        text: - / -
+        anchors.top: prev.top
+        anchors.right: parent.right
+        margin-right: 5sp
+        font-style: rounded
+        @field baseText: '%d / %d'
+
+      Label
+        id: survivors
+        !text: tr('Survivors')
+        anchors.top: safezones.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        text-padding: 0sp 5sp
+        font-style: rounded
+        text-vertical-auto-resize: true
+        background-color: table-header-bg-idle
+
+      ResizableLabel
+        id: survivorsLabel
+        text: - / -
+        anchors.top: prev.top
+        anchors.right: parent.right
+        margin-right: 5sp
+        font-style: rounded
+        @field baseText: '%d / %d'
+
+      ResizableLabel
+        !text: tr('Next safe zone in: ')
+        anchors.top: survivors.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        font-style: rounded
+        text-offset-y: 2sp
+
+      ResizableLabel
+        id: nextSafezoneLabel
+        text: -
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: prev.horizontalCenter
+        color: pallet-green-idle
+        font-style: rounded
+        text-offset-y: -2sp

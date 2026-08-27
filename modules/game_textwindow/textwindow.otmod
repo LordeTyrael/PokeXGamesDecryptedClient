@@ -1,0 +1,7 @@
+Module
+  name: game_textwindow
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ textwindow ]
+  @onLoad: init()
+  @onUnload: terminate()

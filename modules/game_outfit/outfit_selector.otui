@@ -1,0 +1,523 @@
+AddonSelectorWidget < UIButton.sound-drop-02-click.hover-hand
+  size: 65sp 65sp
+  icon-source: @FontAwesome-flat-75sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+
+  $checked:
+    icon-color: pallet-blue-focus
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('75sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+
+  UIOutfit
+    id: outfit
+    size: 52sp 52sp
+    anchors.centerIn: parent
+    image-color: white
+    phantom: true
+
+    $on:
+      image-color: #666
+
+  IconButton
+    id: locked
+    size: 16sp 16sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-color: pallet-gray-idle
+    visible: false
+    @field baseText: tr('You need to unlock this %s to use it')
+    @slot onClick: Outfit.buyButton(self)
+
+    $changed:
+      icon-source: @FontAwesome-flat-12sp-xf07a
+      icon-color: pallet-green-idle
+
+    $on:
+      visible: true
+
+OutfitSelectorPanel < UIButton.sound-drop-02-click.hover-hand
+  size: 85sp 85sp
+  icon-source: @FontAwesome-flat-95sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+
+  $checked:
+    icon-color: pallet-blue-focus
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('95sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+
+  UIOutfit
+    id: outfit
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    image-color: white
+    phantom: true
+
+    $on:
+      image-color: #666
+
+  FavoriteButton
+    id: remove
+    size: 16sp 16sp
+    !tooltip: tr('Remove from favorites')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf005
+    icon-color: pallet-yellow-idle
+    visible: false
+    @slot onClick: function(self) Outfit.removeFavorite(self:getParent()) end
+    @transition icon-color: 250ms
+
+    $changed:
+      visible: true
+    $hover changed:
+      icon-source: @FontAwesome-regular-16sp-xf005
+      icon-color: pallet-yellow-hover
+    $pressed:
+      icon-color: pallet-yellow-pressed
+
+  IconButton
+    id: locked
+    size: 16sp 16sp
+    anchors.top: remove.top
+    anchors.left: parent.left
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-color: pallet-gray-idle
+    visible: false
+    @field baseText: tr('You need to unlock this %s to use it')
+    @slot onClick: Outfit.buyButton(self)
+
+    $changed:
+      icon-source: @FontAwesome-flat-12sp-xf07a
+      icon-color: pallet-green-idle
+
+    $on:
+      visible: true
+
+OutfitColorCategorySelect < UICheckBox.sound-click-03
+  size: 32sp 32sp
+  text-align: center
+  font-style: rounded
+  font-size: 1.0em
+  icon-source: @FontAwesome-regular-24sp-xf111
+  icon-size: 24sp 24sp
+  $checked:
+    icon-source: @FontAwesome-flat-24sp-xf111
+
+OutfitColorBox < UICheckBox
+  size: 14sp 14sp
+  image-source: images/colorbox
+  image-color: #00000000
+  $checked:
+    image-color: white
+
+OutfitTabBar < TabBarVertical
+  width: 150sp
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  margin-top: 20sp
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+
+OutfitTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+OutfitTabBarButton < CategoryTabBarButton
+  text-align: left
+  font-size: 1em
+  margin-top: 5sp
+  $!first:
+    margin-top: 10sp
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+    font-size: 1.2em
+
+OutfitPanel < Panel
+  anchors.fill: parent
+
+  Panel
+    id: outfitListPanel
+    width: 42%
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+    SearchEdit
+      @bind self: e_searchWidget
+      id: search
+      size: 200sp 35sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 6sp
+      margin-left: 9sp
+      max-length: 20
+      @slot onTextChange: Outfit.onSearchTextChange()
+
+    IconButton
+      @bind self: e_toggleFavorites
+      id: toggleFavorites
+      size: 32sp 32sp
+      !tooltip: tr('Show favorites')
+      anchors.verticalCenter: search.verticalCenter
+      anchors.right: parent.right
+      margin-right: 10sp
+      icon-source: @FontAwesome-regularblackrounded-32sp-xf005
+      icon-color: pallet-yellow-idle
+      on: false
+      @slot onClick: Outfit.toggleFavorites(self)
+
+      $pressed:
+        icon-source: @FontAwesome-blackrounded-32sp-xf005
+        icon-color: pallet-yellow-pressed
+      $hover !pressed:
+        icon-source: @FontAwesome-blackrounded-32sp-xf005
+        icon-color: pallet-yellow-hover
+      $on:
+        !tooltip: tr('Hide favorites')
+      $on !hover:
+        icon-source: @FontAwesome-blackglowed-32sp-xf005
+
+    Panel
+      @bind self: e_outfitPanel
+      id: outfitPanel
+      anchors.top: search.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      layout: flow
+        spacing: 5sp 5sp
+        align: top
+      @repeat 12 OutfitSelectorPanel
+
+    PageNavPanel
+      @bind self: e_pageNavPanel
+      id: pageNavPanel
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: outfitPanel.horizontalCenter
+      layout: anchor
+        fit-horizontal-children: true
+      @field onNavCallback: function(...) Outfit.changeOutfitPage(...) end
+
+  Panel
+    id: rightOutfitContent
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: outfitListPanel.right
+    anchors.right: parent.right
+
+    Panel.hover-on
+      @bind self: e_currentOutfitPanel
+      id: currentOutfitPanel
+      size: 230sp 170sp
+      anchors.top: parent.top
+      anchors.left: none
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 0
+
+      $changed:
+        anchors.horizontalCenter: none
+        anchors.left: parent.left
+        margin-left: 5sp
+
+      Label.h3
+        @bind self: e_currentOutfitName
+        id: currentOutfitName
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        text-align: center
+        text-wrap: true
+        font-auto-resize: true
+
+      IconButton
+        @bind self: e_copyTableButton
+        id: copyTable
+        size: 20sp 20sp
+        !tooltip: tr('Copy outfit table')
+        anchors.top: currentOutfitName.bottom
+        anchors.left: parent.left
+        margin-top: 5sp
+        icon-source: @FontAwesome-flat-20sp-xf0c5
+        @slot onClick: Outfit.copyOutfitTable()
+
+        $hidden:
+          size: 0 0
+          margin-top: 0
+
+      UIWidget
+        @bind self: e_randomTauntInfo
+        id: randomTauntInfo
+        !tooltip: tr('This outfit includes multiple taunts that are randomly selected during use')
+        size: 20sp 20sp
+        anchors.top: copyTable.bottom
+        anchors.left: parent.left
+        margin-top: 5sp
+        icon-source: @FontAwesome-flat-18sp-xf05a
+        icon-color: pallet-idle
+
+        $hover:
+          icon-color: pallet-hover
+
+      UIOutfit.hover-parent-on
+        @bind self: e_currentOutfit
+        id: outfitCreatureBox
+        size: 96sp 96sp
+        anchors.centerIn: parent
+        margin-top: 20sp
+        opacity: 1
+        image-color: white
+
+        $on !changed:
+          opacity: 0.5
+        $checked:
+          image-color: black
+        @transition opacity: 250ms
+
+      FavoriteButton.hover-parent-on
+        @bind self: e_favoriteOutfitButton
+        id: favoriteButton
+        !tooltip: tr('Add to favorites')
+        anchors.fill: outfitCreatureBox
+        icon-source: @FontAwesome-flat-32sp-xf005
+        icon-align: center
+        icon-color: pallet-yellow-idle
+        opacity: 0
+        @slot onClick: Outfit.favoriteOutfit()
+
+        $on !changed:
+          opacity: 1
+        $hover:
+          icon-color: pallet-yellow-hover
+        $pressed:
+          icon-color: pallet-yellow-pressed
+          @transition opacity: 250ms
+
+      Panel
+        id: outfitButtonsPanel
+        size: 18sp 100sp
+        anchors.verticalCenter: outfitCreatureBox.verticalCenter
+        anchors.right: parent.right
+        margin-right: 10sp
+        layout: verticalBox
+
+        IconButton
+          @bind self: e_tauntButton
+          id: tauntButton
+          size: 18sp 28sp
+          !tooltip: tr('See this outfit\'s taunt animation')
+          icon-size: 20sp 20sp
+          icon-source: @FontAwesome-flat-20sp-xf587
+          visible: false
+          @slot onClick: Outfit.doExecuteOutfitTaunt(self.lookType, self.frames)
+
+          $checked:
+            icon-color: pallet-inactive
+
+        IconButton
+          id: directionButton
+          size: 18sp 28sp
+          !tooltip: tr('Turn this outfit')
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf01e
+          @slot onClick: Outfit.changeDirection()
+
+        IconButton
+          id: walkButton
+          size: 18sp 28sp
+          !tooltip: tr('See this outfit\'s walk animation')
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf54b
+          @slot onClick: Outfit.toggleWalk()
+
+        ResetButton
+          id: randomizeButton
+          size: 18sp 28sp
+          !tooltip: tr('Randomize characters outfit')
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf074
+          @slot onClick: Outfit.randomizeMainOutfitClothColors()
+
+    Panel
+      @bind self: e_addonsContentPanel
+      id: addonsPanel
+      size: 150sp 175sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+
+      Label.h3
+        @bind self: e_addonsLabel
+        id: addonsLabel
+        !text: tr('Styles')
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        text-align: center
+
+      ScrollablePanel
+        @bind self: e_addonsPanel
+        id: addonsContentPanel
+        anchors.top: addonsLabel.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 4sp
+        vertical-scrollbar: scrollBar
+        layout: flow
+          spacing: 4sp 4sp
+          align: topLeft
+
+      VerticalScrollBar
+        id: scrollBar
+        anchors.top: prev.top
+        anchors.bottom: prev.bottom
+        anchors.right: prev.right
+        pixels-scroll: true
+        step: 4em
+
+    Panel
+      @bind self: e_colorBoxPanel
+      id: colorBoxPanel
+      !width: 23 * math.ceil(dpunittopixels('14sp')) + 1
+      anchors.top: currentOutfitPanel.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 45sp
+      layout: flow
+        align: top
+        spacing: 3sp 3sp
+        fit-children: true
+
+    Panel
+      @bind self: e_categoriesPanel
+      id: categories
+      size: 128sp 32sp
+      anchors.bottom: colorBoxPanel.top
+      anchors.left: colorBoxPanel.left
+      margin-bottom: 5sp
+      layout: horizontalBox
+
+      OutfitColorCategorySelect
+        text: 1
+        @field categoryId: 1
+
+      OutfitColorCategorySelect
+        text: 2
+        @field categoryId: 2
+
+      OutfitColorCategorySelect
+        text: 3
+        @field categoryId: 3
+
+      OutfitColorCategorySelect
+        text: 4
+        @field categoryId: 4
+
+    Label
+      @bind self: e_avaibilityLabel
+      id: availabilityLabel
+      anchors.top: colorBoxPanel.bottom
+      anchors.bottom: outfitOkButton.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-bottom: 5sp
+      text-align: center
+      text-wrap: true
+      text-vertical-auto-resize: true
+      @field baseText: tr('This %s is only available for purchase during %s event.')
+
+    BlueButton
+      @bind self: e_confirmButton
+      id: outfitOkButton
+      !text: tr('Confirm')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      @slot onClick: Outfit.confirmButton()
+
+      $on:
+        !text: tr('Buy')
+
+OutfitMainWindow < MainWindow
+  id: outfitMainWindow
+  size: 880sp 580sp
+  visible: false
+  @slot onEnter: Outfit.confirmButton() return true
+  @slot onEscape: Outfit.onEscape()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Outfits')
+
+  WindowBody
+    id: windowBody
+
+    OutfitTabBar
+      @bind self: e_tabBar
+      id: optionsTabBar
+      width: 140sp
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      content-widget: optionsTabContent
+      margin-top: 15sp
+
+      OutfitTabBarButton
+        id: outfitsTabBarPanel
+        !text: tr('Outfits')
+
+      OutfitTabBarButton
+        id: skinTabBarPanel
+        !text: tr('Skins')
+        @slot onFocusChange: function(self, focused) if focused then Skins.requestSkins() end end
+
+    Panel
+      @bind self: e_tabContent
+      id: optionsTabContent
+      anchors.top: optionsTabBar.top
+      anchors.bottom: optionsTabBar.bottom
+      anchors.left: optionsTabBar.right
+      anchors.right: parent.right
+      margin-left: 10sp
+
+      OutfitTabBarPanel
+        id: outfitsTabBarPanel
+
+        OutfitPanel
+          id: outfitPanel
+
+      OutfitTabBarPanel
+        id: skinTabBarPanel
+
+        SkinsPanel
+          id: skinsPanel

@@ -1,0 +1,29 @@
+Particle
+  name: heart-particle
+  duration: 2.5
+  min-velocity: 15
+  max-velocity: 20
+  min-velocity-angle: -85
+  max-velocity-angle: -95
+  texture: textures/heart
+
+Effect
+  name: heart-effect
+  layer: above
+
+  System
+    RadialEmitter
+      particle-type: heart-particle
+      duration: -1
+      position: 24 30
+      burst-count: 1
+      burst-rate: 2
+      burst-rate-radius-factor: 16
+      min-position-radius: -16
+      max-position-radius: 0
+      position-angle: 0
+    ColorInterpolatorAffector
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.2 ; 10.0

@@ -1,0 +1,277 @@
+BackgroundOverlay < Panel
+  z-index: 20
+  id: backgroundOverlay
+  anchors.fill: parent
+  focusable: false
+  phantom: false
+  background-color: black
+  opacity: 0.0
+  @slot onMouseDown: modules.menu_background.unlock(true)
+
+  $on:
+    opacity: 0.7
+  @transition opacity: 500ms cubic ease-inout
+
+BackgroundTextWindow < UIWindow
+  id: backgroundTextWindow
+  anchors.fill: parent
+  background-color: #000a
+  draggable: false
+  visible: false
+  @slot onClick: hideTextWindow()
+  @slot onEscape: hideTextWindow()
+
+  FlatPanel
+    width: 700sp
+    anchors.centerIn: parent
+    phantom: false
+    layout: anchor
+      fit-vertical-children: true
+
+    CloseButton
+      id: closeButton
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEscape', true)
+
+    Label.h4
+      id: title
+      anchors.verticalCenter: closeButton.verticalCenter
+      anchors.left: parent.left
+      anchors.right: closeButton.left
+      margin-left: 5sp
+      margin-right: 10sp
+
+    ScrollablePanel
+      id: scrollPanel
+      maximum-height: 500sp
+      anchors.top: closeButton.bottom
+      anchors.left: title.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      margin-right: 15sp
+      margin-bottom: 15sp
+      vertical-scrollbar: scrollbar
+      layout: anchor
+        fit-vertical-children: true
+
+      Html
+        id: text
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-right: 10sp
+        font-size: 0.9em
+        text-wrap: true
+        page-vertical-auto-resize: true
+
+    VerticalScrollBar
+      id: scrollbar
+      anchors.top: scrollPanel.top
+      anchors.left: scrollPanel.right
+      anchors.bottom: scrollPanel.bottom
+      step: 20sp
+      pixels-scroll: true
+
+MenuBackground < Panel
+  z-index: -10
+  id: menu_background
+  anchors.fill: parent
+  focusable: false
+  visible: false
+  image-aspect-ratio: keep-by-expanding
+  image-color: black
+  $on:
+    visible: true
+    *!mobile image-color: white
+    *mobile image-color: #444
+  $on-out:
+    @transition visible: 500ms
+    @transition image-color: 500ms cubic
+  $on-in:
+    @transition visible: 1ms
+    @transition image-color: 1ms
+  @transition image-color: 1000ms cubic
+  @forward-state on
+
+  //*!mobile UIParticles.on-fade
+  //  id: particles
+  //  anchors.fill: parent
+  //  effect: background_effect
+  //  effect-aspect-ratio: keep-by-expanding
+  //  emitting: false
+  //  $on:
+  //    emitting: true
+
+  UIWidget
+    id: backgroundOverlay
+    anchors.fill: parent
+    image-source: /assets/images/background/overlay
+    image-aspect-ratio: keep-by-expanding
+    image-blend-mode: add
+    visible: false
+    $on:
+      opacity: 0.1
+      visible: true
+    $on-out:
+      @transition visible: 500ms
+    $on-in:
+      @transition visible: 1ms
+
+    @animation opacity: 4s,2s -1 alternate
+      - 0.1
+      - 0.4
+
+  ResizableLabel
+    font-size: 0.75em
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin: 5
+    !text: 'Build ' .. LAUNCHER_RELEASE
+    color: #fff4
+
+  CheckBox
+    id: hideNews
+    !text: tr('Hide news')
+    anchors.right: parent.right
+    anchors.bottom: prev.top
+    margin-right: 3%
+    margin-bottom: 5sp
+    font-style: rounded
+    text-align: right
+    *!mobile opacity: 1
+    *mobile opacity: 0
+
+    $hover:
+      font-style: whiterounded
+    $!on:
+      opacity: 0
+    $changed checked-in:
+      @sound 0.5 100ms ui/transition_01
+    $changed checked-out:
+      @sound 0.5 100ms ui/transition_01
+    @transition opacity: 1s cubic ease-out
+    @slot onCheckedChange: _onCheckHideNews(self, checked)
+    @custom-state unseen false
+    @forward-state unseen
+    @forward-state hover
+
+    UIWidget
+      phantom: true
+      anchors.fill: parent
+      icon-source: @FontAwesome-normal-24sp-xf06a
+      icon-align: right
+      icon-color: alpha
+      icon-offset: 5sp -20sp
+      $unseen:
+        icon-color: #F24545
+      $hover unseen:
+        icon-color: #f35757
+        icon-source: @FontAwesome-glowed-24sp-xf06a
+      @custom-state unseen false
+
+  UICheckBox.hover-hand.sound-click-03
+    id: muteBtn
+    size: 31sp 30sp
+    !tooltip: tr('Mute music')
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: 1%
+    background-color: black
+    border-color: #406bf9
+    border-width: 1sp
+    icon-source: @FontAwesome-flat-16sp-xf028
+    *!mobile opacity: 1
+    *mobile opacity: 0
+    @slot onCheckedChange: function(self, checked) g_settings.set('muteStartupMusic', checked) end
+
+    $!on:
+      opacity: 0
+    $checked:
+      !tooltip: tr('Unmute music')
+      icon-source: @FontAwesome-flat-16sp-xf6a9
+      border-color: pallet-disabled
+    $hover checked:
+      border-color: pallet-hover
+    $hover !checked:
+      border-color: pallet-blue-hover
+    $!checked disabled:
+      border-color: pallet-blue-disabled
+    @transition border-color: 0.2s cubic ease-out
+    @transition opacity: 1s cubic ease-out
+
+BackgroundCancelButton < RedLongSquareButton
+  !text: tr('Leave'):upper()
+  z-index: 100
+  anchors.top: backgroundLoadingMessage.bottom
+  anchors.horizontalCenter: backgroundLoadingMessage.horizontalCenter
+  margin-top: 20sp
+  padding: 2sp
+  border-color: #0004
+  border-width: 2sp
+  opacity: 0
+  @field baseText: tr('Leave'):upper()
+
+  $on:
+    opacity: 1
+  $on-in:
+    @transition opacity: 500ms cubic
+  $on-out:
+    @transition opacity: 1ms
+
+BackgroundLoadingMessage < Panel
+  id: backgroundLoadingMessage
+  z-index: 100
+  height: 111sp
+  minimum-width: 210sp
+  anchors.centerIn: parent
+  padding-right: 60sp
+  focusable: false
+  background-color: #000000AA
+  icon-align: left
+  icon-size: 48sp 48sp
+  icon-source: /assets/images_ui/pokeball_loading
+  icon-offset: 74sp 0sp
+  opacity: 1
+  layout: anchor
+    fit-horizontal-children: true
+  @slot onCheckedChange: function(self, checked) if not checked then e_cancelButton:off() end end
+
+  $!checked:
+    opacity: 0
+  $checked-in:
+    @transition opacity: 1ms
+  $checked-out:
+    @transition opacity: 500ms cubic
+
+  ResizableLabel
+    id: message
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 140sp
+    font-size: 1.25em
+    text-align: center
+
+  UIParticles
+    id: progress
+    height: 20sp
+    anchors.left: prev.left
+    anchors.right: prev.right
+    anchors.bottom: parent.bottom
+    effect-aspect-ratio: keep-by-expanding
+    effect: loading_effect
+    auto-clear: true
+    emitting: true
+    visible: true
+
+    $!checked:
+      visible: false
+
+  UIWidget
+    width: 14sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    image-source: /assets/images_ui/button_square_blue
+    phantom: true

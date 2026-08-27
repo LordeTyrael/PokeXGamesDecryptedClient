@@ -1,0 +1,31 @@
+InvitePlayerWindow < MainWindowHeadless
+  !text:  tr('Invite Player')
+  size: 350sp 175sp
+  visible: false
+  @slot onEscape: closeInviteWindow()
+  @slot onEnter: sendInvite(self:child('name'):getText()) closeInviteWindow() return true
+
+  LineEdit
+    id: name
+    @bind self: e_inviteEdit
+    !placeholder: tr('Player name') .. '...'
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 20
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: closeAddMemberDialog()
+    @slot onClick: emit(self:getParent(), 'onEscape')

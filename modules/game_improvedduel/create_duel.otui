@@ -1,0 +1,140 @@
+CreateDuelPokeball < UIWidget
+  image-source: /assets/images_ui/game/pokemon/miniball
+  size: 12sp 11sp
+  image-clip: 0 11 12 11
+  $checked:
+    image-clip: 0 0 12 11
+
+  @slot onHoverChange: hoverPokeballs(self, self:isHovered())
+  @slot onClick: selectPokemonCount(self)
+
+CreateDuelPokeballsPanel < Panel
+  id: pokeballsPanel
+  height: 11sp
+  layout: horizontalBox
+
+CreateDuelWindow < MainWindowHeadless
+  size: 310sp 350sp
+  !text: tr('Create Duel')
+  visible: false
+  @slot onEnter: createDuel() return true
+  @slot onEscape: backToDuelsWindow()
+  @field onFocusBlurGameMap: false
+
+  Panel
+    id: duelOptions
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: next.top
+    padding: 5sp
+    margin-bottom: 10sp
+    layout: verticalBox
+      spacing: 5sp
+
+    DuelOptionPanel
+      DuelOptionLabel
+        !text: tr('Duel Mode') .. ':'
+        !tooltip: tr('Classic Mode - The players fight in a duel without calling the Pokémon back.\n\nRounds Mode - The players fight in a duel with rounds where the Pokémon is called back at the end of each turn and it is possible to change the Pokémon or use it again.')
+        phantom: false
+
+      ComboBox
+        id: modes
+        height: 1.8em
+        anchors.left: prev.right
+        anchors.right: parent.right
+        anchors.verticalCenter: prev.verticalCenter
+        text-padding-left: 10sp
+        margin-left: 5sp
+
+    DuelOptionPanel
+      DuelOptionLabel
+        !text: tr('Number of Pokémon') .. ':'
+
+      CreateDuelPokeballsPanel
+        anchors.left: prev.right
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.right: parent.right
+        margin-left: 10sp
+        layout: flow
+          align: topLeft
+        CreateDuelPokeball
+          !on: true
+          !checked: true
+        @repeat 5 CreateDuelPokeball
+
+    DuelOptionPanel
+      DuelOptionLabel
+        !text: tr('Freeze Time') .. ' (s):'
+
+      HorizontalSlider
+        id: freezeTime
+        anchors.left: prev.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        margin-left: 10sp
+        margin-top: 2sp
+        show-value: %ds
+        value: 5
+        minimum: 0
+        maximum: 10
+
+    DuelOptionPanel
+      DuelOptionLabel
+        !text: tr('Enable Clan Bonus') .. ':'
+
+      CheckBox
+        id: clanBonus
+        anchors.left: prev.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 10sp
+        checked: true
+        text-horizontal-auto-resize: false
+
+    DuelOptionPanel
+      DuelOptionLabel
+        margin-top: 2sp
+        !text: tr('Bet (dollars)') .. ':'
+
+      TextEdit
+        id: betValue
+        height: 1.8em
+        text: 0
+        anchors.left: prev.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        text-padding: 5sp
+        margin-left: 5sp
+
+    DuelOptionPanel
+      DuelOptionLabel
+        margin-top: 2sp
+        !text: tr('Level Cap') .. ':'
+        !tooltip: tr('Participant players\' level will be capped at the desired level.')
+        phantom: false
+
+      TextEdit
+        id: levelCap
+        height: 1.8em
+        anchors.left: prev.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        text-padding: 5sp
+        margin-left: 5sp
+        !placeholder: tr('Disabled')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: backToDuelsWindow()
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: createDuel()

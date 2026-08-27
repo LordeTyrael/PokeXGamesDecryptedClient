@@ -1,0 +1,7 @@
+Module
+  name: game_outfit
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ outfit, outfit_selector, outfit_collection, outfit_skins ]
+  @onLoad: init()
+  @onUnload: terminate()

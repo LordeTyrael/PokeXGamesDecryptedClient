@@ -1,0 +1,260 @@
+TopMenu < Panel
+  id: topMenu
+  height: 5.5%
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: -5.5%
+  background-color: #000a
+  focusable: false
+  visible: false
+
+  $on:
+    margin-top: 0
+  @transition margin-top: 0.7s cubic ease-out
+  @slot onGeometryChange: |
+    function(self, oldRect, newRect)
+      -- TODO: fix relative margin with negative values to remove this
+      if newRect.height ~= self:getMarginTop() then
+        self:mergeStyle(OTMLNode.fromTable({ ['margin-top'] = -newRect.height }))
+      end
+    end
+
+  LightHandButton
+    id: back
+    !text: tr('Back'):upper()
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 23sp
+    icon-align: left
+    icon-color: pallet-idle
+    icon-source: @FontAwesome-normal-26sp-xf053
+    font-size: 1.2em
+    text-align: right
+    text-padding-left: 30sp
+    $hover:
+      color: text-light-hover
+      icon-color: pallet-hover
+      icon-source: @FontAwesome-glowed-26sp-xf053
+    @slot onClick: g_states:setState('menu_login') g_settings.setBoolean('haveAccount', true)
+
+  HandButton
+    id: exit
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 26sp
+    size: 24sp 24sp
+    icon-source: @FontAwesome-normal-24sp-xf2f5
+    icon-color: #ddd
+    $hover:
+      icon-color: #fff
+      icon-source: @FontAwesome-glowed-24sp-xf2f5
+    $disabled:
+      icon-color: alpha
+    @slot onClick: modules.menu_navbar.askQuit()
+
+  HandButton
+    id: options
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: prev.left
+    margin-right: 20sp
+    size: 24sp 24sp
+    icon-source: @FontAwesome-normal-24sp-xf013
+    icon-color: #ddd
+    $hover:
+      icon-color: #fff
+      icon-source: @FontAwesome-glowed-24sp-xf013
+    $disabled:
+      icon-color: alpha
+    @slot onClick: modules.menu_options.toggle()
+
+LineEditCreate < LineEditValidable
+  height: 8%
+
+Menu < Panel.sound-transition-01-on-out
+  id: menu_createaccount
+  anchors.fill: parent
+  margin-top: 5.5%
+  focusable: true
+  opacity: 0
+
+  $on:
+    opacity: 1
+  $!on:
+    focusable: false
+  @transition opacity: 0.7s cubic ease-out
+  @forward-state on
+
+
+  HeadPanel.resize-widget-to-fit
+    id: createAccountPanel
+    size: 544sp 640sp
+    anchors.centerIn: parent
+    auto-focus: first
+    focusable: true
+    @field maxHeight: dpunittopixels('640sp')
+    @forward-state on
+
+    ResizableLabel
+      id: title
+      !text: tr('Create account')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3.6%
+      font-size: 1.4em
+
+    HorizontalSeparator
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3.6%
+
+    ResizableLabel
+      id: emailLabel
+      !text: tr('Email')
+      anchors.top: prev.bottom
+      anchors.left: next.left
+      margin-top: 3.6%
+
+    LineEditCreate
+      id: email
+      width: 420sp
+      anchors.top: title.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10.7%
+      text-padding: 15sp 28sp
+      @field validator: function(self, text) return valua:new().type('string').not_empty().email()(text) end
+      @slot onTextEdit: self:getSiblingWidget('emailConfirm'):checkValidations()
+
+    ValidationLabel
+      size: 420sp 20sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 1sp
+
+    ResizableLabel
+      id: emailConfirmLabel
+      !text: tr('Confirm Email')
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+
+    LineEditCreate
+      id: emailConfirm
+      width: 420sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3sp
+      text-padding: 15sp 28sp
+      @field validator: |
+        function(self, text)
+          if self:getSiblingWidget('email'):getText() ~= text then
+            return false, tr('is not the same as the email')
+          end
+          return true
+        end
+
+    ValidationLabel
+      size: 420sp 20sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 1sp
+
+    ResizableLabel
+      id: passwordLabel
+      !text: tr('Password')
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+
+    LineEditCreate
+      id: password
+      width: 420sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3sp
+      text-padding: 15sp 28sp
+      text-hidden: true
+      @field validator: |
+        function(self, text)
+          return valua:new().type('string')
+            .not_empty()
+            .not_weak_password()
+            .match("^[%w%p]+$", tr('cannot contain special characters'))
+            .len(6,20)(text)
+        end
+      @slot onTextEdit: self:getSiblingWidget('passwordConfirm'):checkValidations()
+
+    ValidationLabel
+      size: 420sp 20sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 1sp
+
+    ResizableLabel
+      id: passwordConfirmLabel
+      !text: tr('Confirm Password')
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+
+    LineEditCreate
+      id: passwordConfirm
+      width: 420sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 3sp
+      text-padding: 15sp 28sp
+      text-hidden: true
+      @field validator: |
+        function(self, text)
+          if self:getSiblingWidget('password'):getText() ~= text then
+            return false, tr('is not the same as the password')
+          end
+          return true
+        end
+
+    ValidationLabel
+      size: 420sp 20sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-left: 1sp
+
+    CheckBox
+      id: agree
+      !text: tr('I agree with the') .. ' '
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      font-size: 1em
+
+    LabelHtml
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      focusable: false
+      phantom: false
+      page-auto-resize: true
+      !markdown: '<a href="https://support.pokexgames.com/#rules"> ' .. tr('Terms and Rules of PokeXGames') .. '</a>.'
+
+    LongSquareButton
+      id: createButton
+      !text: tr('Submit')
+      width: 420sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 4.5%
+      @slot onClick: createAccount()
+      enabled: true
+      $!on:
+        enabled: false
+
+    LabelHtml
+      id: cancelLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2.8%
+      focusable: false
+      phantom: false
+      page-vertical-auto-resize: true
+      !markdown: '<center>' .. tr('Already registered?') .. ' <a href="">' .. tr('Sign in') .. '</a>' .. '</center>'
+      @slot onElementClick: |
+        g_sounds.asyncPlaySoundEffectEx('ui/click_01', g_sounds.getInterfaceVolume())
+        g_states:setState('menu_login')
+        g_settings.setBoolean('haveAccount', true)
+        return true

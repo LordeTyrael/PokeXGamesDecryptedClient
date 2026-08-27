@@ -1,0 +1,260 @@
+NavButton < TabButton
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-right: 2.7%
+  @slot onMouseDown: function(...) _onNavButtonMouseDown(...) end
+
+MenuNavBar < TransitionableMenu
+  id: menu_navbar
+  z-index: 10
+  anchors.bottom: none
+  focusable: false
+  layout: anchor
+    fit-vertical-children: true
+
+  HeadlessPanel
+    id: nav
+    @bind self: e_nav
+    height: 120sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -120sp
+    border-width-bottom: 1sp
+    border-color: #00000060
+    focusable: false
+
+    $on:
+      margin-top: 0sp
+    $on-in:
+      @transition margin-top: 400ms,500ms cubic
+    $on-out:
+      @transition margin-top: 500ms cubic ease-out
+
+    OptionButton
+      id: exit
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      margin-right: 2.6%
+      icon-source: @FontAwesome-normal-40sp-xf2f5
+      @slot onClick: askLogout()
+
+      $hover:
+        icon-source: @FontAwesome-glowed-40sp-xf2f5
+
+    OptionButton
+      id: options
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: prev.left
+      margin-right: 2.6%
+      icon-source: @FontAwesome-glowed-40sp-xf013
+      @slot onClick: modules.menu_options.toggle()
+
+      $!on !hover:
+        icon-source: @FontAwesome-normal-40sp-xf013
+
+    VerticalSeparator
+      id: verticalSeparator
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: prev.left
+      margin-right: 2.6%
+      height: 74sp
+
+    NavButton
+      id: characters
+      *!mobile !text: tr('Play'):utf8upper()
+      *mobile !text: tr('Characters'):utf8upper()
+      anchors.right: next.left
+      @field state: 'menu_characters'
+
+    NavButton
+      id: watch
+      !text: tr('Watch'):utf8upper()
+      anchors.right: next.left
+      @field state: 'menu_watch'
+
+    NavButton
+      id: community
+      !text: tr('Community'):utf8upper()
+      anchors.right: verticalSeparator.left
+      margin-right: 2.6%
+      @field state: 'menu_community'
+
+    NavButton
+      id: news
+      !text: tr('NEWS')
+      anchors.right: characters.left
+      icon-source: @FontAwesome-normal-0.5em-xf111
+      icon-color: alpha
+      icon-align: right
+      icon-offset: 0.3em -1em
+      @field state: 'menu_news'
+      @slot onFocusChange: uncheckNews(true)
+
+      $checked:
+        icon-color: notification-idle
+      $hover checked:
+        icon-color: notification-hover
+      @transition icon-color: 0.2s cubic ease-out
+
+    AvatarCircle
+      id: profileAvatar
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      margin-left: 2.6%
+      @forward-state checked
+
+      UIParticles
+        id: progress
+        size: 32sp 32sp
+        anchors.centerIn: prev
+        effect: spiral_loading_effect
+        effect-aspect-ratio: keep-by-expanding
+        emitting: true
+        visible: true
+
+        $checked:
+          emitting: false
+          visible: false
+
+    UIWidget
+      id: profileInfos
+      maximum-width: 155sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.bottom: parent.bottom
+      margin-left: 30sp
+      focusable: false
+      layout: anchor
+        fit-horizontal-children: true
+      !@field maximumWidth: dpunittopixels('155sp')
+      @forward-state checked
+
+      UIParticles
+        id: progress
+        anchors.centerIn: parent
+        size: 32sp 32sp
+        effect: spiral_loading_effect
+        effect-aspect-ratio: keep-by-expanding
+        emitting: true
+        visible: true
+
+        $checked:
+          emitting: false
+          visible: false
+
+      Label
+        id: vipLabel
+        height: 1.5em
+        text: VIP Account
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        font-size: 1.1em
+        font-style: light
+        text-align: left
+        text-horizontal-auto-resize: true
+        color: #afd3de
+        @field baseFontSize: '1.1em'
+
+        $checked:
+          color: pallet-green-idle
+        $checked changed:
+          color: pallet-red-idle
+
+      Label
+        id: nameLabel
+        height: 2em
+        anchors.left: parent.left
+        anchors.bottom: prev.top
+        text-align: bottomLeft
+        text-horizontal-auto-resize: true
+        font-size: 1.8em
+        visible: false
+        @field baseFontSize: '1.8em'
+
+        $checked:
+          visible: true
+
+      ResizableLabel
+        id: diamondsLabel
+        anchors.top: vipLabel.bottom
+        anchors.left: parent.left
+        margin-top: 5sp
+        color: text-light-inactive
+        icon-source: /assets/images/icons/diamond
+        icon-size: 30sp 20sp
+        icon-align: left
+        font-size: 1.1em
+        font-style: light
+        text-align: right
+        text-padding-left: 24sp
+
+      UIParticles
+        size: 20sp 20sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.left
+        effect: diamond_effect
+
+      IconButton
+        id: hideDiamonds
+        size: 18sp 18sp
+        anchors.left: diamondsLabel.right
+        anchors.verticalCenter: diamondsLabel.verticalCenter
+        margin-left: 15sp
+        icon-source: @FontAwesome-flat-18sp-xf06e
+        icon-align: left
+        icon-color: #3399ff
+        icon-size: 18sp 18sp
+        !tooltip: tr("Hide account diamonds.")
+        @slot onClick: setAccountDiamondsHidden(self:isChecked(), true)
+        $hover:
+          icon-color: #80bfff
+        $checked:
+          icon-source: @FontAwesome-flat-18sp-xf070
+          !tooltip: tr("Show account diamonds.")
+
+    VerticalSeparator
+      height: 74sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: prev.right
+      margin-left: 30sp
+
+    *!mobile Panel
+      id: donateLimitPanel
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.right: news.left
+      anchors.bottom: parent.bottom
+      margin-left: 30sp
+      margin-right: 2.6%
+      focusable: false
+      @slot onGeometryChange: |
+        local button = self:child('donateButton')
+        local rect = button:getRect()
+        emit(button, 'onGeometryChange', rect, rect)
+
+      BlueBorderButton.resize-widget-to-fit
+        id: donateButton
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        padding: 0 30sp
+        @field maxWidth: dpunittopixels('157sp')
+        @field onGeometryChangeCallback: |
+          function(self, oldRect, newRect)
+            if newRect.width >= 80 then
+              self:child('donateLabel'):resizeFontToFit(dpunittopixels('1em'), newRect.width - 20)
+              self:show()
+            else
+              self:hide()
+            end
+          end
+        @slot onClick: g_account:donate()
+        @forward-state hover
+        @forward-state pressed
+
+        Label.button-transition-color
+          id: donateLabel
+          !text: tr('DONATE')
+          anchors.centerIn: parent
+          text-align: center
+          text-horizontal-auto-resize: true

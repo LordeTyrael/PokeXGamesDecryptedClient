@@ -1,0 +1,7 @@
+Module
+  name: game_hints
+  sandboxed: true
+  scripts: [ bootstrap, tutorial, hints ]
+  dependencies: [ menu_game, uikit ]
+  @onLoad: init()
+  @onUnload: terminate()

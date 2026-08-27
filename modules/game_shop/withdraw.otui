@@ -1,0 +1,105 @@
+WithdrawWindow < MainWindowHeadless
+  !text: tr('Withdraw Diamonds')
+  width: 400sp
+  visible: false
+  @slot onEscape: hideWithdrawWindow()
+  @slot onEnter: onEnterWithdrawWindow() return true
+  layout: anchor
+    fit-vertical-children: true
+
+  UIWidget
+    @bind self: e_withdrawInfos
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: anchor
+      fit-vertical-children: true
+
+    Label
+      id: tgWarning
+      !text: tr('If you plan to register for the Global Tournament, the required Diamonds must remain in your account balance and should not be withdrawn to any character.')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-left: 28sp
+      margin-right: 28sp
+      text-wrap: true
+      text-vertical-auto-resize: true
+      text-initial-resize: false
+      font-size: 0.9em
+      color: text-highlight-idle
+      visible: false
+
+      $hidden:
+        size: 0 0
+        text-vertical-auto-resize: false
+
+    ResizableLabel
+      id: amountLabel
+      !text: tr('Amount')
+      anchors.bottom: next.top
+      anchors.left: next.left
+      margin-bottom: 2sp
+
+    LineEdit
+      id: valueSlider
+      @bind self: e_amountWithdraw
+      width: 300sp
+      anchors.top: tgWarning.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 30sp
+
+    ResizableLabel
+      id: passwordLabel
+      !text: tr('Confirm your password')
+      anchors.bottom: next.top
+      anchors.left: next.left
+      margin-bottom: 2sp
+
+    LineEdit
+      @bind self: e_passwordWithdraw
+      width: 300sp
+      anchors.top: valueSlider.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 45sp
+      text-hidden: true
+
+    Label
+      id: availableDiamonds
+      @bind self: e_availableDiamondsLabel
+      color: pallet-green-idle
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 10sp
+      text-vertical-auto-resize: true
+      text-wrap: true
+      text-align: center
+      $on:
+        color: pallet-red-idle
+
+    BlueSmallButton
+      id: confirmButton
+      @bind self: e_withdrawButton
+      !text: tr('Ok')
+      anchors.top: prev.bottom
+      anchors.right: parent.horizontalCenter
+      margin-top: 10sp
+      margin-right: 8sp
+      @slot onClick: withdrawDiamonds()
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 8sp
+      @slot onClick: hideWithdrawWindow()
+
+  UIWidget
+    @bind self: e_withdrawLoading
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    size: 128sp 128sp
+    visible: false
+    image-source: /assets/images_ui/loading

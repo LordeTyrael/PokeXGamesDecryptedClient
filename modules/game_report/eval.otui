@@ -1,0 +1,60 @@
+ReportEvalStar < IconButton
+  id: evalStar
+  size: 35sp 26sp
+  icon-source: @FontAwesome-regular-26sp-xf005
+  icon-color: #f1b904
+  @slot onHoverChange: function(self, hovered) updateStars(self, self:getIndex(), hovered) end
+  @slot onClick: selectStars(self:getIndex())
+
+  $hover:
+    icon-color: #f1b904
+  $on:
+    icon-source: @FontAwesome-flat-26sp-xf005
+
+ReportEvalStarsPanel < UIWidget
+  id: starsPanel
+  height: 26sp
+  layout: horizontalBox
+    align: center
+    fit-children: true
+
+  @repeat 5 ReportEvalStar
+
+ReportEvalWindow < MainWindowHeadless
+  id: reportEvalWindow
+  !text: tr('Report Evaluation')
+  width: 300sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEnter: sendReportEval() return true
+  @slot onEscape: hideReportEval(true)
+
+  Label
+    !text: tr('How do you rate our support?')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    text-wrap: true
+    text-vertical-auto-resize: true
+
+  ReportEvalStarsPanel
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+
+  BlueSmallButton
+    !text: tr('Send')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

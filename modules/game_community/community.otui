@@ -1,0 +1,96 @@
+NavButton < TabButton
+  height: 100%
+  margin-right: 2.7%
+  text-padding-bottom: 0
+
+CommunityPanel < Panel
+  id: communityPanel
+  anchors.fill: parent
+  phantom: false
+  visible: false
+  background-color: alpha
+  @field onFocusBlurGameMap: true
+  @forward-state on
+  @slot onFocusChange: |
+    function(self, focused)
+      if not focused then
+        hide()
+      end
+    end
+  @slot onKeyDown: function(...) return onKeyDown(...) end
+
+  $on:
+    background-color: #000000e6
+    visible: true
+  $on-in:
+    @transition visible: 1ms
+  $on-out:
+    @transition visible: 0.5s cubic ease-out
+  @transition background-color: 0.5s cubic ease-out
+
+  UIWidget
+    id: navPanel
+    @bind self: e_navPanel
+    height: 120sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -120sp
+    background-color: #000a
+    border-color: #000c
+    border-width-bottom: 1sp
+
+    $on:
+      margin-top: 0
+    @transition margin-top: 0.5s cubic ease-out
+
+    TextIconButton
+      id: backButton
+      !text: tr('Back')
+      height: 3em
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      margin-left: 2%
+      font-style: light
+      font-size: 2em
+      text-padding-left: 3em
+      text-horizontal-auto-resize: true
+      icon-source: @FontAwesome-normal-2.5em-xf053
+      icon-align: left
+      @slot onClick: e_communityPanel:unfocus()
+
+      $hover:
+        icon-source: @FontAwesome-glowed-2.5em-xf053
+
+    Panel
+      id: tabBar
+      @bind self: e_tabBar
+      anchors.top: parent.top
+      anchors.left: backButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 5%
+      layout: horizontalBox
+        spacing: 1em
+        fit-children: true
+      @slot onChildFocusChange: function(...) _onChildFocusChange(...) end
+
+      NavButton
+        id: news
+        @bind self: e_newsTab
+        !text: tr('News')
+
+      NavButton
+        id: highscores
+        !text: tr('Highscores')
+
+      NavButton
+        id: pokemons
+        !text: tr('Pokémon')
+
+      NavButton
+        id: worlds
+        !text: tr('Worlds')
+
+      NavButton
+        id: characters
+        !text: tr('Characters')

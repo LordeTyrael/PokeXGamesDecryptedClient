@@ -1,0 +1,87 @@
+SellInformation < Panel
+  background-color: table-row-bg-primary
+  layout: anchor
+    fit-vertical-children: true
+
+  $alternate:
+    background-color: alpha
+
+  ResizableLabel
+    id: name
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    color: text-highlight-idle
+    text-align: left
+    phantom: false
+
+  ResizableLabel
+    id: value
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: next.left
+    text-align: right
+
+  UIWidget
+    id: exactValue
+    size: 0.8em 0.8em
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-regular-0.7em-xf059
+    icon-color: pallet-gray-idle
+    icon-align: topRight
+    tooltip-delay: 200
+    focusable: false
+    visible: false
+
+    $hidden:
+      width: 0
+
+SellPanel < TabBarPanel
+  id: sell
+  anchors.fill: parent
+  padding-top: 10sp
+
+  MarketLegacyTable
+    id: sellingTable
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: selectObject.top
+    margin-top: 5sp
+    margin-right: 10sp
+    table-data: sellingTableData
+
+  LegacyTableData
+    id: sellingTableData
+    anchors.fill: sellingTable
+    vertical-scrollbar: sellingTableScrollBar
+    auto-focus: none
+    layout: verticalBox
+      align: topLeft
+
+  VerticalScrollBar
+    id: sellingTableScrollBar
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.right: parent.right
+    step: 28sp
+    pixels-scroll: true
+
+  ItalicLabel
+    id: noItemsLabel
+    !text: tr('No item being sold')
+    anchors.fill: sellingTable
+    text-align: center
+
+  ResizableLabel
+    id: expectedProfit
+    anchors.verticalCenter: selectObject.verticalCenter
+    anchors.left: parent.left
+    margin-left: 10sp
+    @field baseText: tr('Expected profit') .. ': %s'
+
+  BlueButton
+    id: selectObject
+    !text: tr('Sell an item')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @slot onClick: startChooseItem(modules.game_market.onChooseSellItem)

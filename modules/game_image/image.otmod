@@ -1,0 +1,7 @@
+Module
+  name: game_image
+  sandboxed: true
+  dependencies: [ menu_game, uikit, menu_background ]
+  scripts: [ image ]
+  @onLoad: init()
+  @onUnload: terminate()

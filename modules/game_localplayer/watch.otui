@@ -1,0 +1,49 @@
+WatchIconButton < IconButton
+  size: 24sp 24sp
+  anchors.top: prev.top
+  anchors.left: prev.right
+  margin-left: 5sp
+
+WatchWindow < MDIWindow
+  id: watchWindow
+  height: 70sp
+  visible: false
+  savable: true
+  content-minimum-height: 60sp
+  content-maximum-height: 61sp
+
+  MDIWindowHeader
+    !text: tr('Spectate Control')
+    text-padding-left: 0
+
+  MDIWindowBody
+    Label
+      id: name
+      text: Name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-style: rounded
+      text-vertical-auto-resize: true
+      text-align: center
+
+    Panel
+      id: spectatorPanel
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      layout: anchor
+        fit-children: true
+
+      WatchIconButton
+        id: previousButton
+        !tooltip: tr('Previous')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        icon-source: @FontAwesome-blackrounded-18sp-xf060
+        @slot onClick: watchPrevious()
+
+      WatchIconButton
+        id: nextButton
+        !tooltip: tr('Next')
+        icon-source: @FontAwesome-blackrounded-18sp-xf061
+        @slot onClick: watchNext()

@@ -1,0 +1,171 @@
+PasswordButton < TextHandButton.h4
+  size: 50sp 50sp
+  background-color: pallet-a-4-heavy
+  border-color: #444
+  border-width: 1
+  margin: 5sp
+
+  $hover:
+    background-color: pallet-a-3-heavy
+    border-color: pallet-hover
+  $pressed:
+    background-color: #000c
+    border-color: pallet-pressed
+
+OptionsPanel < MainWindowHeadless
+  id: optionsWindow
+  height: 300sp
+  width: 350sp
+  padding-top: 22sp
+  focusable: true
+  visible: false
+  @slot onEscape: Mastermind.hideOptions()
+  layout: flow
+    fit-children: true
+    spacing: 5sp 5sp
+
+TryButton < UIWidget
+  size: 50sp 50sp
+  background-color: pallet-a-4-heavy
+  border-color: #444
+  border-width: 1
+  margin: 5sp
+  $first:
+    margin-left: 50sp
+
+AuxWidget < UIWidget
+  size: 30sp 50sp
+  @forward-state checked
+  @forward-state changed
+
+  UIWidget
+    id: posCorrect
+    size: 30sp 15sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 10sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf00c
+    icon-align: left
+    font-style: light
+    text-padding-left: 20sp
+    icon-color: alpha
+
+    $checked:
+      icon-color: pallet-green-idle
+    $changed:
+      icon-color: pallet-green-idle
+
+  UIWidget
+    id: posWrong
+    size: 30sp 15sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 10sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf12a
+    icon-align: left
+    icon-offset-x: 5sp
+    font-style: light
+    text-padding-left: 20sp
+    icon-color: alpha
+
+    $checked:
+      icon-color: pallet-yellow-idle
+    $changed:
+      icon-color: pallet-yellow-idle
+
+PasswordTryRow < PanelBordered
+  border-width: 2sp
+  border-color: #444
+  background-color: pallet-a-4-heavy
+  layout: flow
+    fit-children: true
+    spacing: 5sp 5sp
+  $checked:
+    background-color: #000c
+  $changed:
+    background-color: #000c
+
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.2s cubic ease-out
+  @forward-state checked
+  @forward-state changed
+
+MastermindWindow < MainWindowHeadless
+  id: mastermindWindow
+  padding-top: 22sp
+  focusable: true
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: sendAndClose(-1)
+
+  UIWidget
+    id: info
+    size: 32sp 32sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 5sp
+    icon-source: @FontAwesome-blackrounded-32sp-xf128
+    !tooltip: tr("This minigame involves guessing a password. Each empty box corresponds to a Pokémon, and each line corresponds to an attempt to guess the password. Each guess attempt must contain a Pokémon combination.\nIt is possible to figure out the passwords by knowing which Pokémon you cannot repeat, which are already in the proper position, and which require a different position.\nRed - The password does not contain this Pokémon;\nYellow - The password contains this Pokémon, but it is in the wrong position;\nGreen - The corresponding Pokémon is in the proper position.\n\nWith this in mind, take a guess!")
+
+  Label
+    id: title
+    font-size: 1.75em
+    anchors.verticalCenter: info.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    !text: tr("Discover the Password")
+    @animation opacity: 1s -1 alternate 0.1s 2
+      - 1e-1
+      - 1
+
+  VisibleVerticalScrollBar
+    id: scrollBar
+    anchors.top: title.bottom
+    anchors.bottom: numbersPanel.bottom
+    anchors.right: parent.right
+    margin-top: 5sp
+    step: 28sp
+    pixels-scroll: true
+
+  ScrollablePanel
+    id: numbersPanel
+    !width: MASTERMIND_PANEL_WIDTH
+    height: 260sp
+    anchors.top: title.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    vertical-scrollbar: scrollBar
+    margin-top: 5sp
+    margin-right: 15sp
+    layout: verticalBox
+      align: top
+      spacing: 5sp
+
+  PanelBordered
+    id: passwordPlayerPanel
+    height: 75sp
+    anchors.top: numbersPanel.bottom
+    anchors.left: numbersPanel.left
+    anchors.right: numbersPanel.right
+    margin-top: 10sp
+    layout: flow
+      fit-children: true
+      spacing: 5sp 5sp
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr("Confirm")
+    anchors.top: passwordPlayerPanel.bottom
+    anchors.horizontalCenter: passwordPlayerPanel.horizontalCenter
+    margin-top: 10sp
+    margin-right: 75sp
+    @slot onClick: Mastermind.onClickOkButton()
+
+  SmallButton
+    id: cancelButton
+    anchors.top: passwordPlayerPanel.bottom
+    anchors.horizontalCenter: passwordPlayerPanel.horizontalCenter
+    margin-top: 10sp
+    margin-left: 75sp
+    !text: tr('Cancel')
+    @slot onClick: Mastermind.hide()

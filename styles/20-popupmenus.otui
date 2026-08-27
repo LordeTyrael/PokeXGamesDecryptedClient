@@ -1,0 +1,58 @@
+PopupMenuButtonBase < UIButton
+  height: 25sp
+  text-align: left
+  text-horizontal-auto-resize: true
+  text-padding: 1sp 4sp 0sp 4sp
+  font-family: Lato
+  font-style: normal
+  font-size: 0.8em
+  color: text-light-idle
+  background-color: alpha
+
+  $hover !disabled:
+    color: text-light-hover
+    background-color: text-light-bg-idle
+
+  $disabled:
+    color: #555555
+
+PopupMenuButton < PopupMenuButtonBase.sound-drop-02-click
+
+PopupMenuRightButton < PopupMenuButton
+  icon-source: @FontAwesome-flat-0.8em-xf054
+  icon-align: right
+  icon-color: pallet-idle
+  icon-offset-x: -4sp
+  !text-padding-right: dpunittopixels('0.8em') + dpunittopixels('4sp') + 1
+
+PopupMenuShortcutLabel < Label
+  text-align: right
+  anchors.fill: parent
+  margin-right: 2sp
+  margin-left: 5sp
+  font-size: 0.8em
+  font-style: normal
+  color: text-light-idle
+
+PopupMenuSeparator < UIWidget
+  height: 7sp
+  margin: 5sp 3sp 0sp 3sp
+  phantom: true
+  focusable: false
+  color: #00000088
+  image-source: /assets/images_ui/game/separator_horizontal
+  image-border-top: 2
+
+PopupMenu < UIPopupMenu
+  width: 50sp
+  color: #aaaaaa
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #000E
+  padding: 2
+
+TogglePopupMenuButton < PopupMenuButtonBase.sound-click-03
+TogglePopupMenuShortcutLabel < PopupMenuShortcutLabel
+TogglePopupMenuSeparator < PopupMenuSeparator
+TogglePopupMenu < PopupMenu

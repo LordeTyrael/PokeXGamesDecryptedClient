@@ -1,0 +1,7 @@
+Module
+  name: game_mentoring
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ mentoring ]
+  @onLoad: init()
+  @onUnload: terminate()

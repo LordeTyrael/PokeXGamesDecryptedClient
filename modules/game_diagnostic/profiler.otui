@@ -1,0 +1,79 @@
+ProfilerWindow < UIWidget
+  id: profilerWindow
+  visible: false
+  anchors.left: diagnosticWindow.right
+  anchors.top: diagnosticWindow.top
+  anchors.bottom: diagnosticWindow.bottom
+  width: 800sp
+  background-color: pallet-a-3
+  border-width: 2sp
+  border-color: #000000
+  text-wrap: true
+  text-align: topLeft
+  text-offset: 154sp 2sp
+  layout: verticalBox
+    spacing: 2sp
+    align: topLeft
+  padding: 2sp
+  padding-right: 650sp
+
+  CheckBox
+    id: showFullPaths
+    text: Show full paths
+    checked: true
+    @slot onCheckedChange: modules.game_diagnostic.refreshProfile()
+
+  CheckBox
+    id: showModuleLines
+    text: Show module line
+    @slot onCheckedChange: modules.game_diagnostic.refreshProfile()
+
+  CheckBox
+    id: showVMStates
+    text: Show VM states
+    @slot onCheckedChange: modules.game_diagnostic.refreshProfile()
+
+  CheckBox
+    id: showVMZones
+    text: Show zones
+    @slot onCheckedChange: modules.game_diagnostic.refreshProfile()
+
+  CheckBox
+    id: showSampleCounts
+    text: Show sample counts
+    @slot onCheckedChange: modules.game_diagnostic.refreshProfile()
+
+  Label
+    text: Stack depth
+  TextEdit
+    id: stackDepth
+    text: 4
+    @slot onTextChange: modules.game_diagnostic.refreshProfile()
+
+  Label
+    text: Inverse stack depth
+  TextEdit
+    id: inverseStackDepth
+    text: 0
+    @slot onTextChange: modules.game_diagnostic.refreshProfile()
+
+  Label
+    text: Minimum percentage (%)
+  TextEdit
+    id: minimumPercentage
+    text: 2
+    @slot onTextChange: modules.game_diagnostic.refreshProfile()
+
+  Label
+    text: Sample interval (ms)
+  TextEdit
+    id: sampleInterval
+    text: 1
+    @slot onTextChange: modules.game_diagnostic.refreshProfile()
+
+  Label
+    text: Update interval (ms)
+  TextEdit
+    id: updateInterval
+    text: 3000
+    @slot onTextChange: modules.game_diagnostic.refreshProfile()

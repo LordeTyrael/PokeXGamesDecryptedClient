@@ -1,0 +1,301 @@
+NoteSpawn < UIWidget
+  size: 80sp 80sp
+  icon-size: 50sp 50sp
+  free-position: true
+  z-index: 10
+
+  ProgressRect.h6
+    id: progressRect
+    percent: 100
+    background-color: #000b
+
+    $checked:
+      background-color: progress-red
+
+ColumnPanel < Panel
+  size: 110sp 500sp
+
+  UIWidget
+    id: noteButton
+    size: 80sp 80sp
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 30sp
+    icon-size: 80sp 80sp
+    z-index: 5
+
+    UIWidget
+      id: hitEffect
+      anchors.fill: parent
+      icon-source: @FontAwesome-flat-40sp-xe4dc
+      opacity: 0
+
+  IconButton
+    id: hotkey
+    height: 25sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    background-color: alpha
+    @forward-state on
+
+    $on:
+      color: pallet-green-idle
+    $hover:
+      background-color: #fff3
+
+    Label
+      id: hotkeyCombo
+      !text: tr('None')
+      anchors.fill: parent
+      font-auto-resize: true
+      font-style: rounded
+      text-align: center
+      color: pallet-idle
+
+      $on:
+        color: pallet-green-idle
+
+  Panel
+    id: notesPanel
+    anchors.fill: parent
+    z-index: 5
+
+MusicMinigameWindow < UIWindow
+  id: musicgameWindow
+  anchors.fill: parent
+  phantom: false
+  visible: false
+  draggable: false
+  opacity: 0
+  background-color: alpha
+  @field onFocusBlurGameMap: true
+  @slot onEscape: MusicGame.closeMinigame()
+  @transition background-color: 0.5s cubic ease-out
+
+  $on:
+    opacity: 1
+    visible: true
+    background-color: #0000007e
+  $on-out:
+    @transition visible: 0.5s cubic ease-out
+
+  Panel
+    @bind self: e_musicgamePanel
+    id: musicgamePanel
+    size: 820sp 700sp
+    anchors.centerIn: parent
+    @field defaultBackgroundImage: 'images/musicgame/background/background_music'
+
+    CloseButton
+      id: closeButton
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 15sp
+      margin-right: 15sp
+      @slot onClick: MusicGame.closeMinigame()
+
+    IconButton
+      @bind self: e_musicToggleButton
+      id: musicButton
+      !tooltip: tr('Mute Music')
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.right: closeButton.left
+      margin-top: 15sp
+      margin-right: 10sp
+      icon-source: @FontAwesome-flat-32sp-xf6a8
+      icon-color: pallet-idle
+      @slot onClick: MusicGame.toggleMusicMute()
+
+      $changed:
+        !tooltip: tr('Unmute Music')
+        icon-source: @FontAwesome-flat-32sp-xf2e2
+        icon-color: danger
+
+    Panel
+      @bind self: e_musicgameStartPanel
+      id: startMinigamePanel
+      anchors.fill: parent
+      opacity: 0
+      visible: false
+
+      $on:
+        opacity: 1
+        visible: true
+      $on-out:
+        @transition opacity: 1.5s cubic ease-out
+        @transition visible: 1.5s cubic ease-out
+
+      ResizableLabel
+        id: pressToStart
+        !text: tr('Press Space')
+        anchors.centerIn: parent
+        font-size: 1.5em
+        font-style: rounded
+        @animation opacity: 0.8s -1 alternate 0.1s 2
+          - 0.5
+          - 1
+        @animation font-size: 0.8s -1 alternate 0.1s 2
+          - 1.5em
+          - 2em
+
+    Panel
+      @bind self: e_musicgameMinigamePanel
+      id: minigamePanel
+      anchors.fill: parent
+      opacity: 1
+      @transition opacity: 1.5s cubic ease-out
+
+      $changed:
+        opacity: 0.4
+
+      ImageFixed
+        @bind self: e_musicgameTopImage
+        id: topImage
+        anchors.fill: parent
+        @field defaultImage: 'images/musicgame/interface/rotom'
+
+      Panel
+        @bind self: e_columnsPanel
+        id: columnsPanel
+        size: 610sp 480sp
+        anchors.centerIn: parent
+        maximum-height: 500sp
+        layout: flow
+          align: top
+          fit-children: true
+          spacing: 5sp 5sp
+
+      Panel
+        @bind self: e_musicgameProgressBar
+        id: rightBarPanel
+        size: 36sp 345sp
+        anchors.bottom: columnsPanel.bottom
+        anchors.left: columnsPanel.right
+        margin-bottom: 100sp
+        margin-left: 35sp
+
+        UIProgressBar
+          @bind self: e_hitsProgressBar
+          id: bar
+          size: 338sp 31px
+          anchors.bottom: parent.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-bottom: 160sp
+          overlay-clipping: false
+          progress-overlay: overlay
+          rotation: 270
+          percent: 100
+          @forward-state checked
+
+          UIWidget.phantom
+            id: overlay
+            anchors.fill: parent
+            image-source: images/musicgame/interface/fill
+            image-align: left
+            image-color: pallet-red-idle
+            image-border-left: 10
+            image-border-right: 10
+
+            $checked:
+              image-color: pallet-blue-idle
+
+        ImageFixed
+          id: background
+          size: 36px 345sp
+          anchors.bottom: parent.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          image-source: images/musicgame/interface/progressbar_background
+
+        ImageFixed
+          @bind self: e_progressBarIcon
+          id: icon
+          size: 91sp 74sp
+          anchors.bottom: parent.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-bottom: -10sp
+          margin-left: 3sp
+
+      Panel
+        @bind self: e_musicgameInfoPanel
+        id: informationPanel
+        size: 100sp 170sp
+        anchors.bottom: columnsPanel.bottom
+        anchors.right: columnsPanel.left
+        margin-bottom: 100sp
+        margin-right: 5sp
+        image-source: /assets/images_ui/glineedit
+
+        UIWidget
+          id: hitsIcon
+          size: 20sp 20sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 20sp
+          margin-left: 10sp
+          icon-source: @FontAwesome-flat-20sp-xf648
+
+        Label
+          @bind self: e_hitsLabel
+          id: hitsLabel
+          anchors.verticalCenter: hitsIcon.verticalCenter
+          anchors.left: hitsIcon.right
+          anchors.right: parent.right
+          margin-left: 15sp
+          margin-right: 2sp
+          font-style: rounded
+          font-size: 1.3em
+          font-auto-resize: true
+          text-align: left
+          color: pallet-green-idle
+
+        UIWidget
+          id: errorsIcon
+          size: 20sp 20sp
+          anchors.top: hitsIcon.bottom
+          anchors.left: parent.left
+          margin-top: 20sp
+          margin-left: 10sp
+          icon-source: @FontAwesome-flat-20sp-xf1e2
+
+        Label
+          @bind self: e_errorsLabel
+          id: errorsLabel
+          anchors.verticalCenter: errorsIcon.verticalCenter
+          anchors.left: errorsIcon.right
+          anchors.right: parent.right
+          margin-left: 15sp
+          margin-right: 2sp
+          font-style: rounded
+          font-size: 1.3em
+          font-auto-resize: true
+          text-align: left
+          color: pallet-red-idle
+
+        ResizableLabel
+          @bind self: e_timeLeftLabel
+          id: timeLeftLabel
+          anchors.bottom: parent.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-bottom: 20sp
+          font-style: rounded
+          font-size: 1.4em
+          text-align: center
+          opacity: 0
+          @transition opacity: 1s cubic ease-out
+
+          $changed:
+            opacity: 1
+
+    Panel
+      @bind self: e_musicgameResultPanel
+      id: resultPanel
+      anchors.fill: parent
+      image-size: 250sp 250sp
+      opacity: 0
+      visible: false
+      @transition opacity: 1.5s cubic ease-out
+
+      $checked:
+        opacity: 1

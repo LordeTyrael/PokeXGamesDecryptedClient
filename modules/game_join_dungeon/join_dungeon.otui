@@ -1,0 +1,426 @@
+JoinDungeonProgressBar < BorderedProgressBar
+  height: 16sp
+  image-repeated: false
+
+  BorderedProgressBarOverlay
+    id: overlay
+    image-color: pallet-blue-idle
+
+DifficultyTabBar < TabBar
+  layout: flow
+    spacing: 15sp 5sp
+    align: center
+    fit-children: true
+
+EnergyWidget < UIWidget
+  size: 10sp 35sp
+  icon-align: left
+  icon-size: 16sp 18sp
+  icon-source: @FontAwesome-normal-16sp-xe0b7
+  icon-color: #3ecbff
+  phantom: true
+  opacity: 1
+
+  $checked:
+    opacity: 0.50
+
+EnergyProgress < ProgressRect.h6
+  id: progressRect
+  anchors.fill: parent
+  background-color: #00000056
+  font-size: 0.7em
+  text-align: bottom
+  visible: true
+  percent: 100
+
+  $checked:
+    background-color: progress-red
+
+DifficultyTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  ResizableLabel
+    id: textBar
+    font-auto-resize: false
+    !text: tr('Difficulty')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    font-style: rounded
+
+  JoinDungeonProgressBar.hover-parent-on
+    id: levelBar
+    anchors.top: textBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+
+  ResizableLabel
+    id: minLevel
+    font-auto-resize: false
+    anchors.top: levelBar.bottom
+    anchors.left: levelBar.left
+    font-style: rounded
+    margin-top: 5sp
+    margin-left: 5sp
+
+  ResizableLabel
+    id: recommendedLevel
+    font-auto-resize: false
+    anchors.top: minLevel.top
+    anchors.left: minLevel.right
+    font-style: rounded
+    margin-left: 15sp
+
+  ResizableLabel
+    id: capLevel
+    anchors.top: minLevel.top
+    anchors.left: recommendedLevel.right
+    margin-left: 15sp
+    font-auto-resize: false
+    font-style: rounded
+
+    $changed:
+      anchors.left: minLevel.right
+
+  ResizableLabel
+    id: playersAmount
+    font-auto-resize: false
+    anchors.top: levelBar.bottom
+    anchors.right: parent.right
+    !text: tr('%s Player')
+    text-padding-left: 30sp
+    icon-source: @FontAwesome-normal-20sp-xf007
+    icon-color: #444
+    icon-align: left
+    margin-top: 5sp
+    margin-right: 5sp
+
+    $changed:
+      icon-source: @FontAwesome-normal-20sp-xf0c0
+
+  ResizableLabel
+    id: rewardAmount
+    anchors.top: playersAmount.bottom
+    anchors.right: playersAmount.right
+    margin-top: 12sp
+    text-padding-left: 30sp
+    icon-source: /assets/images_ui/game/chest
+    icon-size: 24sp 24sp
+    icon-offset-y: 1sp
+    icon-color: #444
+    icon-align: left
+    phantom: false
+    @field baseText: '%sx %s'
+
+    $hidden:
+      margin-top: 0
+
+  ResizableLabel
+    id: costTitle
+    font-auto-resize: false
+    text-horizontal-auto-resize: true
+    !text: tr('Entrance Cost')
+    anchors.bottom: costItem.top
+    anchors.left: minLevel.left
+    font-style: rounded
+    margin-top: 15sp
+
+  UIWidget
+    id: costInfo
+    size: 30sp 30sp
+    anchors.verticalCenter: costTitle.verticalCenter
+    anchors.left: costTitle.right
+    icon-source: @FontAwesome-regularblackrounded-18sp-xf05a
+    icon-color: white
+    visible: false
+    @field baseTooltip: tr('Entry cost will only be charged to %s player in the group.')
+
+  Panel
+    id: costItem
+    size: 470sp 35sp
+    anchors.bottom: rewardsTitle.top
+    anchors.left: minLevel.left
+    margin-bottom: 10sp
+    layout: horizontalBox
+      align: left
+      spacing: 4sp
+
+  ResizableLabel
+    id: rewardsTitle
+    font-auto-resize: false
+    !text: tr('Rewards')
+    anchors.bottom: rewardsItemPanel.top
+    anchors.left: minLevel.left
+    font-style: rounded
+    margin-top: 5sp
+
+  UIWidget
+    id: claimedReward
+    size: 20sp 20sp
+    !tooltip: tr('You have already completed this dungeon and you will not receive rewards if you complete it again right now.')
+    anchors.verticalCenter: rewardsTitle.verticalCenter
+    anchors.left: rewardsTitle.right
+    icon-source: @FontAwesome-normal-18sp-xf071
+    icon-color: pallet-red-idle
+    margin-left: 5sp
+    visible: false
+
+  ScrollablePanel
+    id: rewardsItemPanel
+    height: 32sp
+    anchors.bottom: rewardsScrollBar.top
+    anchors.left: rewardsScrollBar.left
+    anchors.right: rewardsScrollBar.right
+    horizontal-scrollbar: rewardsScrollBar
+    layout: horizontalBox
+      align: left
+      spacing: 4sp
+
+  HorizontalScrollBar
+    id: rewardsScrollBar
+    width: 470sp
+    anchors.bottom: dungeonInformation.top
+    anchors.left: minLevel.left
+    margin-bottom: 10sp
+    step: 10sp
+    pixels-scroll: true
+
+  ResizableLabel
+    id: dungeonInformation
+    font-auto-resize: false
+    !text: tr('Information')
+    anchors.bottom: scrollPanelInfos.top
+    anchors.left: minLevel.left
+    margin-top: 5sp
+    font-style: rounded
+
+  ScrollablePanel
+    id: scrollPanelInfos
+    height: 35sp
+    anchors.bottom: contentsScrollBar.top
+    anchors.left: contentsScrollBar.left
+    anchors.right: contentsScrollBar.right
+    horizontal-scrollbar: contentsScrollBar
+    layout: horizontalBox
+      align: left
+      spacing: 5sp
+
+  HorizontalScrollBar
+    id: contentsScrollBar
+    width: 470sp
+    anchors.bottom: parent.bottom
+    anchors.left: minLevel.left
+    step: 10sp
+    pixels-scroll: true
+
+  IconButton
+    id: graphButton
+    size: 40sp 40sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 8sp
+    margin-right: 15sp
+    icon-source: @FontAwesome-blackrounded-40sp-xf201
+    icon-offset-x: 2sp
+    visible: true
+    @slot onClick: onClickGraph()
+
+  Panel
+    id: energyPanel
+    height: 35sp
+    anchors.right: parent.right
+    anchors.top: rewardAmount.bottom
+    margin-top: 8sp
+    margin-right: 15sp
+    phantom: false
+    layout: horizontalBox
+      fit-children: true
+      spacing: 4sp
+
+  ResizableLabel
+    id: energyInfoLabel
+    anchors.left: energyPanel.right
+    anchors.top: energyPanel.top
+
+    EnergyProgress
+
+DifficultyTabBarButton < TabSolidButton
+  height: 30sp
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+  $hover !focus:
+    color: text-light-hover
+  $focus:
+    color: text-light-focus
+
+RewardItemParticles < ItemParticles
+  anchors.centerIn: parent
+
+DungeonInfoWidget < UIWidget
+  size: 31sp 31sp
+
+  PlainItem
+    id: itemImage
+    size: 28sp 28sp
+    anchors.centerIn: parent
+    virtual: true
+    @field hideLook: true
+
+  UIWidget
+    id: blockedIcon
+    size: 31sp 31sp
+    anchors.centerIn: parent
+    icon-source: @FontAwesome-thin-31sp-xf05e
+    icon-color: red
+    opacity: 0.65
+    phantom: true
+    visible: true
+
+    $changed:
+      icon-source: @FontAwesome-thin-31sp-xf111
+      icon-color: green
+
+ItemWidget < PlainItem
+  size: 32sp 32sp
+  focusable: false
+  virtual: true
+  @forward-state on
+  @forward-state checked
+  @field baseTooltip: '%s (%s)'
+  @field limitedRewardBaseTooltip: '%s\n\n%s'
+  @field hideLook: true
+
+  $changed:
+    *accelerated @animation color: 2s -1 alternate
+      - pallet-hover
+      - pallet-orange-idle
+
+  UIWidget.phantom
+    id: limitedRewardsAvailable
+    size: 10sp 10sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    icon-source: @FontAwesome-flat-10sp-xf325
+    icon-color: pallet-green-idle
+    visible: false
+
+    $on:
+      visible: true
+    $checked:
+      icon-color: pallet-gray-idle
+
+HeldWidget < PlainItem
+  size: 32sp 32sp
+  focusable: false
+  virtual: true
+  @field hideLook: true
+
+JoinDungeonMainWindow < MainWindow
+  id: dungeonMainWindow
+  size: 900sp 480sp
+  visible: false
+  @slot onEnter: onEnter() return true
+  @slot onEscape: return onEscape()
+
+  WindowHeader
+    @bind self: e_dungeonName
+
+  WindowBody
+    ImageFixed
+      @bind self: e_dungeonImage
+      id: dungeonImage
+      anchors.left: tabBar.right
+      anchors.bottom: parent.bottom
+      margin-left: 20sp
+      image-aspect-ratio: keep
+      image-align: bottomLeft
+      image-auto-resize: true
+      image-auto-resize-unit: sp
+
+    ImageFixed
+      @bind self: e_dungeonButton
+      id: button
+      size: 230sp 111sp
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: -10sp
+
+    ImageButton
+      @bind self: e_dungeonButtonGlow
+      id: buttonGlow
+      anchors.fill: button
+      opacity: 0.01
+      @transition opacity: 1s
+      @slot onClick: onClickJoin()
+
+      $hover:
+        opacity: 0.8
+        @animation opacity: 1s,1s -1 alternate
+          - 0.8
+          - 1
+
+      $!hover:
+        opacity: 0.01
+        @animation opacity: 1s,1s -1 alternate
+          - 1e-12
+          - 0.2
+
+    IconButtonFlat
+      @bind self: e_previousDifficultyButton
+      id: previousDifficultyButton
+      size: 22sp 22sp
+      !tooltip: tr('Previous difficulty') .. ' (Ctrl+Shift+Tab)'
+      anchors.verticalCenter: tabBar.verticalCenter
+      anchors.right: tabBar.left
+      icon-source: @FontAwesome-flat-20sp-xf104
+
+    DifficultyTabBar
+      @bind self: e_dungeonTabBar
+      id: tabBar
+      width: 561sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-left: 20sp
+      content-widget: tabBarContent
+
+    IconButtonFlat
+      @bind self: e_nextDifficultyButton
+      id: nextDifficultyButton
+      size: 22sp 22sp
+      !tooltip: tr('Next difficulty') .. ' (Ctrl+Tab)'
+      anchors.verticalCenter: tabBar.verticalCenter
+      anchors.left: tabBar.right
+      icon-source: @FontAwesome-flat-20sp-xf105
+
+    Panel
+      @bind self: e_dungeonTabBarContent
+      id: tabBarContent
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: dungeonImage.left
+      margin-top: 10sp
+
+    IconButton
+      @bind self: e_openCameraSwitch
+      id: openCameraSwitch
+      size: 40sp 40sp
+      !tooltip: tr('Open camera in this dungeon')
+      anchors.bottom: parent.bottom
+      anchors.right: tabBar.right
+      margin-bottom: 98sp
+      icon-source: @FontAwesome-blackrounded-40sp-xf8a9
+      icon-color: pallet-disabled
+      @slot onClick: onChangeCameraSwitch(self)
+
+      $on:
+        !tooltip: tr('Close camera in this dungeon')
+        icon-color: pallet-blue-focus
+
+      $hover on:
+        icon-color: pallet-blue-hover
+
+      $hover !on:
+        icon-color: pallet-idle

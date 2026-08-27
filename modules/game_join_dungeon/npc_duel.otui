@@ -1,0 +1,305 @@
+DifficultyDuelTabBar < TabBar
+  layout: flow
+    spacing: 15sp 5sp
+    align: center
+    fit-children: true
+
+DifficultyDuelTabBarButton < TabSolidButton
+  height: 30sp
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+  $hover !focus:
+    color: text-light-hover
+  $focus:
+    color: text-light-focus
+
+TrainerButton < UIButton.sound-drop-02-click.hover-hand
+  size: 48sp 48sp
+  icon-source: @FontAwesome-flat-48sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  focusable: true
+  @forward-state checked
+  @forward-state changed
+
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('48sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIOutfit
+    id: buttonOutfit
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    phantom: true
+
+DifficultyDuelTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  ResizableLabel
+    id: textBar
+    !text: tr('Difficulty')
+    anchors.bottom: levelBar.top
+    anchors.horizontalCenter: levelBar.horizontalCenter
+    margin-bottom: 5sp
+    font-style: rounded
+
+  JoinDungeonProgressBar.hover-parent-on
+    id: levelBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 24sp
+
+  ResizableLabel
+    id: minLevel
+    anchors.top: levelBar.bottom
+    anchors.left: levelBar.left
+    margin-top: 5sp
+    font-style: rounded
+
+  ResizableLabel
+    id: capLevel
+    anchors.top: minLevel.top
+    anchors.left: minLevel.right
+    margin-left: 15sp
+    font-style: rounded
+
+  ResizableLabel
+    id: playersAmount
+    anchors.top: capLevel.top
+    anchors.right: parent.right
+    margin-left: 35sp
+    icon-source: @FontAwesome-normal-20sp-xf007
+    icon-color: #444
+    icon-align: left
+    text-padding-left: 30sp
+    font-style: rounded
+
+    $changed:
+      icon-source: @FontAwesome-normal-20sp-xf0c0
+
+  ResizableLabel
+    id: costTitle
+    !text: tr('Entrance Cost')
+    anchors.bottom: costItem.top
+    anchors.left: parent.left
+    margin-top: 15sp
+    font-style: rounded
+
+  UIWidget
+    id: costInfo
+    size: 30sp 30sp
+    anchors.verticalCenter: costTitle.verticalCenter
+    anchors.left: costTitle.right
+    icon-source: @FontAwesome-regularblackrounded-18sp-xf05a
+    icon-color: white
+    visible: false
+    @field baseTooltip: tr('Entry cost will only be charged to %s player in the group.')
+
+  Panel
+    id: costItem
+    size: 160sp 35sp
+    anchors.bottom: rewardsTitle.top
+    anchors.left: parent.left
+    margin-bottom: 40sp
+    layout: horizontalBox
+      align: left
+      spacing: 4sp
+
+  Panel
+    id: energyPanel
+    height: 35sp
+    anchors.verticalCenter: costItem.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    phantom: false
+    layout: horizontalBox
+      fit-children: true
+      spacing: 4sp
+
+  ResizableLabel
+    id: energyInfoLabel
+    anchors.top: energyPanel.top
+    anchors.left: energyPanel.right
+
+    EnergyProgress
+
+  ResizableLabel
+    id: rewardsTitle
+    !text: tr('Rewards')
+    anchors.bottom: rewardsItemPanel.top
+    anchors.left: parent.left
+    font-style: rounded
+
+  UIWidget
+    id: rewardsInfo
+    size: 20sp 20sp
+    !tooltip: tr('Rewards must be obtained by talking to the NPC.')
+    anchors.verticalCenter: rewardsTitle.verticalCenter
+    anchors.left: rewardsTitle.right
+    margin-left: 3sp
+    icon-source: @FontAwesome-regularblackrounded-18sp-xf05a
+    visible: true
+
+  ScrollablePanel
+    id: rewardsItemPanel
+    height: 35sp
+    anchors.bottom: rewardsScrollBar.top
+    anchors.left: rewardsScrollBar.left
+    anchors.right: rewardsScrollBar.right
+    horizontal-scrollbar: rewardsScrollBar
+    layout: horizontalBox
+      align: left
+      spacing: 4sp
+
+  HorizontalScrollBar
+    id: rewardsScrollBar
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    step: 10sp
+    pixels-scroll: true
+
+DuelPokemonWidget < UIWidget
+  size: 38sp 38sp
+
+  UIWidget
+    id: pokeImage
+    size: 38sp 38sp
+    anchors.centerIn: parent
+
+TrainerPokeball < UIWidget
+  size: 12sp 11sp
+  image-source: /assets/images_ui/game/pokemon/miniball
+  image-clip: 0 11 12 11
+
+  $checked:
+    image-clip: 0 0 12 11
+
+NpcDuelMainWindow < MainWindow
+  id: duelMainWindow
+  size: 800sp 450sp
+  visible: false
+  @slot onEnter: onEnter() return true
+  @slot onEscape: return DuelInterface.onEscape()
+
+  WindowHeader
+    @bind self: e_duelName
+
+  WindowBody
+    DifficultyDuelTabBar
+      @bind self: e_duelTabBar
+      id: tabBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.horizontalGrid-8/12
+      margin-top: 20sp
+      content-widget: tabBarContent
+      @slot onSelectionChange: function(...) DuelInterface.onSelectionChange(...) end
+
+    Panel
+      id: tabBarContent
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: tabBar.right
+      margin-top: 20sp
+
+    Panel
+      @bind self: e_trainersPanel
+      id: trainersPanel
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: tabBar.right
+      anchors.right: parent.right
+
+      Panel
+        id: pokeballsPanel
+        size: 80sp 11sp
+        anchors.top: parent.top
+        anchors.horizontalCenter: trainerOutfit.horizontalCenter
+        layout: horizontalBox
+          align: center
+
+      UIOutfit
+        id: trainerOutfit
+        size: 80sp 80sp
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 10sp
+
+      ResizableLabel
+        id: trainerName
+        anchors.top: trainerOutfit.bottom
+        anchors.horizontalCenter: trainerOutfit.horizontalCenter
+        margin-top: 8sp
+        font-size: 1.2em
+        font-style: rounded
+
+      IconButton
+        id: nextTrainerButton
+        size: 20sp 20sp
+        anchors.verticalCenter: trainerOutfit.verticalCenter
+        anchors.left: trainerOutfit.right
+        margin-left: 8sp
+        icon-source: @FontAwesome-blackrounded-20sp-xf105
+        visible: true
+        @slot onClick: DuelInterface.selectNextTrainer()
+
+      IconButton
+        id: previousTrainerButton
+        size: 20sp 20sp
+        anchors.verticalCenter: trainerOutfit.verticalCenter
+        anchors.right: trainerOutfit.left
+        margin-right: 8sp
+        icon-source: @FontAwesome-blackrounded-20sp-xf104
+        visible: true
+        @slot onClick: DuelInterface.selectPreviousTrainer()
+
+      ResizableLabel
+        id: duelPokemons
+        !text: tr('Pokémon')
+        anchors.top: trainerName.bottom
+        anchors.horizontalCenter: trainerName.horizontalCenter
+        margin-top: 20sp
+        font-style: rounded
+
+      ScrollablePanel
+        id: scrollPanelPokemons
+        size: 120sp 76sp
+        anchors.top: duelPokemons.bottom
+        anchors.horizontalCenter: duelPokemons.horizontalCenter
+        vertical-scrollbar: pokemonsScrollBar
+        layout: flow
+          align: topLeft
+
+      VerticalScrollBar
+        id: pokemonsScrollBar
+        height: 86sp
+        anchors.top: scrollPanelPokemons.top
+        anchors.bottom: scrollPanelPokemons.bottom
+        anchors.left: scrollPanelPokemons.right
+        margin-left: 5sp
+        step: 50sp
+        pixels-scroll: true
+
+      BlueButton
+        id: startButton
+        !text: tr('Start')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: duelPokemons.horizontalCenter
+        @slot onClick: DuelInterface.startDuel()

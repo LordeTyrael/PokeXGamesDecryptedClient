@@ -1,0 +1,3 @@
+ItemParticles < UIParticles
+  size: 32sp 32sp
+  phantom: true

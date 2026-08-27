@@ -1,0 +1,53 @@
+IgnoreListLabel < RemoveableTextListLabel
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removeIgnore(self) end)
+
+IgnoreWindow < MainWindowHeadless
+  id: ignoreWindow
+  !text: tr('Ignore List')
+  layout: anchor
+    fit-children: true
+
+  TextList
+    id: ignoreList
+    height: 200sp
+    vertical-scrollbar: ignoreListScrollBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: addButton.top
+    margin-bottom: 10sp
+    margin-top: 3sp
+    margin-right: 10sp
+    padding: 1sp
+    focusable: false
+
+  VisibleVerticalScrollBar
+    id: ignoreListScrollBar
+    anchors.top: ignoreList.top
+    anchors.bottom: ignoreList.bottom
+    anchors.right: parent.right
+    step: 14sp
+    pixels-scroll: true
+
+  HandButton
+    id: addButton
+    !text: '+ ' .. tr('Add Player')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: next.top
+    margin-bottom: 10sp
+    text-auto-resize: true
+    font-size: 1.3em
+
+  BlueSmallButton
+    id: buttonSave
+    !text: tr('Save')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

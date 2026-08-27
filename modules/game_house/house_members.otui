@@ -1,0 +1,78 @@
+InviteAccess < Label.hover-on
+  background-color: #ffffff22
+  text-offset: 2sp 0sp
+  focusable: true
+  color: #ffffff
+  cursor: hand
+  phantom: false
+  text-vertical-auto-resize: true
+
+  $!hover !on:
+    background-color: alpha
+    cursor: none
+  $focus:
+    background-color: #ffffff22
+    color: #ffffff
+
+  IconButton.hover-parent-on
+    id: removeButton
+    size: 18sp 18sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    opacity: 1
+    icon-source: @FontAwesome-flat-18sp-xf00d
+    icon-color: danger
+    !tooltip: tr('Remove')
+    @slot onClick: removePlayerFromHouseListButton(self:getParent():getIndex())
+    @transition color: 200ms
+
+    $!hover !on:
+      opacity: 0
+    $hover on:
+      icon-color: danger-lighter
+
+MembersWindow < MainWindowHeadless
+  id: membersWindow
+  width: 300sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: hideMembersWindow()
+  @slot onEnter: addPlayerToHouseListButton() return true
+
+  TextList
+    id: inviteAccessPanel
+    height: 200sp
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    vertical-scrollbar: invitePanelListScrollBar
+    margin-right: 10sp
+    margin-top: 5sp
+    focusable: false
+
+  VisibleVerticalScrollBar
+    id: invitePanelListScrollBar
+    anchors.top: inviteAccessPanel.top
+    anchors.bottom: inviteAccessPanel.bottom
+    anchors.right: parent.right
+    step: 14sp
+    pixels-scroll: true
+
+  HandButton
+    id: addButton
+    !text: '+ ' .. tr('Add Player')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 28sp
+    text-auto-resize: true
+    font-size: 1.3em
+    @slot onClick: addPlayerToHouseListButton()
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.top: addButton.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

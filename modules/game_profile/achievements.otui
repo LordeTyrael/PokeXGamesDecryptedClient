@@ -1,0 +1,436 @@
+AchievementProgressBarBase < UIProgressBar
+  id: achievementProgress
+  image-source: /assets/images_ui/progressbar_load_bg
+  height: 16px
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+  @forward-state on
+
+RewardItemParticles < ItemParticles
+  anchors.centerIn: parent
+
+AchievementProgressBarOverlayBase < UIWidget.hover-hand.sound-click-01
+  id: overlay
+  anchors.fill: parent
+  image-align: left
+  image-repeated: true
+  image-border-left: 9
+  image-border-right: 9
+  image-source: /assets/images_ui/progressbar_load_overlay
+  @slot onClick: Achievements.claimAchievementRewards(self:getParent():getParent())
+  $on:
+    image-source: /assets/images_ui/progressbar_load_overlay_green
+
+AchievementProgressBar < AchievementProgressBarBase
+  AchievementProgressBarOverlayBase
+
+ItemWidget < PlainItem
+  size: 32sp 32sp
+  focusable: false
+  virtual: true
+  @field baseTooltip: '%s\n%s'
+  @field hideLook: true
+
+ItemWidgetLook < ItemWidget
+  @field hideLook: false
+  @field forceLook: true
+
+OutfitWidget < UIOutfit
+  size: 32sp 32sp
+
+IconWidget < PlainItem
+  size: 32sp 32sp
+  focusable: false
+  virtual: true
+
+RewardItem < PlainItem
+  @field hideLook: true
+
+ChestRewardPanel < UIWidget
+  size: 400sp 75sp
+
+  Label
+    id: stageLabel
+    width: 140sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    text-align: center
+    font-auto-resize: true
+
+    $changed:
+      margin-right: 25sp
+
+  UIWidget
+    id: collectedIcon
+    size: 16sp 16sp
+    anchors.verticalCenter: stageLabel.verticalCenter
+    anchors.left: stageLabel.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-flat-16sp-xf00c
+    icon-color: success-lighter
+    !tooltip: tr('Reward collected')
+    visible: false
+
+  Panel
+    id: rewardsPanel
+    height: 74sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: collectedIcon.right
+    margin-left: 5sp
+    layout: flow
+      align: center
+      spacing: 4sp 4sp
+
+GeneralRewardsMainWindow < MainWindowHeadless
+  anchors.fill: none
+  anchors.centerIn: none
+  minimum-width: 400sp
+  padding-top: 10sp
+  padding-bottom: 10sp
+  visible: false
+  focusable: false
+  layout: anchor
+    fit-children: true
+
+  ResizableLabel
+    !text: tr("Information")
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 5sp
+    font-size: 1.2em
+    font-style: rounded
+    text-align: center
+
+  Panel
+    @bind self: e_stagesRewards
+    id: stagesRewards
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 10sp
+    layout: verticalBox
+      fit-children: true
+      align: topLeft
+      spacing: 4sp
+
+  ItalicLabel.h6
+    !text: '[' .. tr('Hold shift to inspect') .. ']'
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    text-auto-resize: true
+
+AchievementRow < UIWidget
+  height: 80sp
+  opacity: 0.75
+  @custom-state isPrimalAchievement false
+  @forward-state isPrimalAchievement
+  @forward-state changed
+  @forward-state on
+
+  $changed:
+    opacity: 1
+  $on:
+    opacity: 0.5
+
+  IconWidget
+    id: icon
+    size: 64sp 64sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 5sp
+    margin-bottom: 5sp
+    icon-size: 64sp 64sp
+    @custom-state isPrimalAchievement
+
+    $isPrimalAchievement:
+      icon-color: text-highlight-pressed
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: icon.right
+    anchors.right: rewardsIcon.left
+    margin-right: 5sp
+    margin-left: 5sp
+    text-align: left
+    font-auto-resize: true
+    font-size: 1.1em
+    font-style: rounded
+    @custom-state isPrimalAchievement
+
+    $isPrimalAchievement:
+      color: text-highlight-pressed
+
+  Label
+    id: description
+    anchors.top: title.bottom
+    anchors.left: title.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    text-align: left
+    text-wrap: true
+    text-vertical-auto-resize: true
+    font-size: 0.9em
+    @custom-state isPrimalAchievement
+
+    $isPrimalAchievement:
+      color: #e7ea90
+
+  UIWidget
+    id: rewardsIcon
+    size: 25sp 25sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 5sp
+    icon-source: @FontAwesome-regularblackrounded-18sp-xf723
+    icon-color: pallet-idle
+    @custom-state isPrimalAchievement
+    @slot onHoverChange: function(self, hovered) Achievements.showRewardsPanel(self:getParent(), hovered) end
+
+    $isPrimalAchievement:
+      icon-color: #e5e884
+
+    $hover isPrimalAchievement:
+      icon-color: pallet-yellow-hover
+
+    $hover !isPrimalAchievement:
+      icon-color: pallet-hover
+
+  AchievementProgressBar
+    id: percent
+    anchors.bottom: parent.bottom
+    anchors.left: title.left
+    anchors.right: rewardsIcon.right
+    percent: 0
+
+    $on:
+      percent: 100
+
+  ResizableLabel
+    id: percentLabel
+    anchors.verticalCenter: percent.verticalCenter
+    anchors.horizontalCenter: percent.horizontalCenter
+    font-size: 1em
+    font-style: rounded
+
+    $changed:
+      !text: tr('Claim'):upper()
+
+    $on:
+      !text: tr('Completed'):upper()
+
+AchievementCategoryRow < Button.sound-drop-02-click
+  size: 280sp 100sp
+  @forward-state hover
+  @slot onClick: Achievements.showCategory(self.category)
+
+  ImageFixed.button-transition-image-color
+    id: image
+    size: 280sp 80sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Label.h5
+    id: title
+    anchors.bottom: image.bottom
+    anchors.left: image.left
+    margin: 5sp
+    text-align: left
+    text-auto-resize: true
+    font-size: 1.1em
+    font-style: rounded
+
+  AchievementProgressBar.phantom
+    id: percent
+    anchors.top: image.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    percent: 0
+    phantom-children: true
+
+  ResizableLabel.phantom
+    id: percentLabel
+    anchors.verticalCenter: percent.verticalCenter
+    anchors.horizontalCenter: percent.horizontalCenter
+    font-size: 1em
+    font-style: bold
+
+  UIWidget.phantom
+    id: rewardAvailableIcon
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 3sp
+    margin-left: 5sp
+    icon-source: @FontAwesome-flat-12sp-xf111
+    icon-color: notification-idle
+    visible: false
+    @forward-state hover
+    @transition icon-color: 0.2s cubic ease-out
+
+    $hover:
+      icon-color: notification-hover
+
+AchievementsPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  Panel
+    id: achievementsPanel
+    height: 70sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-right: 25sp
+
+    ResizableLabel
+      @bind self: e_mainAchievementsLabel
+      id: achievementsLabel
+      !text: tr('Achievements')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      text-align: center
+      font-style: bold
+      font-size: 1.5em
+
+    AchievementProgressBar.phantom
+      @bind self: e_totalProgressBar
+      id: achievementsPercent
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-left: 10sp
+      margin-right: 10sp
+      margin-bottom: 2sp
+      percent: 0
+      phantom-children: true
+
+    ResizableLabel
+      @bind self: e_totalProgressLabel
+      id: achievementsPercentLabel
+      anchors.verticalCenter: achievementsPercent.verticalCenter
+      anchors.horizontalCenter: achievementsPercent.horizontalCenter
+      font-style: bold
+      font-size: 0.95em
+
+    ResizableLabel
+      @bind self: e_achievementPointsLabel
+      id: achievementPointsLabel
+      anchors.verticalCenter: achievementsLabel.verticalCenter
+      anchors.right: achievementsPercent.right
+      text-align: left
+      font-style: bold
+      font-size: 1.2em
+
+    PlainItem
+      @bind self: e_achievementsPointButton
+      id: achievementsPointButton
+      size: 35sp 35sp
+      anchors.verticalCenter: achievementsLabel.verticalCenter
+      anchors.right: achievementPointsLabel.left
+      margin-left: 100sp
+      margin-right: 5sp
+      item-id: 61633
+      !tooltip: tr('Achievement Points')
+      @field hideLook: true
+
+    IconButton
+      @bind self: e_interfaceButton
+      id: interfaceButton
+      size: 40sp 40sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      icon-source: @FontAwesome-flat-30sp-xf104
+      @slot onClick: Achievements.onOpenProfile(true)
+      visible: false
+      $hidden:
+        width: 0
+
+  Panel
+    @bind self: e_achievementsCategoryPanel
+    id: achievementsCategory
+    anchors.top: achievementsPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: achievementsPanel.left
+    anchors.right: parent.right
+    margin-right: 10sp
+
+    ScrollablePanel
+      @bind self: e_categoryPanel
+      id: categoryPanel
+      anchors.fill: parent
+      margin-top: 20sp
+      margin-right: 15sp
+      vertical-scrollbar: achievementsScrollBar
+
+      layout: flow
+        align: topLeft
+        spacing: 25sp 20sp
+
+    VerticalScrollBar
+      id: achievementsScrollBar
+      anchors.top: categoryPanel.top
+      anchors.bottom: categoryPanel.bottom
+      anchors.left: categoryPanel.right
+      step: 28sp
+      pixels-scroll: true
+      margin-left: 5sp
+
+  Panel
+    @bind self: e_achievementsListPanel
+    id: achievementsList
+    anchors.top: achievementsPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: achievementsPanel.left
+    anchors.right: parent.right
+    margin-right: 10sp
+    visible: false
+
+    ScrollablePanel
+      @bind self: e_achievements
+      id: achievementsListPanel
+      anchors.fill: parent
+      margin-top: 20sp
+      margin-bottom: 90sp
+      margin-right: 15sp
+      vertical-scrollbar: achievementsListScrollBar
+
+      layout: verticalBox
+        align: topLeft
+        spacing: 10sp
+
+    VerticalScrollBar
+      id: achievementsListScrollBar
+      anchors.top: achievementsListPanel.top
+      anchors.bottom: achievementsListPanel.bottom
+      anchors.left: achievementsListPanel.right
+      step: 28sp
+      pixels-scroll: true
+      margin-left: 5sp
+
+    BlueButton
+      @bind self: e_claimAllFromCategoryButton
+      id: claimAllFromCategoryButton
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      !text: tr('CLAIM ALL')
+      @slot onClick: Achievements.onClickClaimCategory()
+
+    SearchEdit
+      id: searchEdit
+      @bind self: e_achievementSearchEdit
+      !placeholder: tr('Search Achievement') .. '...'
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-right: 10sp
+      @slot onTextChange: onSearchTextChangeAchievement(self:getText())

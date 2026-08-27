@@ -1,0 +1,564 @@
+ShopItemBoxPlaceholder < UIWidget
+  size: 183sp 155sp
+  padding: 3sp
+  @slot onFirstDraw: onShopItemFirstDraw(self)
+
+ShopStatusButton < Panel
+  height: 35sp
+  image-source: /assets/images_ui/panel-border
+  image-color: pallet-red-disabled
+  image-border: 14
+  padding-left: 10sp
+  padding-right: 10sp
+  visible: false
+  phantom: true
+  phantom-children: true
+  @forward-state checked
+  $checked:
+    image-color: pallet-blue-lighter
+
+  UIWidget
+    id: statusIcon
+    size: 16sp 16sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-16sp-xf017
+    icon-color: pallet-red-disabled
+    $checked:
+      icon-source: @FontAwesome-flat-16sp-xf058
+      icon-color: pallet-blue-lighter
+
+  Label
+    id: statusLabel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: statusIcon.right
+    anchors.right: parent.right
+    margin-left: 6sp
+    font-size: 0.75em
+    font-auto-resize: true
+    text-align: center
+    text-wrap: true
+    color: pallet-red-disabled
+    @field baseText: tr('Restocks in %s')
+    $checked:
+      color: pallet-blue-lighter
+      !text: tr('Already purchased')
+
+ShopItemBox < UICheckBox.hover-on
+  size: 183sp 155sp
+  padding: 3sp
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #00000033
+  border-width: 1
+  border-color: alpha
+  opacity: 1
+  layout: anchor
+  @custom-state soldOut
+  @custom-state purchased
+  @forward-state soldOut
+  $on:
+    border-color: pallet-blue-hover
+  $on soldOut !purchased:
+    border-color: pallet-red-disabled
+  $changed:
+    opacity: 0.5
+
+  Panel
+    id: holder
+    height: 110sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    @custom-state soldOut
+    @forward-state on
+    @forward-state soldOut
+
+    Panel
+      id: icon
+      size: 40px 40px
+      anchors.centerIn: parent
+      margin-bottom: 10px
+      visible: false
+      phantom: true
+      icon-color: pallet-idle
+      $on:
+        icon-color: pallet-hover
+
+    UIItem
+      id: item
+      size: 32px 32px
+      anchors.top: parent.top
+      anchors.centerIn: parent
+      margin-bottom: 8px
+      visible: false
+      phantom: true
+      virtual: true
+      color: pallet-idle
+      $on:
+        color: pallet-hover
+
+    UIOutfit
+      id: outfit
+      size: 48px 48px
+      anchors.top: parent.top
+      anchors.centerIn: parent
+      margin-bottom: 12px
+      visible: false
+      phantom: true
+
+    Label
+      id: name
+      anchors.top: icon.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      text-align: center
+      text-wrap: true
+      font-size: 1em
+      $on:
+        color: pallet-hover
+
+    Image.hover-parent-on
+      id: sale
+      anchors.top: parent.top
+      anchors.right: parent.right
+      visible: false
+      phantom: false
+      image-source: /assets/images_ui/game/shop/sale
+      image-align: left
+      image-auto-resize: true
+      image-initial-resize: true
+      image-color: pallet-idle
+      @custom-state soldOut
+      $on !soldOut:
+        image-color: pallet-hover
+      $changed:
+        image-source: /assets/images_ui/game/shop/new
+      $checked:
+        image-source: /assets/images_ui/game/shop/limited
+
+  Panel
+    id: infoPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @forward-state on
+
+    Panel
+      id: infoHolder
+      anchors.centerIn: parent
+      opacity: 1
+      layout: anchor
+        fit-children: true
+      $on:
+        opacity: 0
+      @transition opacity: 0.2s
+      @forward-state on
+
+      Image
+        id: image
+        size: 19px 18px
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        image-source: /assets/images_ui/game/shop/dim
+        $hidden:
+          width: 0
+
+      Label
+        id: oldPrice
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 7sp
+        color: #cc0000
+        text-auto-resize: true
+        $!changed:
+          !text: ''
+        $on:
+          color: #ff0000
+        $hidden:
+          width: 0
+          margin-left: 0
+
+        @forward-state on
+
+        UIWidget
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 2px
+          border-width: 1px
+          border-color: #cc0000
+          $on:
+            border-color: #ff0000
+
+      Label
+        id: price
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 7sp
+        color: #3399ff
+        text-auto-resize: true
+        $on:
+          color: #5badff
+        $checked:
+          color: pallet-green-idle
+        $on checked:
+          color: pallet-green-hover
+        $hidden:
+          width: 0
+          margin-left: 0
+
+      PlainItem
+        id: dollarImage
+        size: 32sp 32sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 5sp
+        item-id: 9290
+        item-count: 25
+        item-show-count: false
+        phantom: true
+        visible: false
+        $changed:
+          anchors.left: parent.left
+          margin-left: 0sp
+        $hidden:
+          width: 0
+
+      Label
+        id: dollarPrice
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 7sp
+        color: #3399ff
+        text-auto-resize: true
+        visible: false
+        $on:
+          color: #5badff
+        $hidden:
+          width: 0
+          margin-left: 0
+        @forward-state on
+
+  ShopStatusButton
+    id: statusButton
+    anchors.bottom: buyButton.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 0 8sp 0 8sp
+
+  SmallBlueBorderButton.hover-parent-on
+    id: buyButton
+    size: 80sp 35sp
+    anchors.bottom: parent.bottom
+    anchors.right: none
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 5sp
+    font-auto-resize: true
+    opacity: 0
+    !text: tr('Buy')
+    @custom-state soldOut
+    $on !soldOut:
+      opacity: 1
+    @transition opacity: 0.2s
+
+    $checked:
+      anchors.right: parent.horizontalCenter
+      anchors.horizontalCenter: none
+      margin-right: 5sp
+
+  SmallBlueBorderButton.hover-parent-on
+    id: tryOnButton
+    size: 80sp 35sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-bottom: 5sp
+    margin-left: 5sp
+    font-auto-resize: true
+    opacity: 0
+    !text: tr('Try on')
+    @custom-state soldOut
+    $on checked !soldOut:
+      opacity: 1
+    @transition opacity: 0.2s
+
+ShopCategoryTabBar < UITabBar
+  id: buttonsPanel
+  focusable: false
+  width: 169sp
+  layout: verticalBox
+    align: top
+    spacing: 20sp
+  @slot onSelectionChange: e_searchEdit:clearText() onSearchTextChange('')
+
+ShopCategoryTabBarPanel < Panel
+  focusable: false
+
+ShopCategoryTabBarButton < UIButton.hover-hand.sound-click-02
+  size: 170sp 65sp
+  focusable: true
+  text-align: center
+  text-offset-y: 0
+  font-size: 1.3em
+  font-style: light
+  border-width-bottom: 2
+  border-color: alpha
+  color: #777
+  icon-source: @FontAwesome-flat-12sp-xf111
+  icon-align: right
+  icon-color: alpha
+  icon-offset-y: -0.75em
+
+  $focus:
+    color: #fff
+    font-style: normal
+    font-size: 1.5em
+    border-color: text-light-hover
+    text-offset-y: -6sp
+  $on:
+    icon-color: notification-idle
+  $hover:
+    color: #fff
+  $hover on:
+    icon-color: notification-hover
+  $disabled:
+    color: #333
+  @transition color: 0.2s cubic ease-out
+  @transition font-size: 0.2s cubic ease-out
+  @transition icon-color: 0.2s cubic ease-out
+  @transition text-offset-y: 0.2s cubic ease-out
+
+ShopVerticalScrollBar < VerticalScrollBar
+  anchors.top: next.top
+  anchors.right: parent.right
+  anchors.bottom: next.bottom
+  margin: 1 0
+  step: 34sp
+  pixels-scroll: true
+
+ShopScrollablePanelBordered < ScrollablePanelBordered
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  padding: 8sp
+  margin-right: 15sp
+  layout: flow
+    align: topLeft
+    spacing: 3sp 2sp
+
+ShopPanel < Panel
+  opacity: 0
+  $focus:
+    opacity: 1
+
+  ShopVerticalScrollBar
+    id: contentPanelListScrollBar
+
+  ShopScrollablePanelBordered
+    id: listPanel
+    vertical-scrollbar: contentPanelListScrollBar
+
+ShopWindow < MainWindow
+  id: shopWindow
+  size: 887sp 590sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Diamond Shop')
+
+  WindowBody
+    id: windowBody
+
+    SquareButtonME
+      id: recoverDeathButton
+      @bind self: e_recoverDeathButton
+      !text: tr('Recover Death')
+      size: 140sp 40sp
+      anchors.verticalCenter: searchEdit.verticalCenter
+      anchors.right: searchEdit.left
+      margin-right: 10sp
+      font-size: 1em
+      visible: false
+      @forward-state checked
+      @forward-state hover
+      @slot onClick: modules.game_playerdeath.openRecoverDeathWindow()
+
+      UIWidget.phantom
+        size: 12sp 12sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        icon-source: @FontAwesome-flat-12sp-xf111
+        icon-color: notification-idle
+        opacity: 0
+
+        $checked:
+          opacity: 1
+        $hover checked:
+          icon-color: notification-hover
+        @transition icon-color: 0.2s cubic ease-out
+        @transition opacity: 0.5s cubic ease-out
+
+    SearchEdit
+      id: searchEdit
+      @bind self: e_searchEdit
+      anchors.top: parent.top
+      anchors.right: parent.right
+      @slot onTextChange: onSearchTextChange(self:getText())
+
+    Panel
+      id: shopContents
+      focusable: true
+      size: 589sp 437sp
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      margin-top: 3sp
+
+    UIWidget
+      id: leftSidePanel
+      focusable: false
+      phantom: true
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: shopContents.left
+      anchors.bottom: parent.bottom
+
+      UIWidget
+        id: diamondImage
+        phantom: true
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        size: 32 32
+        image-source: /assets/images_ui/game/topmenu/diamondshop
+
+      Panel
+        size: 169sp 25sp
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 5sp
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: next.left
+          margin-right: 12sp
+          font-auto-resize: true
+          text-align: left
+          !text: tr("Account")
+
+        Label
+          id: accountBalance
+          @bind self: e_accountDiamondsLabel
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+          color: #3399ff
+          text-auto-resize: true
+          text-offset-y: 0sp
+          @field baseText: '***'
+
+          $checked:
+            text-offset-y: 6sp
+
+        IconButton
+          id: viewAccountDiamonds
+          @bind self: e_viewAccountDiamondsButton
+          size: 18sp 18sp
+          anchors.left: accountBalance.right
+          anchors.verticalCenter: prev.verticalCenter
+          margin-left: 15sp
+          icon-source: @FontAwesome-flat-18sp-xf06e
+          icon-align: left
+          icon-color: #3399ff
+          icon-size: 18sp 18sp
+          !tooltip: tr("Hide account diamonds.")
+          @slot onClick: viewAccountDiamonds(self:isChecked(), true)
+          $hover:
+            icon-color: #80bfff
+          $checked:
+            icon-source: @FontAwesome-flat-18sp-xf070
+            !tooltip: tr("Show account diamonds.")
+
+        IconButton
+          id: withdrawDiamonds
+          size: 18sp 18sp
+          anchors.left: prev.right
+          anchors.verticalCenter: prev.verticalCenter
+          margin-left: 10sp
+          icon-source: @FontAwesome-blackrounded-18sp-xf33d
+          icon-align: left
+          icon-color: #3399ff
+          icon-size: 18sp 18sp
+          !tooltip: tr("Withdraw diamonds to your character.")
+          @slot onClick: openWithdrawWindow()
+          $hover:
+            icon-color: #80bfff
+          $pressed:
+            icon-color: #216cb8
+
+      Panel
+        size: 169sp 25sp
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 5sp
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: next.left
+          margin-right: 12sp
+          font-auto-resize: true
+          text-align: left
+          !text: tr("Character")
+
+        Label
+          id: characterBalance
+          @bind self: e_characterDiamondsLabel
+          anchors.horizontalCenter: parent.horizontalCenter
+          anchors.verticalCenter: parent.verticalCenter
+          color: #3399ff
+          text-auto-resize: true
+
+      SmallBlueBorderButton
+        size: 85sp 49sp
+        !text: tr('Donate')
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        margin-left: 35sp
+        margin-top: 4sp
+        font-size: 0.9em
+        @slot onClick: buyDiamonds()
+
+      SquareButtonME
+        size: 75sp 49sp
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 7sp
+        font-size: 0.9em
+        @slot onClick: openPixWindow()
+
+        Label
+          !text: tr("Pix")
+          anchors.left: parent.left
+          margin-left: 18sp
+          anchors.verticalCenter: parent.verticalCenter
+        Label
+          anchors.right: parent.right
+          margin-right: 13sp
+          anchors.verticalCenter: parent.verticalCenter
+          size: 20sp 20sp
+          image-source: /assets/images/icons/pix
+
+
+      ShopCategoryTabBar
+        id: shopCategories
+        @bind self: e_shopCategories
+        height: 366sp
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 7sp

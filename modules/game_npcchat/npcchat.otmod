@@ -1,0 +1,7 @@
+Module
+  name: game_npcchat
+  sandboxed: true
+  dependencies: [ menu_game, menu_options ]
+  scripts: [ const, npcchat, smartphone ]
+  @onLoad: init()
+  @onUnload: terminate()

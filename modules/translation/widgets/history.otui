@@ -1,0 +1,49 @@
+HistoryWindow < MainWindow
+  id: historyWindow
+  size: 1080sp 720sp
+  anchors.centerIn: parent
+  background-color: #000000dd
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('History')
+  text-align: top
+  @slotRet onEscape true: toggleHistory()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    @bind self: e_historyWindowPanel
+    padding: 40sp 15sp 15sp 15sp
+    text:
+
+    $changed:
+      !text: tr('No language selected')
+
+    Table
+      id: table
+      @bind self: e_historyTable
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: tableScrollBar.left
+      anchors.bottom: tableScrollBar.bottom
+      phantom: false
+      margin-top: 6
+
+    VerticalScrollBar
+      id: tableScrollBar
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      step: 20sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0
+
+    TableData
+      id: tableContainer
+      @bind self: e_historyTableContainer
+      vertical-scrollbar: tableScrollBar
+      anchors.fill: table

@@ -1,0 +1,79 @@
+@undef Label
+Label < UILabel
+  color: white
+  font-size: 1em
+
+ResizableLabel < Label
+  text-auto-resize: true
+
+LinkLabel < ResizableLabel
+  font-size: 0.95em
+
+TitleLabel < ResizableLabel
+  font-size: 1.6em
+
+ItalicLabel < Label
+  color: text-light-inactive
+  font-style: italic
+
+HtmlLabel < UIHtml
+  css: |
+    html {
+      font-family: Game;
+      color: #aaaaaa;
+      white-space: pre-line;
+    }
+
+    body {
+
+    }
+
+    ins {
+      text-decoration: underline;
+      color: green;
+    }
+
+    del {
+      text-decoration: line-through;
+      color: red;
+    }
+
+    npc {
+      color: #ccc;
+      font-style: rounded;
+    }
+
+    blockquote {
+      display: block;
+      margin-top: 1px;
+      margin-bottom: 1px;
+      padding-left: 4px;
+      font-style: rounded;
+      border-left: 4px solid #888;
+      background-color: #222;
+    }
+
+    spelldesc {
+      color: #eee;
+      font-style: rounded;
+    }
+
+    informative {
+      color: #ccc;
+      font-style: rounded;
+    }
+
+    chat {
+      color: #eee;
+    }
+
+    a:link {
+      text-decoration: underline;
+      color: #3cf;
+      cursor: hand;
+    }
+
+    a:hover {
+      color: #fff;
+    }
+

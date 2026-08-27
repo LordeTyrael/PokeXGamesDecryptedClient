@@ -1,0 +1,133 @@
+UnlockItem < PlainItem
+  @field forceLook: true
+
+ColorsWidget < UIButton.sound-drop-02-click.hover-hand
+  size: 64sp 64sp
+  icon-source: @FontAwesome-flat-64sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  focusable: true
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('64sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIItem
+    id: ballWidget
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    item-id: 2661
+    item-color: white
+    phantom: true
+
+    $on:
+      item-color: #666
+
+  ImageFixed.sound-drop-02-click.hover-hand
+    id: locked
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 9sp
+    margin-left: 9sp
+    icon-source: @FontAwesome-flat-12sp-xf023
+    @field baseText: tr('You need to unlock the %s paint to use it')
+
+ColorsPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  Panel
+    id: ballsColorPanel
+    anchors.fill: parent
+    margin-left: 20sp
+
+    Panel
+      id: colorsPanel
+      anchors.fill: parent
+
+      Label
+        id: colorLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10sp
+        font-size: 1.2em
+        text-align: center
+        text-auto-resize: true
+        !text: tr('Paint')
+
+      Panel
+        id: colorsBallPanel
+        height: 220sp
+        anchors.top: prev.bottom
+        anchors.right: parent.right
+        anchors.left: parent.left
+        margin: 10sp 15sp 0 15sp
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeColorFocus(...) end
+        layout: flow
+          spacing: 10sp 10sp
+          align: topLeft
+
+      PageNavPanel
+        id: pageNavPanel
+        anchors.top: colorsBallPanel.bottom
+        anchors.horizontalCenter: colorsBallPanel.horizontalCenter
+        margin-top: 10sp
+        layout: anchor
+          fit-horizontal-children: true
+        @field onNavCallback: function(str) changePage(str, COLORS_IDENTIFIER) end
+
+      Label
+        id: unlockDescription
+        @bind self: e_unlockDescription
+        anchors.top: prev.bottom
+        anchors.left: colorsBallPanel.left
+        anchors.right: colorsBallPanel.right
+        margin-top: 10sp
+        text-align: center
+        font-auto-resize: true
+        @field baseText: tr('Unlockable with the following item(s)')
+
+      ScrollablePanel
+        id: unlockItemsPanel
+        @bind self: e_unlockItemsPanel
+        height: 35sp
+        anchors.top: prev.bottom
+        anchors.left: prev.left
+        anchors.right: prev.right
+        margin-top: 5sp
+        horizontal-scrollbar: unlockItemsPanelScrollBar
+        layout: horizontalBox
+          spacing: 4sp
+          align: center
+
+      HorizontalScrollBar
+        id: unlockItemsPanelScrollBar
+        anchors.top: prev.bottom
+        anchors.left: prev.left
+        anchors.right: prev.right
+        step: 20sp
+        pixels-scroll: true
+
+      BlueSmallButton
+        id: unlockButton
+        @bind self: e_unlockButton
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: unlockDescription.horizontalCenter
+        !text: tr('Unlock')
+        @slot onClick: unlockColor()

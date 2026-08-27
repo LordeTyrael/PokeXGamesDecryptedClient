@@ -1,0 +1,6 @@
+Module
+  name: perf
+  sandboxed: true
+  scripts: [perf]
+  @onLoad: init()
+  @onUnload: terminate()

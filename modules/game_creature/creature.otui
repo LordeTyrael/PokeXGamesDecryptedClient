@@ -1,0 +1,141 @@
+HealthBarBase < UIProgressBar
+  id: healthBarProgress
+  size: 285sp 32sp
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 5sp
+  image-source: images/bg_bar
+  image-border-left: 5
+  image-border-right: 5
+  progress-overlay: overlay
+
+HealthBarBaseOverlayBase < UIWidget.phantom
+  id: overlay
+  anchors.fill: parent
+  image-source: images/hp_bar
+  image-align: left
+
+HealthBar < HealthBarBase
+  overlay-border-left: 5
+  overlay-border-right: 5
+  @field health: {100, 100}
+
+  HealthBarBaseOverlayBase
+    !image-color: HealthColorByPercent[1].color
+
+  HealthBarBaseOverlayBase
+    id: overlayBar
+    image-source: images/hp_overlay
+    image-align: left
+
+  Label
+    id: text
+    anchors.fill: parent
+    text-align: center
+    font-style: baserounded
+    !font-size: POKEMON_BARS_FONT_SIZE
+
+PokemonSlot < UIWidget
+  image-source: /assets/images_ui/circle
+  image-align: topLeft
+  image-color: #111
+  phantom: true
+  margin-left: 15sp
+
+  UIWidget.phantom
+    id: middleCircle
+    size: 86sp 86sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/circle
+    image-align: topLeft
+    image-color: #333
+
+  UIWidget.phantom
+    id: elementCircle
+    size: 78sp 78sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/circle
+    image-align: topLeft
+
+  ImageFixed
+    id: pokeImage
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    image-align: center
+    image-color: white
+
+    $changed:
+      size: 128sp 128sp
+
+  PokemonElementIcon
+    id: firstElement
+
+    $checked:
+      margin-left: -15sp
+      margin-right: -15sp
+      margin-bottom: 15sp
+    $!checked:
+      margin: 0
+
+  PokemonElementIcon
+    id: secondElement
+    margin-left: 10sp
+    margin-right: 10sp
+    margin-bottom: 0sp
+
+PokemonElementIcon < ImageFixed
+  size: 28sp 28sp
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  margin-left: 8sp
+  margin-right: 8sp
+  margin-bottom: 8sp
+  image-source: /assets/images_ui/circle
+  image-color: #111
+
+  ImageFixed
+    id: icon
+    size: 28sp 28sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-align: center
+    image-size: 24sp 24sp
+    image-aspect-ratio: keep
+
+PokemonHealthBar < Panel
+  size: 500sp 94sp
+  anchors.top: topMenu.bottom
+  anchors.horizontalCenter: topMenu.horizontalCenter
+  margin-top: 35sp
+  focusable: false
+  visible: false
+
+  HealthBar
+    id: healthBar
+    anchors.top: pokemonName.bottom
+    anchors.left: pokemonSlot.right
+
+  ResizableLabel
+    id: healthPercentLabel
+    anchors.verticalCenter: healthBar.verticalCenter
+    anchors.left: healthBar.right
+    margin-left: 5sp
+    font-style: baserounded
+    font-size: 1.2em
+
+  PokemonSlot
+    id: pokemonSlot
+    size: 94sp 94sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  Label
+    id: pokemonName
+    size: 300sp 30sp
+    anchors.verticalCenter: pokemonSlot.verticalCenter
+    anchors.left: pokemonSlot.right
+    margin-left: 0
+    margin-right: 5sp
+    font-style: rounded
+    font-size: 1.2em
+    text-align: bottomLeft
+    margin-bottom: 30sp

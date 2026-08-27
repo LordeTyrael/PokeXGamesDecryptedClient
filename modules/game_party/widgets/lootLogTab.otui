@@ -1,0 +1,132 @@
+GeneralTableHeaderRow < TableHeaderRow
+  focusable: false
+  height: 20sp
+
+GeneralTableHeaderColumn < TableHeaderColumn
+  enabled: true
+  phantom: true
+  background-color: alpha
+  text-offset: 2 0
+  color: white
+
+GeneralTableRow < TableRow
+  focusable: false
+  color: white
+  background-color: table-row-bg-secondary
+  tooltip-delay: 0
+
+  $alternate:
+    background-color: alpha
+  $hover:
+    background-color: table-row-bg-hover
+
+GeneralTableColumn < TableColumn
+  background-color: alpha
+  text-offset: 5sp 0sp
+  focusable: false
+
+RareDropWidget < GeneralTableRow
+  height: 28sp
+
+  GeneralTableColumn
+    width: 180sp
+
+    UIItem
+      id: itemPreview
+      size: 24sp 24sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 2
+      virtual: true
+
+    Label
+      id: itemName
+      height: 24sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.right: parent.right
+      margin-top: 2
+      margin-left: 5sp
+      text-align: center
+
+  GeneralTableColumn
+    id: dropDate
+    width: 120sp
+    text-align: center
+
+  GeneralTableColumn
+    id: dropOwner
+    width: 140sp
+    text-align: center
+
+LootLogTabPanel < Panel
+  opacity: 0
+  $focus:
+    opacity: 1
+
+  LegacyTable
+    id: detailsTable
+    anchors.fill: parent
+    margin-top: 0
+    margin-right: 14sp
+    margin-bottom: 42sp
+    image-source:
+    background-color: alpha
+    focusable: false
+    table-data: detailsTableData
+    row-style: GeneralTableRow
+    column-style: GeneralTableColumn
+
+    GeneralTableHeaderRow
+      height: 20sp
+      GeneralTableHeaderColumn
+        !text: tr('Item')
+        width: 180sp
+        text-padding-left: 29sp
+
+      GeneralTableHeaderColumn
+        !text: tr('Hour')
+        width: 120sp
+      GeneralTableHeaderColumn
+        !text: tr('Owner')
+        width: 140sp
+
+  TableData
+    id: detailsTableData
+    !text: tr('No rare loots yet')
+    anchors.fill: detailsTable
+    vertical-scrollbar: detailsTableScrollBar
+    margin-top: 20sp
+    color: text-light-placeholder
+    font-style: italic
+    text-align: center
+
+    $on:
+      color: alpha
+    @slot onChildAdd: self:on()
+    @slot onChildRemove: self:setOn(self:getChildCount() ~= 0)
+
+  VisibleVerticalScrollBar
+    id: detailsTableScrollBar
+    anchors.top: prev.top
+    anchors.left: detailsTable.right
+    anchors.bottom: detailsTable.bottom
+    margin-left: 2sp
+    step: 28sp
+    pixels-scroll: true
+
+  SmallButton
+    id: resetButton
+    !text: tr('Reset')
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    $disabled:
+      width: 0
+    @slot onClick: resetLootLog()
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: parent.left
+    anchors.right: prev.left
+    @field onNavCallback: function(...) changeLootPage(...) end

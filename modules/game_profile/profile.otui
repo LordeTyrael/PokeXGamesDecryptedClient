@@ -1,0 +1,489 @@
+CatchesLabel < Label
+  size: 75sp 45sp
+  text-offset: 0sp 12sp
+  text-align: center
+  font-size: 0.8em
+  Label
+    id: value
+    text: -
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+
+PvPLabel < Label
+  text-align: left
+  Label
+    id: value
+    text: -
+    anchors.top: parent.top
+    anchors.right: parent.right
+    text-auto-resize: true
+
+ProfileProgressBar < BorderedFlatProgressBar
+  id: progress
+  height: 6sp
+  phantom: false
+  @slot onSetup: |
+    local borderRadius = (self:getHeight() - 2) / 2
+    local overlay = self:rchild('overlay')
+    overlay:hide()
+    overlay:setBackgroundColor(Color.fromAlias('pallet-blue-idle'))
+    overlay:setBackgroundBorderRadius(borderRadius)
+    self:rchild('overlayBg'):setBackgroundBorderRadius(borderRadius)
+    self:setBackgroundBorderRadius(borderRadius)
+
+ClanImage < UIWidget
+  size: 40sp 40sp
+  icon-align: center
+  icon-size: 40sp 40sp
+  icon-source: /assets/images_ui/game/clans/naturia
+
+BadgeBox < UIItem
+  size: 32sp 32sp
+  virtual: true
+  @field hideLook: true
+
+BadgeWidget < UIWidget
+  size: 16sp 16sp
+  icon-size: 8sp 8sp
+  icon-offset: 6sp 8sp
+
+  $on:
+    icon-source: @FontAwesome-blackrounded-8sp-xf00c
+    icon-color: green
+
+  $!on:
+    icon-source: @FontAwesome-blackrounded-8sp-xf00d
+    icon-color: red
+
+ProfileInformationList < Panel
+  layout: verticalBox
+    align: top
+    fit-children: true
+
+ProfileInformationListItem < Panel
+  background-color: alpha
+  layout: anchor
+    fit-vertical-children: true
+
+  $alternate:
+    background-color: alpha
+
+  Panel
+    id: icon
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-auto-resize: true
+
+  ResizableLabel
+    id: name
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: icon.right
+    color: text-highlight-idle
+    text-align: left
+    text-padding-left: 5sp
+    font-size: 1em
+    font-style: rounded
+    phantom: false
+
+  ResizableLabel
+    id: value
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    text-align: right
+    text-padding-right: 5sp
+
+ProfileInformation < Panel
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: anchor
+    fit-vertical-children: true
+
+  Panel
+    id: icon
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-auto-resize: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: icon.right
+    color: text-highlight-idle
+    text-horizontal-auto-resize: true
+    text-padding-left: 5sp
+    phantom: false
+
+  Label
+    id: value
+    anchors.top: parent.top
+    anchors.right: parent.right
+    text-horizontal-auto-resize: true
+    text-padding-right: 5sp
+
+  BorderedFlatProgressBar
+    id: progress
+    height: 12sp
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    phantom: false
+    @slot onSetup: |
+      local overlay = self:rchild('overlay')
+      overlay:hide()
+      overlay:setBackgroundColor(Color.fromAlias('pallet-blue-idle'))
+      overlay:setBackgroundBorderRadius((self:getHeight() - 2) / 2)
+      self:rchild('overlayBg'):setBackgroundBorderRadius((self:getHeight() - 2) / 2)
+
+ProfileMDIInformation < Label.h6
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 5sp
+  margin-left: 5sp
+  margin-right: 5sp
+  font-style: rounded
+  text-auto-resize: true
+  text-align: left
+
+  Label.h6
+    id: value
+    text: -
+    anchors.top: parent.top
+    anchors.right: parent.right
+    font-style: rounded
+    text-auto-resize: true
+
+ProfileSeparator < HorizontalSeparator
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin: 20sp 25sp 0 25sp
+
+ProfileMainWindow < MainWindow
+  id: profileMainWindow
+  size: 460sp 585sp
+  visible: false
+  @slot onEscape: hidePrivateProfile()
+
+  SmallWindowHeader
+    !text: tr('Profile')
+
+    IconButton
+      id: minimize
+      !tooltip: tr('Legacy profile window')
+      size: 32sp 32sp
+      anchors.top: closeButton.top
+      anchors.right: closeButton.left
+      margin-right: 5sp
+      icon-source: @FontAwesome-flat-30sp-xf066
+      visible: false
+      @slot onClick: showCompact()
+
+  WindowBody
+
+    Panel
+      id: header
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: anchor
+        fit-children: true
+
+      AvatarCircle
+        id: profileAvatar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10sp
+        phantom: false
+
+      ClanImage
+        id: clanIcon
+        anchors.bottom: profileAvatar.bottom
+        anchors.right: profileAvatar.right
+
+      Panel
+        id: namesHeader
+        anchors.verticalCenter: profileAvatar.verticalCenter
+        anchors.left: profileAvatar.right
+        margin-left: 15sp
+        layout: anchor
+          fit-children: true
+
+        Label.h3
+          id: playerName
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          font-style: rounded
+          text-auto-resize: true
+          text-align: center
+          phantom: false
+
+        ItalicLabel.h5
+          id: headerProfessionName
+          anchors.top: prev.bottom
+          anchors.horizontalCenter: prev.horizontalCenter
+          phantom: false
+          text-auto-resize: true
+          text-align: center
+
+      IconButton
+        id: switchProfileButton
+        size: 32sp 32sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: namesHeader.right
+        margin-left: 10sp
+        image-source: /assets/images_ui/game/topmenu/nightmare
+        image-color: white
+        icon-source: /assets/images_ui/game/switch
+        icon-size: 32sp 32sp
+        icon-color: alpha
+        !tooltip: tr('View nightmare profile')
+        tooltip-delay: 1500
+        visible: false
+        @slot onCheckedChange: |
+          function(self, checked)
+            if checked then
+              e_nightmareProfilePanel:focus()
+            else
+              e_profilePanel:focus()
+            end
+          end
+        @slot onClick: function(self) self:setChecked(not self:isChecked()) end
+
+        $checked:
+          image-source: /assets/images_ui/pokeball
+          !tooltip: tr('View general profile')
+        $hover:
+          image-color: pallet-inactive
+          icon-color: pallet-hover
+        @transition image-color: 300ms
+        @transition icon-color: 300ms
+
+    Panel
+      anchors.top: prev.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+
+      GeneralProfilePanel
+        id: generalProfilePanel
+        anchors.fill: parent
+        visible: true
+        @bind self: e_profilePanel
+
+        $!focus:
+          visible: false
+
+      NightmareProfilePanel
+        id: nightmareProfilePanel
+        anchors.fill: parent
+        visible: true
+        @bind self: e_nightmareProfilePanel
+
+        $!focus:
+          visible: false
+
+ProfileWindow < MDIWindow
+  id: profileWindow
+  height: 150sp
+  savable: true
+
+  MDIWindowHeader
+    !text: tr('Profile')
+    icon-source: /assets/images_ui/game/topmenu/profile
+
+  MDIWindowBody
+    id: contentsPanel
+
+    Panel
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      layout: anchor
+        fit-children: true
+
+      ClanImage
+        id: clanIcon
+        anchors.top: parent.top
+        anchors.left: parent.left
+
+      Panel
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 5sp
+        layout: anchor
+          fit-children: true
+
+        ResizableLabel.h6
+          id: name
+          anchors.top: parent.top
+          anchors.horizontalCenter: parent.horizontalCenter
+          font-style: rounded
+          phantom: false
+
+        Panel
+          anchors.top: prev.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          layout: anchor
+            fit-children: true
+
+          ResizableLabel.h5
+            id: level
+            anchors.top: parent.top
+            anchors.left: parent.left
+            font-style: rounded
+
+          ResizableLabel.h5
+            id: nightmareLevel
+            anchors.top: prev.top
+            anchors.left: prev.right
+            margin-left: 2sp
+            font-style: rounded
+            color: #973ac1
+            visible: false
+
+    ProfileMDIInformation
+      id: experience
+      !text: tr('Experience')
+
+    ProfileProgressBar
+      id: experiencePercent
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 2sp
+
+    ProfileMDIInformation
+      id: professionName
+      text: -
+      maximum-height: -1
+
+      $hidden:
+        maximum-height: 0
+        margin-top: 0
+
+    ProfileProgressBar
+      id: professionPercent
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 2sp
+
+      $hidden:
+        height: 0
+        margin-top: 0
+
+    ProfileMDIInformation
+      id: infoId6
+      !text: tr('Fishing')
+
+    ProfileProgressBar
+      id: infoId6Percent
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 2sp
+
+    ProfileMDIInformation
+      id: stamina
+      !text: tr('Stamina')
+
+    ProfileMDIInformation
+      id: maxHealth
+      !text: tr('Max Health')
+
+    ProfileMDIInformation
+      id: capacity
+      !text: tr('Capacity')
+
+    ProfileMDIInformation
+      id: coins
+      !text: tr('Casino Coins')
+
+    LineHorizontalSeparator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-left: 5sp
+      margin-right: 5sp
+
+    ProfileMDIInformation
+      id: catchesKanto
+      !text: tr('Kanto Catches')
+
+    ProfileMDIInformation
+      id: catchesJohto
+      !text: tr('Johto Catches')
+
+    ProfileMDIInformation
+      id: catchesHoenn
+      !text: tr('Hoenn Catches')
+
+    ProfileMDIInformation
+      id: catchesSinnoh
+      !text: tr('Sinnoh Catches')
+
+    ProfileMDIInformation
+      id: catchesUnova
+      !text: tr('Unova Catches')
+
+    ProfileMDIInformation
+      id: catchesKalos
+      !text: tr('Kalos Catches')
+
+    ProfileMDIInformation
+      id: catchesAlola
+      !text: tr('Alola Catches')
+
+    ProfileMDIInformation
+      id: catchesGalar
+      !text: tr('Galar Catches')
+
+    ProfileMDIInformation
+      id: catchesPaldea
+      !text: tr('Paldea Catches')
+
+    ProfileMDIInformation
+      id: catches
+      !text: tr('Total Caught')
+
+    LineHorizontalSeparator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-left: 5sp
+      margin-right: 5sp
+
+    ProfileMDIInformation
+      id: infoId0
+      !text: tr('Wins')
+
+    ProfileMDIInformation
+      id: infoId1
+      !text: tr('Losses')
+
+    ProfileMDIInformation
+      id: infoId2
+      !text: tr('Official Wins')
+
+    ProfileMDIInformation
+      id: infoId3
+      !text: tr('Official Losses')
+
+    ProfileMDIInformation
+      id: infoId5
+      !text: tr('PvP Score')
+
+    PlayerBadges
+      width: 180sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: flow
+        spacing: 5sp 5sp
+        fit-children: true

@@ -1,0 +1,7 @@
+Module
+  name: game_shaders
+  sandboxed: true
+  dependencies: [ menu_options, menu_game, game_textmessage ]
+  scripts: [ const, shaders ]
+  @onLoad: init()
+  @onUnload: terminate()

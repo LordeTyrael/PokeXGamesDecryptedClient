@@ -1,0 +1,150 @@
+MarketNotification < NotificationWindow
+  PlainItem
+    id: item
+    size: 32sp 32sp
+    anchors.centerIn: icon
+    phantom: true
+
+MarketItem < PlainItem
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+
+MarketAlertIcon < UIWidget
+  size: 18sp 18sp
+  anchors.left: parent.left
+  anchors.verticalCenter: parent.verticalCenter
+  icon-source: @FontAwesome-flat-18sp-xf06a
+  icon-color: danger
+  margin-left: 8sp
+  phantom: false
+  !tooltip: tr("This item price is lower than NPC.")
+
+MarketTableRow < LegacyTableRow
+  layout: horizontalBox
+    align: topLeft
+
+MarketTableHeaderRow < LegacyTableHeaderRow
+  layout: horizontalBox
+    align: topLeft
+
+MarketTableHeaderColumn < SortableLegacyTableHeaderColumn
+  $!first:
+    margin-left: 0
+
+MarketLegacyTable < LegacyTable
+  padding: 1sp
+  focusable: false
+  border-width: 0
+  image-source:
+  background-color: alpha
+  row-style: MarketTableRow
+  header-row-style: MarketTableHeaderRow
+  header-column-style: MarketTableHeaderColumn
+  layout: verticalBox
+    align: topLeft
+
+MarketTabButton < IconButton
+  size: 48sp 48sp
+  focusable: true
+  icon-color: pallet-disabled
+
+  $focus:
+    icon-color: text-light-hover
+
+MarketWindow < MainWindow
+  size: 850sp 600sp
+  visible: false
+  @slot onEscape: closeAll()
+
+  WindowHeader
+    !text: tr('Market')
+
+  WindowBody
+
+    TabBar
+      id: marketTabBar
+      height: 48sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      layout: horizontalBox
+        align: left
+        spacing: 10sp
+
+      MarketTabButton
+        id: buy
+        icon-source: @FontAwesome-flat-32sp-xf217
+        !tooltip: tr('Buy')
+
+      MarketTabButton
+        id: sell
+        icon-source: @FontAwesome-flat-32sp-xf218
+        !tooltip: tr('Sell')
+
+      MarketTabButton
+        id: offers
+        icon-source: @FontAwesome-flat-32sp-xf51e
+        !tooltip: tr('Offers')
+        font-style: bold
+        text-align: bottomRight
+        color: danger
+        @forward-state focus
+        @forward-state hover
+
+      MarketTabButton
+        id: buyRequest
+        icon-source: @FontAwesome-flat-32sp-xf847
+        !tooltip: tr('Purchase Request')
+
+      MarketTabButton
+        id: myBuyRequests
+        icon-source: @FontAwesome-flat-32sp-xf872
+        !tooltip: tr('Create Request')
+
+      MarketTabButton
+        id: history
+        icon-source: @FontAwesome-flat-32sp-xf1da
+        !tooltip: tr('History')
+
+      MarketTabButton
+        id: manage
+        icon-source: @FontAwesome-flat-32sp-xf7d9
+        !tooltip: tr('Manage')
+        visible: false
+
+    Panel
+      id: tabContent
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 5sp
+
+    RefreshButton
+      id: refresh
+      size: 48sp 48sp
+      anchors.top: marketTabBar.top
+      anchors.right: marketTabBar.right
+      icon-source: @FontAwesome-flat-32sp-xf2f1
+      !tooltip: tr('Refresh')
+
+  UIWidget.on-fade
+    id: draggingPanel
+    anchors.fill: parent
+    margin-top: -15sp
+    margin-left: -22sp
+    margin-right: -22sp
+    margin-bottom: -22sp
+    background-color: pallet-a-4-heavy
+
+    Panel
+      size: 80sp 80sp
+      anchors.bottom: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      icon-source: @FontAwesome-flat-80sp-xf218
+
+    ResizableLabel
+      !text: tr('Drop your item here to sell it')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp

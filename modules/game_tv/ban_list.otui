@@ -1,0 +1,72 @@
+BanLabel < RemoveableTextListLabel
+  @slot onSetup: connect(self:child('remove'), 'onClick', function() removeBan(self) end)
+
+BanListWindow < MainWindowHeadless
+  !text: tr('Ban List')
+  size: 350sp 300sp
+  visible: false
+  @slot onEnter: |
+    if self:child('name'):getText() == '' then
+      closeBanList()
+    else
+      addBan()
+    end
+    return true
+  @slot onEscape: closeBanList()
+
+  TextList
+    id: players
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: next.left
+    anchors.bottom: next.bottom
+    padding: 1sp
+    focusable: false
+    vertical-scrollbar: playersScrollBar
+
+  VisibleVerticalScrollBar
+    id: playersScrollBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 10sp
+    step: 14sp
+    pixels-scroll: true
+
+  LineEdit
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 10sp
+    multiline: false
+    !placeholder: tr('Player name') .. '...'
+
+    IconButton
+      id: addButton
+      size: 18sp 18sp
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 5sp
+      icon-source: @FontAwesome-flat-18sp-xf067
+      icon-color: success
+      !tooltip: tr('Add')
+      @transition color: 200ms
+      @slot onClick: addBan()
+
+      $hover:
+        icon-color: success-lighter
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')
+
+  SmallButton
+    !text: tr('Close')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

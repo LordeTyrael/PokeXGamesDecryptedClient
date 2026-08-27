@@ -1,0 +1,76 @@
+//Particle
+  //name: fairyfogp0
+  //scale: 1
+  //duration: 3.0
+  //velocity: 0
+  //texture: /assets/particles/textures/fog_purple
+  //blend-mode: add
+  //color: white
+
+Particle
+  name: fairyfogp1
+  scale: 0.03
+  min-velocity: 0
+  max-velocity: 0.2
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  texture: /assets/particles/textures/particle_purple
+  blend-mode: add
+  color: white
+
+//Particle
+  //name: fairyfogp2
+  //duration: 5.0
+  //scale: 0.05
+  //min-velocity: 0
+  //max-velocity: 0.2
+  //min-velocity-angle: 0
+  //max-velocity-angle: 360
+  //texture: /assets/particles/textures/particle_purple
+  //blend-mode: add
+  //color: white
+
+Effect
+  name: fairy-effect
+
+  //System
+    //RectangleEmitter
+      //min-position: -2 -1
+      //max-position: 2 1
+      //burst-rate: 2
+      //burst-count: 1
+      //particle-type: fairyfogp0
+    //SizeInterpolatorAffector
+      //steps:
+        //- 0.0 ; 0 0
+        //- 1.0 ; 1 1
+    //ColorInterpolatorAffector
+      //steps:
+        //- 0.0 ; #000000
+        //- 0.5 ; #444444
+        //- 1.0 ; #000000
+
+  System
+    RectangleEmitter
+      min-position: -2 -1
+      max-position: 2 1
+      burst-rate: 1
+      burst-count: 1
+      particle-type: fairyfogp1
+    //RectangleEmitter
+      //min-position: -2 -1
+      //max-position: 2 1
+      //burst-rate: 5
+      //burst-count: 1
+      //particle-type: fairyfogp2
+    ColorInterpolatorAffector
+      steps:
+        - 0.0 ; #000000
+        - 0.1 ; #ffffff
+        - 0.9 ; #ffffff
+        - 1.0 ; #000000
+    SizeInterpolatorAffector
+      steps:
+        - 0.0 ; 0 0
+        - 0.5 ; 1 1
+        - 1.0 ; 0 0

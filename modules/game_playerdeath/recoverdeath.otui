@@ -1,0 +1,171 @@
+RecoverDeathButton < UIButton.hover-hand.sound-click-01
+  size: 133sp 155sp
+  padding: 3sp
+  image-source: /assets/images_ui/square_border
+  image-border: 2px
+  image-repeated: true
+  background-color: #00000033
+  border-width: 1px
+  border-color: alpha
+  opacity: 1
+  focusable: true
+  $hover:
+    border-color: pallet-blue-hover
+  $focus:
+    border-color: pallet-blue-idle
+  $disabled:
+    opacity: 0.5
+  @forward-state hover
+
+  Panel
+    id: holder
+    height: 110sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    @forward-state hover
+
+    Panel
+      id: icon
+      size: 40px 40px
+      anchors.centerIn: parent
+      margin-bottom: 10px
+      phantom: true
+      icon-color: pallet-idle
+      $hover:
+        icon-color: pallet-hover
+
+    Label
+      id: name
+      anchors.top: icon.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      text-align: center
+      text-wrap: true
+      font-size: 1em
+      $hover:
+        color: pallet-hover
+
+  Panel
+    id: infoPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @forward-state hover
+
+    Panel
+      id: infoHolder
+      anchors.centerIn: parent
+      layout: anchor
+        fit-children: true
+      @forward-state hover
+
+      Image
+        id: image
+        size: 19px 18px
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        image-source: /assets/images_ui/game/shop/dim
+
+      Label
+        id: price
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 7sp
+        color: #3399ff
+        text-auto-resize: true
+        $hover:
+          color: #5badff
+
+      Label
+        id: cash
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: prev.right
+        margin-left: 5sp
+        color: #3399ff
+        text-auto-resize: true
+        visible: false
+        $hover:
+          color: #5badff
+
+RecoverDeathWindow < MainWindowHeadless
+  id: recoverDeathWindow
+  !text: tr('Recover Death')
+  size: 550sp 450sp
+  visible: false
+  @slot onEscape: e_recoverDeathWindow:hide()
+
+  ResizableLabel
+    id: explanationLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-auto-resize: false
+    text-vertical-auto-resize: true
+    text-wrap: true
+    text-align: center
+    @field baseText: tr('In your last death, you were not fully blessed and lost %s experience. Do you wish to compensate for it now and partially restore your experience?')
+
+  Panel
+    id: blessPanel
+    anchors.top: explanationLabel.bottom
+    anchors.bottom: recoverLabel.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    auto-focus: none
+    layout: flow
+      spacing: 10sp 10sp
+      align: center
+
+    RecoverDeathButton
+      id: basic
+      @field blessType: 'basic'
+
+    RecoverDeathButton
+      id: plus
+      @field blessType: 'plus'
+
+    RecoverDeathButton
+      id: ultra
+      @field blessType: 'ultra'
+
+    RecoverDeathButton
+      id: max
+      @field blessType: 'max'
+
+  Label
+    id: recoverLabel
+    height: 0px
+    anchors.bottom: recover.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    text-align: center
+    text-wrap: true
+    color: alpha
+    @field baseText: tr('You will pay the price of a %s. Your last death will be considered as having %s and you will restore %s experience. This purchase will not bless you for your next death. Are you sure?')
+
+    $on:
+      height: 6em
+      color: white
+    @transition height: 300ms
+    @transition color: 300ms,300ms
+
+  BlueSmallButton
+    id: recover
+    !text: tr('Recover')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    enabled: false
+    @slot onClick: requestRecover()
+
+  SmallButton
+    id: close
+    !text: tr('Close')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

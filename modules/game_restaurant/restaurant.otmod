@@ -1,0 +1,7 @@
+Module
+  name: game_restaurant
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ restaurant ]
+  @onLoad: init()
+  @onUnload: terminate()

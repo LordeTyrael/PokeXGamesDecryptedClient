@@ -1,0 +1,7 @@
+Module
+  name: game_look
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, look ]
+  @onLoad: init()
+  @onUnload: terminate()

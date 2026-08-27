@@ -1,0 +1,7 @@
+Module
+  name: game_textmessage
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [ const, textmessage ]
+  @onLoad: init()
+  @onUnload: terminate()

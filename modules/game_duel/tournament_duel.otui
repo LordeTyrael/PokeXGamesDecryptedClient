@@ -1,0 +1,82 @@
+TournamentDuelPokemon < Panel
+  width: 250sp
+
+  layout: flow
+    spacing: 2sp 2sp
+    fit-children: true
+
+TournamentDuelWindow < MainWindowHeadless
+  !text: tr("Tournament Duel")
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: self:hide()
+
+  Label
+    id: team1
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    margin-top: 2sp
+    text-auto-resize: true
+
+  Panel
+    id: team1Pokemon
+    width: 260sp
+    margin-top: 4sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: verticalBox
+      spacing: 4sp
+      fit-children: true
+
+  ResizableLabel
+    id: team2
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20sp
+
+  Panel
+    id: team2Pokemon
+    width: 260sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4sp
+    layout: verticalBox
+      spacing: 4sp
+      fit-children: true
+
+  UIWidget
+    id: team1Status
+    size: 16sp 16sp
+    anchors.verticalCenter: team1.verticalCenter
+    anchors.right: team1.left
+    margin-right: 5sp
+    !tooltip: tr('Loser')
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    icon-color: danger-lighter
+    $on:
+      !tooltip: tr('Winner')
+      icon-source: @FontAwesome-flat-16sp-xf5a2
+      icon-color: pallet-yellow-idle
+
+  UIWidget
+    id: team2Status
+    size: 16sp 16sp
+    anchors.verticalCenter: team2.verticalCenter
+    anchors.right: team2.left
+    margin-right: 5sp
+    !tooltip: tr('Loser')
+    icon-source: @FontAwesome-flat-16sp-xf00d
+    icon-color: danger-lighter
+    $on:
+      !tooltip: tr('Winner')
+      icon-source: @FontAwesome-flat-16sp-xf5a2
+      icon-color: pallet-yellow-idle
+
+  SmallButton
+    id: closeButton
+    !text: tr('Close')
+    anchors.top: team2Pokemon.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

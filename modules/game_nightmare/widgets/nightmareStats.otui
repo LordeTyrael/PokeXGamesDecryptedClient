@@ -1,0 +1,244 @@
+InfoIcon < UIWidget
+  size: 16sp 16sp
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  margin-top: 5sp
+  icon-align: left
+  icon-size: 16sp 16sp
+
+InfoLabel < Label
+  height: 16sp
+  anchors.top: prev.top
+  anchors.left: prev.right
+  margin-left: 2
+  text-auto-resize: true
+
+InfoValue < Label
+  height: 16sp
+  anchors.verticalCenter: prev.verticalCenter
+  anchors.right: parent.right
+  phantom: false
+  text-auto-resize: true
+
+InfoSeparator < LineHorizontalSeparator
+  margin-top: 10sp
+
+BadgeWidget < UIWidget
+  size: 16sp 16sp
+  icon-size: 16sp 16sp
+
+  $on:
+    icon-source: icons/done
+    icon-offset: 6sp 8sp
+
+  $!on:
+    icon-source: icons/fail
+    icon-offset: 6sp 8sp
+
+BadgesPanel < Panel
+  id: badgesPanel
+  size: 140sp 16sp
+  anchors.top: prev.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  layout: horizontalBox
+    spacing: 8sp
+
+  BadgeWidget
+    id: pewter
+    image-source: icons/badgePewter
+    tooltip: Pewter
+
+  BadgeWidget
+    id: cerulean
+    image-source: icons/badgeCerulean
+    tooltip: Cerulean
+
+  BadgeWidget
+    id: lavender
+    image-source: icons/badgeLavender
+    tooltip: Lavender
+
+  BadgeWidget
+    id: cinnabar
+    image-source: icons/badgeCinnabar
+    tooltip: Cinnabar
+
+  BadgeWidget
+    id: pallet
+    image-source: icons/badgePallet
+    tooltip: Pallet
+
+  BadgeWidget
+    id: fuchsia
+    image-source: icons/badgeFuchsia
+    tooltip: Fuchsia
+
+NightmareWindow < MDIWindow
+  id: nightmareWindow
+  height: 420sp
+  savable: true
+  @slot onClose: getTopMenuButton():setOn(false)
+
+  MDIWindowHeader
+    !text: tr('Nightmare')
+    icon-source: icons/darkrai
+
+  MDIWindowBody
+    padding: 4sp
+    layout: verticalBox
+
+    Panel
+      height: 70sp
+
+      Label
+        id: level
+        text: 120
+        color: #f2f2f2
+        height: 20sp
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        //font: exo-16px-ultra-bold-italic
+        text-auto-resize: true
+        margin-top: 10sp
+        !tooltip: tr('This is your nightmare level. It only works inside Nightmare World and is used as a requirement for quests and to boost your power.')
+        phantom: false
+
+      Label
+        !text: tr('Experience')
+        height: 20sp
+        anchors.left: parent.left
+        anchors.top: level.bottom
+        margin-top: 5sp
+        margin-left: 3sp
+        text-auto-resize: true
+
+      Label
+        id: experience
+        text: 123
+        height: 15sp
+        anchors.right: parent.right
+        anchors.top: prev.top
+        margin-right: 3sp
+        text-auto-resize: true
+
+      ProgressBar
+        id: expPercent
+        height: 5sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5sp
+        background-color: #973ac1
+        phantom: false
+
+    InfoSeparator
+
+    Panel
+      height: 100sp
+      margin-top: 5sp
+
+      Label
+        !text: tr('General Info')
+        color: #d8d8d8
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        //font: terminus-14px-bold
+
+      InfoIcon
+        icon-source: icons/cooldown
+        margin-top: 10sp
+      InfoLabel
+        id: cooldownLabel
+        !text: tr('Cooldown Reduction') .. ':'
+        phantom: false
+      InfoValue
+        id: cooldown
+        text: -
+
+      InfoIcon
+        icon-source: icons/dailytokens2
+      InfoLabel
+        id: dailyTokensLabel
+        !text: tr('Daily Tokens') .. ':'
+        phantom: false
+      InfoValue
+        id: dailyTokens
+
+      InfoIcon
+        icon-source: icons/secretlabfloor
+      InfoLabel
+        !text: tr('Secret Lab Floor') .. ':'
+        !tooltip: tr("This is the maximum floor that you have reached this month. There's a total of 50 floors.")
+        phantom: false
+      InfoValue
+        id: secretLabFloor
+
+    InfoSeparator
+
+    Panel
+      height: 80sp
+      margin-top: 5sp
+
+      Label
+        !text: tr('Transport')
+        height: 20sp
+        color: #d8d8d8
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        //font: terminus-14px-bold
+
+      BadgesPanel
+        margin-top: 5sp
+
+      InfoIcon
+        icon-source: icons/boost
+        margin-top: 10sp
+      InfoLabel
+        id: boostLabel
+        !text: tr('Boost') .. ':'
+        !tooltip: tr("You can travel between cities without failing for this time. When this time finishes, your travels between cities might fail.")
+        phantom: false
+        margin-top: 3
+      InfoValue
+        id: boost
+
+    InfoSeparator
+
+    Panel
+      height: 95sp
+      margin-top: 5sp
+
+      Label
+        !text: tr('Brotherhood')
+        color: #d8d8d8
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        //font: terminus-14px-bold
+
+      InfoIcon
+        icon-source: icons/npcsderrotados1
+        margin-top: 10sp
+      InfoLabel
+        id: dailyNpcsLabel
+        !text: tr('Daily NPCs') .. ':'
+        phantom: false
+      InfoValue
+        id: dailyNpcs
+
+      InfoIcon
+        icon-source: icons/npcsderrotados2
+      InfoLabel
+        id: totalDefeatedLabel
+        !text: tr('Total Defeated') .. ':'
+        phantom: false
+      InfoValue
+        id: totalDefeated
+
+      InfoIcon
+        icon-source: icons/npcslendarios
+      InfoLabel
+        id: legendaryDefeatedLabel
+        !text: tr('Legendary Defeated') .. ':'
+        phantom: false
+      InfoValue
+        id: legendaryDefeated

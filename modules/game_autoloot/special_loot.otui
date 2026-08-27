@@ -1,0 +1,118 @@
+AttachmentReward < Panel
+  id: attachmentReward
+  !width: SPECIAL_LOOT_BACKGROUND_ITEM_WIDTH
+  !height: SPECIAL_LOOT_BACKGROUND_ITEM_HEIGHT
+  !image-width: SPECIAL_LOOT_BACKGROUND_ITEM_WIDTH
+  !image-height: SPECIAL_LOOT_BACKGROUND_ITEM_HEIGHT
+  image-source: /assets/images_ui/game/reward
+  image-aspect-ratio: keep
+  phantom: false
+  opacity: 0
+  @forward-state checked
+
+  $changed:
+    image-source: /assets/images_ui/game/reward_unique
+
+  PlainItem
+    id: item
+    size: 50sp 50sp
+    anchors.centerIn: parent
+    margin-top: 6sp
+    phantom: true
+    item-color: #000000
+    opacity: 0
+    visible: true
+    @field hideLook: true
+
+    $checked:
+      visible: false
+
+  ImageFixed
+    id: image
+    size: 50sp 50sp
+    anchors.centerIn: parent
+    margin-top: 6sp
+    phantom: true
+    image-color: #000000
+    visible: false
+    opacity: 0
+
+    $checked:
+      visible: true
+
+BackgroundPanel < UIWindow
+  id: background
+  anchors.fill: parent
+  background-color: alpha
+  focusable: true
+  phantom: false
+  visible: false
+  @slot onClick: onEscapeSpecialLoot()
+  @slot onEscape: onEscapeSpecialLoot()
+
+  UIWidget
+    id: externalPokeball
+    @bind self: e_externalPokeball
+    !width: SPECIAL_LOOT_POKEBALL_SIZE
+    !height: SPECIAL_LOOT_POKEBALL_SIZE
+    anchors.centerIn: parent
+    margin-top: -40sp
+    image-source: images/pokeball
+    phantom: true
+    focusable: false
+    opacity: 0
+
+  UIWidget
+    id: internalPoint
+    @bind self: e_internalPoint
+    !width: SPECIAL_LOOT_POINT_SIZE
+    !height: SPECIAL_LOOT_POINT_SIZE
+    anchors.centerIn: externalPokeball
+    image-source: images/point
+    phantom: true
+    focusable: false
+    opacity: 0
+
+  ResizableLabel
+    id: receivedLabel
+    @bind self: e_receivedLabel
+    anchors.horizontalCenter: rewardsPanel.horizontalCenter
+    anchors.bottom: rewardsPanel.top
+    margin-bottom: 90sp
+    font-size: 1.8em
+    font-style: bold
+    opacity: 0
+    !text: tr('Claimed')
+
+  ScrollablePanel.h6
+    id: rewardsPanel
+    @bind self: e_rewardsPanel
+    size: 600sp 120sp
+    anchors.centerIn: externalPokeball
+    margin-top: -20sp
+    horizontal-scrollbar: rewardsPanelScrollBar
+    layout: horizontalBox
+      align: center
+      spacing: 15sp
+
+  HorizontalScrollBar
+    id: rewardsPanelScrollBar
+    @bind self: e_rewardsScrollBar
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    step: 20sp
+    pixels-scroll: true
+
+  ResizableLabel
+    id: closeLabel
+    @bind self: e_closeLabel
+    !text: tr('Click any empty area to close')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 40sp
+    text-auto-resize: true
+    color: text-light-active
+    font-size: 1.25em
+    font-style: bold
+    opacity: 0

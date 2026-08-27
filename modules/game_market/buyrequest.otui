@@ -1,0 +1,138 @@
+TableColumn < Label
+  width: 42sp
+  text-wrap: true
+  focusable: false
+
+BuyRequestsPanel < TabBarPanel
+  id: buyRequest
+  anchors.fill: parent
+  padding-top: 10sp
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: acceptBuyRequestButton.top
+    margin-bottom: 5sp
+
+    Label
+      !text: tr('Category')
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 10sp
+
+    ComboBox
+      id: categories
+      width: 165sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      text-padding-left: 10sp
+      @slot onOptionEdit: |
+        self:backwardsGetWidgetById('buyRequestSearch'):clearText()
+        setBuyRequestPriceSort()
+        requestBuyRequests(1)
+
+    SearchEdit
+      id: buyRequestSearch
+      @bind self: e_buyRequestSearch
+      width: 260sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 12sp
+
+    MarketLegacyTable
+      id: buyRequestTable
+      anchors.top: buyRequestSearch.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 5sp
+      margin-right: 10sp
+      table-data: buyRequestTableData
+      column-style: TableColumn
+      @slot onSelectionChange: onBuyRequestTableSelectionChange()
+
+    LegacyTableData
+      id: buyRequestTableData
+      anchors.fill: buyRequestTable
+      vertical-scrollbar: buyRequestTableScrollBar
+      layout: verticalBox
+        align: topLeft
+
+    VerticalScrollBar
+      id: buyRequestTableScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      step: 28sp
+      pixels-scroll: true
+
+    Panel
+      id: loader
+      size: 64sp 64sp
+      anchors.centerIn: parent
+      image-source: images/loader
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.verticalCenter: next.verticalCenter
+    anchors.left: parent.left
+    margin-left: 10sp
+    layout: anchor
+      fit-horizontal-children: true
+    @field onNavCallback: function(...) changeBuyRequestPage(...) end
+
+  BlueButton
+    id: acceptBuyRequestButton
+    @bind self: e_acceptBuyRequest
+    !text: tr('Sell Now')
+    enabled: false
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @slot onClick: acceptBuyRequest()
+
+MyBuyRequestsPanel < TabBarPanel
+  id: myBuyRequests
+  anchors.fill: parent
+  padding-top: 10sp
+
+  MarketLegacyTable
+    id: requestsTable
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: selectObject.top
+    margin-top: 5sp
+    margin-right: 10sp
+    table-data: requestsTableData
+
+  LegacyTableData
+    id: requestsTableData
+    anchors.fill: requestsTable
+    vertical-scrollbar: requestsTableScrollBar
+    auto-focus: none
+    layout: verticalBox
+      align: topLeft
+
+  VerticalScrollBar
+    id: requestsTableScrollBar
+    anchors.top: prev.top
+    anchors.bottom: prev.bottom
+    anchors.right: parent.right
+    step: 28sp
+    pixels-scroll: true
+
+  ItalicLabel
+    id: noItemsLabel
+    @bind self: e_emptyItemsLabel
+    !text: tr('No item being requested')
+    anchors.fill: requestsTable
+    text-align: center
+
+  BlueButton
+    id: selectObject
+    !text: tr('Create Request')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @slot onClick: openCreateBuyRequestWindow()

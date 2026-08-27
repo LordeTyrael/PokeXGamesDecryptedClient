@@ -1,0 +1,92 @@
+PlayerListLabel < RemoveableTextListLabel
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removePlayer(self) end)
+
+MarkListLabel < RemoveableTextListLabel
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removePlayerMark(self) end)
+
+AnalyzerTab < ManagementTabBarPanel
+  id: botAnalyzerTabBarPanel
+
+  ResizableLabel
+    id: playerListLabel
+    !text: tr('Players')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 100sp
+    color: table-header-text-idle
+    font-style: rounded
+
+  TextList
+    id: playerList
+    @bind self: e_playerList
+    width: 250sp
+    anchors.top: playerListLabel.bottom
+    anchors.bottom: removeMarksButton.top
+    anchors.horizontalCenter: playerListLabel.horizontalCenter
+    margin-top: 10sp
+    margin-bottom: 10sp
+    padding: 1sp
+    vertical-scrollbar: playerListScrollBar
+    @slot onChildFocusChange: function(...) onChangeSelectedPlayer(...) end
+
+  VisibleVerticalScrollBar
+    id: playerListScrollBar
+    anchors.top: playerList.top
+    anchors.bottom: playerList.bottom
+    anchors.left: playerList.right
+    step: 14sp
+    pixels-scroll: true
+
+  ResizableLabel
+    id: markListLabel
+    !text: tr('Marks')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 120sp
+    color: table-header-text-idle
+    font-style: rounded
+
+  TextList
+    id: markList
+    @bind self: e_markList
+    width: 250sp
+    anchors.top: markListLabel.bottom
+    anchors.bottom: removeMarksButton.top
+    anchors.horizontalCenter: markListLabel.horizontalCenter
+    margin-top: 10sp
+    margin-bottom: 10sp
+    padding: 1sp
+    vertical-scrollbar: markListScrollBar
+    @slot onChildFocusChange: function(...) onChangeSelectedMark(...) end
+
+  VisibleVerticalScrollBar
+    id: markListScrollBar
+    anchors.top: markList.top
+    anchors.bottom: markList.bottom
+    anchors.left: markList.right
+    step: 14sp
+    pixels-scroll: true
+
+  BlueSmallButton
+    id: removeMarksButton
+    !text: tr('Clear minimap')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 10sp
+    @slot onClick: removeMarks()
+
+  BlueSmallButton
+    id: loadMarkButton
+    !text: tr('Show on minimap')
+    anchors.verticalCenter: removeMarksButton.verticalCenter
+    anchors.right: removeMarksButton.left
+    margin-right: 10sp
+    @slot onClick: loadMarks()
+
+  BlueSmallButton
+    id: importMarksButton
+    !text: tr('Import marks')
+    anchors.verticalCenter: loadMarkButton.verticalCenter
+    anchors.right: loadMarkButton.left
+    margin-right: 10sp
+    @slot onClick: showImportMarks()

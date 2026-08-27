@@ -1,0 +1,320 @@
+JohtoPanel < Panel
+  width: 100%
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+
+  $!first:
+    anchors.left: prev.right
+
+JohtoSticker < ImageFixed
+  size: 256sp 256sp
+  image-aspect-ratio: keep
+
+JohtoImage < Image
+  image-aspect-ratio: keep
+
+JohtoHtml < Html
+  font-style: rounded
+  page-vertical-auto-resize: true
+
+JohtoReward < ImageFixed
+  size: 43sp 49sp
+  image-source: /assets/images_ui/game/reward_unique
+  image-aspect-ratio: keep
+  image-color: white
+
+  $disabled:
+    image-color: pallet-disabled
+
+  PlainItem
+    id: item
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 5sp
+    color: white
+    item-color: white
+
+    $disabled:
+      color: pallet-disabled
+      item-color: pallet-disabled
+
+JohtoRegisterMenu < UIWindow
+  anchors.fill: parent
+  background-color: #000e
+  draggable: false
+  visible: false
+  @slot onGeometryChange: e_moduleGuard:readdEvent('update-alignment', updatePanelsAlignment)
+  @slot onEscape: return true
+
+  ResizableLabel.h3
+    id: windowTitle
+    !text: tr('Johto Pre-registration')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 30sp
+    font-style: rounded
+
+  IconButton
+    id: previousButton
+    width: 50sp
+    anchors.top: windowTitle.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 10sp
+    margin-left: 20sp
+    icon-source: @FontAwesome-normal-36sp-xf053
+    enabled: false
+    @slot onClick: changeCurrentPanel(-1)
+
+  IconButton
+    id: nextButton
+    width: 50sp
+    anchors.top: windowTitle.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-right: 20sp
+    icon-source: @FontAwesome-normal-36sp-xf054
+    @slot onClick: changeCurrentPanel(1)
+
+  ScrollablePanel
+    id: explainJohtoPanel
+    anchors.top: windowTitle.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: previousButton.right
+    anchors.right: nextButton.left
+    margin: 10sp 20sp 0 20sp
+    horizontal-scrollbar: explainJohtoScroll
+    ensure-child-visible: false
+
+    JohtoPanel
+      id: introduction
+
+      JohtoImage
+        id: image
+        anchors.top: parent.top
+        anchors.bottom: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        image-source: images/johto/introduction
+
+      JohtoSticker
+        id: sticker
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        image-source: images/johto/sticker-female-1
+
+      ScrollablePanel
+        id: textPanel
+        anchors.top: image.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: sticker.right
+        anchors.right: parent.right
+        margin: 20sp 10sp 0 20sp
+        vertical-scrollbar: textPanelScroll
+
+        JohtoHtml
+          id: advertisingText
+          !html: tr('Big things are coming this June! Johto is finally making its way to PxG! Get ready for new systems, new Pokémon, and a whole chapter waiting to be explored.<br><br>This update is a major milestone for PxG and kicks off with the launch of a new server. It\'s loaded with content for every kind of player, whether you\'re just starting out or already a seasoned Trainer. You\'ll explore the <highlight>Johto continent</highlight>, level up through the new <highlight>Regional Level</highlight> system, customize your gameplay with the <highlight>Skill Tree</highlight>, track your progress with the <highlight>Pokélog</highlight> system, catch <highlight>new Pokémon</highlight>, and much more.')
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      VerticalScrollBar
+        id: textPanelScroll
+        anchors.top: textPanel.top
+        anchors.bottom: textPanel.bottom
+        anchors.left: textPanel.right
+        step: 15sp
+
+    JohtoPanel
+      id: newServer
+
+      JohtoImage
+        id: image
+        anchors.top: parent.top
+        anchors.bottom: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        image-source: images/johto/pokes
+
+      JohtoSticker
+        id: sticker
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        image-source: images/johto/sticker-male-1
+
+      ScrollablePanel
+        id: textPanel
+        anchors.top: image.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: sticker.right
+        anchors.right: parent.right
+        margin: 20sp 10sp 0 20sp
+        vertical-scrollbar: textPanelScroll
+
+        JohtoHtml
+          id: advertisingText
+          !html: tr('When the new server launches, it\'s a fresh start for everyone. Same map. Same goals. Same shot at leaving your mark. No matter your level or playstyle, Johto was designed to give everyone a fair chance at making history. So whether you\'re hunting secrets, perfecting your strategy, or diving into epic battles, you\'ll be doing it alongside the entire community right from day one.')
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      VerticalScrollBar
+        id: textPanelScroll
+        anchors.top: textPanel.top
+        anchors.bottom: textPanel.bottom
+        anchors.left: textPanel.right
+        step: 15sp
+
+    JohtoPanel
+      id: rewards
+
+      JohtoImage
+        id: image
+        anchors.top: parent.top
+        anchors.bottom: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        image-source: images/johto/hooh
+
+      JohtoSticker
+        id: sticker
+        anchors.top: image.bottom
+        anchors.left: parent.left
+        image-source: images/johto/sticker-female-1
+
+      ScrollablePanel
+        id: textPanel
+        anchors.top: image.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: sticker.right
+        anchors.right: parent.right
+        margin: 20sp 10sp 0 20sp
+        vertical-scrollbar: textPanelScroll
+
+        JohtoHtml
+          id: advertisingText
+          !html: tr('To celebrate Johto\'s arrival, we\'re giving away <highlight>exclusive launch rewards</highlight> to players who hit certain level milestones on the new server. These goodies won\'t be available later, so make sure to level up in time and claim yours:<ul><li>Level 50: Mascot-themed Backpack.</li><li>Level 80: Mascot-themed Locker and 1x Deluxe Rare Candy.</li><li>Level 100: 1x Borage Flower Box and 1x Deluxe Rare Candy.</li><li>Level 120: 2x Premier Ball Boxes, 1x Anti-AFK item (works kinda like a Treadmill), and 1x Mythical Rare Candy.</li><li>Level 150: Johto-themed Outfit, exclusive Avatar and Profile Background, and 1x Deluxe Rare Candy.</li><li>Level 200: 2x Premier Ball Boxes, 6x Poké Ball Capsules, and 1x Mythical Rare Candy.</li><li>Level 250: 1x exclusive Avatar and Profile Background, and 1x Mythical Rare Candy.</li><li>Level 300: 2x Premier Ball Boxes and 1x Mythical Rare Candy.</li></ul>')
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      VerticalScrollBar
+        id: textPanelScroll
+        anchors.top: textPanel.top
+        anchors.bottom: textPanel.bottom
+        anchors.left: textPanel.right
+        step: 15sp
+
+    JohtoPanel
+      id: finish
+
+      JohtoSticker
+        id: sticker
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        image-source: images/johto/sticker-female-2
+
+        $checked:
+          image-source: images/johto/sticker-male-2
+
+      ScrollablePanel
+        id: textPanel
+        anchors.bottom: parent.verticalCenter
+        anchors.left: sticker.right
+        anchors.right: parent.right
+        margin: 0 10sp 50sp 20sp
+        vertical-scrollbar: textPanelScroll
+        layout: anchor
+          fit-vertical-children: true
+
+        JohtoHtml
+          id: advertisingText
+          !html: tr('Mark your calendars: Johto and the new server go live this June!<br><br>Want to stay in the loop? Be sure to follow us on social media! On <a href="https://discord.gg/pokexgames">Discord</a>, you\'ll find in-depth posts covering everything coming with the Johto update. Over on <a href="https://www.instagram.com/playpokexgames">Instagram</a>, we\'re dropping highlights and sneak peeks to keep the hype going.<br><br>Pre-registration for the Johto update is open until May 31, 2025. If you\'re planning to play on the new server, don\'t forget to pre-register. Your exclusive launch rewards will be sent straight to your account after release. Just keep in mind they <highlight>can only be claimed on the new server</highlight>.')
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      VerticalScrollBar
+        id: textPanelScroll
+        anchors.top: textPanel.top
+        anchors.bottom: textPanel.bottom
+        anchors.left: textPanel.right
+        step: 15sp
+
+      Panel
+        id: rewardsPanel
+        height: 50sp
+        anchors.top: textPanel.bottom
+        anchors.left: textPanel.left
+        anchors.right: parent.right
+        margin-top: 30sp
+        layout: horizontalBox
+          align: left
+          spacing: 10sp
+          fixed-children: true
+
+        JohtoReward
+          @slot onSetup: self:rchild('item'):setItemId(36280) self:rchild('item'):setItemCount(1)
+
+        JohtoReward
+          @slot onSetup: self:rchild('item'):setItemId(2149) self:rchild('item'):setItemCount(20)
+
+        JohtoReward
+          @slot onSetup: self:rchild('item'):setItemId(2273) self:rchild('item'):setItemCount(25)
+
+        JohtoReward
+          @slot onSetup: self:rchild('item'):setItemId(2275) self:rchild('item'):setItemCount(50)
+
+        JohtoReward
+          @slot onSetup: self:rchild('item'):setItemId(16406) self:rchild('item'):setItemCount(2)
+
+      Panel
+        id: optionsPanel
+        anchors.top: rewardsPanel.bottom
+        anchors.left: rewardsPanel.left
+        anchors.right: parent.right
+        margin-top: 20sp
+        layout: verticalBox
+          spacing: 5sp
+          fit-children: true
+
+        CircleCheckBox
+          id: confirm
+          !text: tr('I will create a new character to play on Johto servers')
+          @field answer: true
+
+        CircleCheckBox
+          id: decline
+          !text: tr('I will wait for Johto to be released on my server')
+          @field answer: false
+
+        CircleCheckBox
+          id: decline
+          !text: tr('I\'m not interested in Johto')
+          @field answer: false
+
+      ItalicLabel
+        id: createCharacterLabel
+        !text: tr('This is just a pre-registration to gauge player interest in the upcoming Johto update. Character creation will open closer to the release date.')
+        anchors.top: optionsPanel.bottom
+        anchors.left: optionsPanel.left
+        anchors.right: optionsPanel.right
+        margin-top: 10sp
+        text-wrap: true
+        text-vertical-auto-resize: true
+
+      BlueLongButton
+        id: confirmButton
+        !text: tr('Confirm')
+        anchors.top: createCharacterLabel.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 30sp
+        enabled: false
+        @slot onClick: finishJohtoPreregister()
+
+  InvisibleHorizontalScrollBar
+    id: explainJohtoScroll
+    anchors.top: explainJohtoPanel.bottom
+    anchors.left: explainJohtoPanel.left
+    anchors.right: explainJohtoPanel.right
+    step: 15sp

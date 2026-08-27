@@ -1,0 +1,485 @@
+LookProgress < ProgressRect.h6
+  id: progressRect
+  anchors.fill: parent
+  background-color: #00000056
+  font-size: 0.7em
+  text-align: bottom
+  visible: true
+  percent: 100
+
+  $checked:
+    background-color: progress-red
+
+BrotherHoodTabBar < TabBarHorizontal
+  height: 2em
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  layout: horizontalBox
+    spacing: 5sp
+    align: center
+
+BrotherhoodTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+BrotherhoodTabBarButton < MoveableTabBarButton
+  image-source: /assets/images_ui/panel-button
+  image-color: alpha
+  image-border: 8 9 0 9
+  text-horizontal-auto-resize: true
+  text-padding: 0 20sp 0 20sp
+  @transition image-color: 0.2s cubic ease-out
+
+Miniball < UIWidget
+  image-source: /assets/images_ui/game/pokemon/miniball
+  size: 12sp 11sp
+  image-clip: 0 11 12 11
+  anchors.top: parent.top
+  anchors.left: prev.right
+  phantom: true
+
+  $first:
+    anchors.left: parent.left
+
+  $on:
+    image-clip: 0 0 12 11
+
+BhLabel < Label
+  text-auto-resize: true
+  font-style: bold
+
+CityWithContract < UIWidget
+  size: 300sp 100sp
+
+  UIOutfit
+    id: outfit
+    size: 56sp 56sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 8sp
+    phantom: true
+
+  BhLabel
+    id: cityName
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-top: 2sp
+    margin-left: 10sp
+    @field baseText: '%s:'
+
+  BhLabel
+    id: npcName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+    color: #00ff00b3
+
+  Panel
+    id: ballsPanel
+    size: 66sp 11sp
+    anchors.top: cityName.bottom
+    anchors.left: cityName.left
+    margin-top: 5sp
+
+  ItalicLabel
+    id: lastSeenTip
+    size: 220sp 50sp
+    anchors.top: prev.bottom
+    anchors.left: cityName.left
+    margin-top: 5sp
+    font-resize-to-fit-width: 220sp
+    text-wrap: true
+    text-auto-resize: false
+    text-align: topJustify
+
+  CloseButton
+    id: closeButton
+    size: 20sp 20sp
+    anchors.verticalCenter: cityName.verticalCenter
+    anchors.right: parent.right
+    margin-right: 20sp
+    icon-source: @FontAwesome-flat-20sp-xf00d
+    @slot onClick: abandonContract(self)
+
+CityNoContract < UIWidget
+  size: 300sp 100sp
+
+  UIWidget
+    id: icon
+    size: 56sp 56sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-56sp-xf06a
+    icon-color: danger
+    margin-left: 8sp
+    phantom: true
+
+    $checked:
+      icon-source: @FontAwesome-flat-56sp-xf00c
+      icon-color: success
+
+    $changed:
+      icon-source: @FontAwesome-flat-56sp-xf06a
+      icon-color: warning
+
+  BhLabel
+    id: cityName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-top: 2sp
+    margin-left: 10sp
+    @field baseText: '%s'
+
+  ItalicLabel
+    id: status
+    !text: tr('No current contract.')
+    size: 220sp 40sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    text-wrap: true
+    @field doneContract: tr('Contract done!')
+    @field dailyDone: tr("You can't get any more contracts today.")
+
+JohtoContract < UIWidget
+  size: 300sp 100sp
+
+  UIOutfit
+    id: outfit
+    size: 56sp 56sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 8sp
+    phantom: true
+
+  BhLabel
+    id: cityName
+    anchors.top: parent.top
+    anchors.left: outfit.right
+    margin-top: 22sp
+    margin-left: 10sp
+    @field baseText: '%s:'
+
+  BhLabel
+    id: npcName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+    color: #00ff00b3
+
+  UIWidget
+    id: temporary
+    size: 20sp 20sp
+    !tooltip: tr('This contract will expire soon.')
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-normal-20sp-xf071
+    icon-color: pallet-red-idle
+    visible: false
+
+  ItalicLabel
+    id: lastSeenTip
+    size: 220sp 50sp
+    anchors.top: prev.bottom
+    anchors.left: cityName.left
+    margin-top: 2sp
+    font-resize-to-fit-width: 220sp
+    text-wrap: true
+    text-auto-resize: false
+    text-align: topJustify
+
+JohtoNoContract < UIWidget
+  size: 300sp 100sp
+
+  UIWidget
+    id: icon
+    size: 56sp 56sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: @FontAwesome-flat-56sp-xf06a
+    icon-color: danger
+    margin-left: 8sp
+    phantom: true
+
+    $checked:
+      icon-source: @FontAwesome-flat-56sp-xf00c
+      icon-color: success
+
+    $changed:
+      icon-source: @FontAwesome-flat-56sp-xf06a
+      icon-color: warning
+
+  BhLabel
+    id: cityName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-top: 2sp
+    margin-left: 10sp
+    @field baseText: '%s'
+
+  BhLabel
+    id: npcName
+    anchors.top: prev.top
+    anchors.left: prev.right
+    margin-left: 5sp
+
+  UIWidget
+    id: temporary
+    size: 20sp 20sp
+    !tooltip: tr('This contract will expire soon.')
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-normal-20sp-xf071
+    icon-color: pallet-red-idle
+    visible: false
+
+  ItalicLabel
+    id: status
+    !text: tr('No current contract.')
+    size: 220sp 40sp
+    anchors.top: cityName.bottom
+    anchors.left: cityName.left
+    text-wrap: true
+    @field doneContract: tr('Contract done!')
+    @field dailyDone: tr("You can't get any more contracts today.")
+
+  IconButton
+    id: acceptContract
+    size: 56sp 56sp
+    !tooltip: tr('Accept contract')
+    anchors.fill: icon
+    icon-source: @FontAwesome-flat-56sp-xf328
+    icon-color: success
+    visible: false
+    @slot onClick: onClickAcceptContract(self)
+
+    $hover:
+      icon-color: success-lighter
+
+JohtoMinimapContract < UIWidget
+  size: 45sp 45sp
+  z-index: 5
+  focusable: false
+  image-source: /assets/images_ui/circle
+  image-color: pallet-gray-idle
+  @field baseTooltip: '%s - %s\n' .. tr('Description: %s')
+  @transition size: 0.2s cubic
+  @forward-state hover
+
+  $hover:
+    size: 55sp 55sp
+
+  Panel
+    id: middleCircle
+    size: 41sp 41sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/circle
+    image-color: black
+    phantom: true
+    @forward-state hover
+    @transition size: 0.2s cubic
+
+    $hover:
+      size: 51sp 51sp
+
+  UIOutfit
+    id: outfit
+    size: 25sp 25sp
+    anchors.centerIn: parent
+    margin-right: 1sp
+    image-color: pallet-idle
+    show-displacement: true
+    phantom: true
+    visible: true
+    @transition size: 0.2s cubic
+    @forward-state hover
+
+    $hover:
+      size: 35sp 35sp
+      image-color: pallet-hover
+
+BrotherhoodWindow < MainWindow
+  size: 690sp 500sp
+  visible: false
+  @slot onEscape: close()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Contracts')
+
+  WindowBody
+    id: windowBody
+
+    BrotherHoodTabBar
+      id: tabBar
+      content-widget: citiesPanel
+
+      BrotherhoodTabBarButton
+        id: kantoContractsButton
+        text: Kanto
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+      BrotherhoodTabBarButton
+        @bind self: e_johtoTabButton
+        id: johtoContractsButton
+        text: Johto
+
+        $hover !disabled !focus:
+          image-color: pallet-blue-hover
+          color: text-light-hover
+        $focus:
+          image-color: pallet-blue-focus
+          color: text-light-focus
+
+    Panel
+      id: citiesPanel
+      anchors.top: tabBar.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      BrotherhoodTabBarPanel
+        id: kantoContractsButton
+        anchors.fill: parent
+
+        ScrollablePanel
+          id: kantoContractsPanel
+          anchors.fill: parent
+          margin-bottom: 45sp
+          margin-right: 15sp
+          padding: 2sp
+          image-color: pallet-blue-focus
+          image-source: /assets/images_ui/panel-border
+          image-border: 9
+          vertical-scrollbar: kantoPanelScroll
+          layout: flow
+            align: topLeft
+            spacing: 2sp 2sp
+
+        VerticalScrollBar
+          id: kantoPanelScroll
+          anchors.top: kantoContractsPanel.top
+          anchors.bottom: kantoContractsPanel.bottom
+          anchors.right: parent.right
+          step: 50sp
+          pixels-scroll: true
+          visible: true
+
+        ResizableLabel
+          !text: tr('Contracts Done') .. ': '
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+
+        ResizableLabel
+          id: labelContractsDone
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+
+        ResizableLabel
+          !text: tr('Difficulty') .. ': '
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+          margin-left: 10sp
+
+        ResizableLabel
+          id: labelDifficulty
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+
+        ResizableLabel
+          !text: tr('Legendaries Done') .. ': '
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+          margin-left: 10sp
+
+        ResizableLabel
+          id: labelLegendariesDone
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+
+      BrotherhoodTabBarPanel
+        id: johtoContractsButton
+        anchors.fill: parent
+
+        ScrollablePanel
+          id: johtoContractsPanel
+          anchors.fill: parent
+          margin-bottom: 45sp
+          margin-right: 15sp
+          padding: 2sp
+          image-color: pallet-blue-focus
+          image-source: /assets/images_ui/panel-border
+          image-border: 9
+          vertical-scrollbar: johtoPanelScroll
+          layout: flow
+            align: topLeft
+            spacing: 2sp 2sp
+
+        VerticalScrollBar
+          id: johtoPanelScroll
+          anchors.top: johtoContractsPanel.top
+          anchors.bottom: johtoContractsPanel.bottom
+          anchors.right: parent.right
+          step: 50sp
+          pixels-scroll: true
+          visible: true
+
+        ResizableLabel
+          !text: tr('Contracts Done') .. ': '
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+
+        ResizableLabel
+          id: johtoContractsDone
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+
+        ResizableLabel
+          !text: tr('Done this week') .. ': '
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+          margin-left: 10sp
+
+        ResizableLabel
+          id: johtoWeeklyDone
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+
+        UIWidget
+          id: johtoWeeklyInfoIcon
+          size: 18sp 18sp
+          anchors.verticalCenter: prev.verticalCenter
+          anchors.left: prev.right
+          margin-left: 5sp
+          icon-source: @FontAwesome-regularblackrounded-18sp-xf05a
+          @field baseTooltip: tr('Contracts done this week. The first %s contracts in the week will give you extra rewards.')
+
+        ResizableLabel
+          !text: tr('Time remaining until next reset') .. ': '
+          anchors.bottom: johtoContractsDone.top
+          anchors.left: parent.left
+          margin-bottom: 5sp
+
+        ResizableLabel
+          id: timeToNextReset
+          anchors.bottom: prev.bottom
+          anchors.left: prev.right
+
+          LookProgress
+
+        IconButton
+          id: minimapContractsButton
+          size: 40sp 40sp
+          !tooltip: tr('View contracts location on map')
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          margin-right: 20sp
+          icon-source: @FontAwesome-flat-40sp-xf279
+          @slot onClick: onClickViewContracts()

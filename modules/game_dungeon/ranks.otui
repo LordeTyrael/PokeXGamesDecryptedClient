@@ -1,0 +1,62 @@
+RanksWindow < MainWindowThin
+  size: 300sp 380sp
+  visible: false
+  padding-top: 22sp
+  @slot onEscape: closeRankWindow()
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Ranking')
+
+  WindowBody
+    id: windowBody
+
+    ResizableLabel
+      !text: tr('Difficulty')
+      anchors.top: parent.top
+      anchors.left: parent.left
+
+    TextComboBox
+      id: difficulty
+      @bind self: e_difficultyComboBox
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 4sp
+
+    ResizableLabel
+      !text: tr('Tier')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 4sp
+
+    TextComboBox
+      id: tiers
+      @bind self: e_tiersComboBox
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4sp
+      @slot onOptionEdit: updateRanksComboBox()
+
+    ResizableLabel
+      !text: tr('Dungeon')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 4sp
+
+    TextScrollComboBox
+      id: dungeons
+      @bind self: e_dungeonsComboBox
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4sp
+
+    SquareButton
+      !text: tr('Show Ranking')
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 5sp
+      @slot onClick: requestRankByWindow()

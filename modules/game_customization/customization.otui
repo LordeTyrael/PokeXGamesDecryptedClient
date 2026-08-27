@@ -1,0 +1,512 @@
+AnimationWidget < AutoImage
+  size: 18sp 18sp
+  icon-size: 18sp 18sp
+  icon-source: @FontAwesome-blackrounded-18sp-xf005
+  icon-color: pallet-yellow-idle
+  free-position: true
+  phantom: true
+
+RemoveDeviceButton < CloseButton
+  id: removeDevice
+  !tooltip: tr('Remove device')
+  height: 50sp
+  @slot onClick: removeDevice()
+
+HeldButton < UIButton.sound-drop-02-click.hover-hand
+  size: 45sp 45sp
+  icon-source: @FontAwesome-flat-45sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  phantom: false
+  focusable: true
+  @custom-state locked
+  @custom-state empty
+  @forward-state on
+  @forward-state checked
+  @forward-state changed
+  @forward-state locked
+  @forward-state empty
+
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+  $empty:
+    focusable: false
+  $locked:
+    focusable: false
+  $!locked !empty:
+    focusable: true
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('45sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIItem
+    id: heldItem
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    icon-source:
+    icon-color: alpha
+    phantom: true
+    @custom-state locked
+    @custom-state empty
+
+    $locked:
+      icon-source: @FontAwesome-flat-22sp-xf30d
+      icon-color: #4444
+      item-id: 0
+    $empty:
+      icon-source: @FontAwesome-flat-22sp-xf656
+      icon-color: #4444
+      item-id: 0
+
+  UIWidget
+    id: heldLetter
+    size: 10sp 10sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: -2sp
+    background-color: alpha
+    phantom: true
+    @forward-state on
+
+    $checked:
+      background-color: black
+
+    UIWidget
+      id: heldLetterIcon
+      size: 10sp 10sp
+      anchors.centerIn: parent
+      icon-source: @FontAwesome-flat-10sp-x58
+      phantom: true
+
+      $on:
+        icon-source: @FontAwesome-flat-10sp-x59
+
+DeviceHeldButton < UIButton
+  size: 45sp 45sp
+  icon-source: @FontAwesome-flat-45sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  phantom: false
+  @forward-state checked
+  @forward-state changed
+
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('45sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIItem
+    id: heldItem
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    phantom: true
+
+  UIWidget
+    id: deviceItem
+    size: 25sp 25sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: -10sp
+    phantom: true
+
+    UIItem
+      id: deviceIcon
+      size: 25sp 25sp
+      anchors.centerIn: parent
+      phantom: true
+
+CustomizationTabBar < TabBarVertical
+  width: 150sp
+  anchors.left: parent.left
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  margin-top: 20sp
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+
+CustomizationTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+CustomizationTabBarButton < CategoryTabBarButton
+  margin-top: 5sp
+  text-align: left
+  font-size: 1em
+  $!first:
+    margin-top: 10sp
+  $hover !disabled !focus:
+    image-color: pallet-blue-hover
+    color: text-light-hover
+  $focus:
+    image-color: pallet-blue-focus
+    color: text-light-focus
+    font-size: 1.2em
+
+CustomizationWindow < MainWindow
+  size: 880sp 565sp
+  visible: false
+  @slot onEscape: close()
+  @slot onEnter: confirm() return true
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Customize Poké Ball')
+
+  WindowBody
+    id: windowBody
+
+    CustomizationTabBar
+      id: optionsTabBar
+      width: 140sp
+      @bind self: e_tabBar
+      content-widget: optionsTabContent
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 15sp
+
+      CustomizationTabBarButton
+        id: addonsTabBarPanel
+        !text: tr('Addons')
+
+      CustomizationTabBarButton
+        id: aurasTabBarPanel
+        !text: tr('Auras')
+
+      CustomizationTabBarButton
+        id: capsulesTabBarPanel
+        !text: tr('Capsules')
+
+      CustomizationTabBarButton
+        id: colorsTabBarPanel
+        !text: tr('Paints')
+
+    Panel
+      id: optionsTabContent
+      @bind self: e_tabContent
+      width: 50%
+      anchors.top: optionsTabBar.top
+      anchors.bottom: optionsTabBar.bottom
+      anchors.left: optionsTabBar.right
+      margin-left: 10sp
+
+      CustomizationTabBarPanel
+        id: addonsTabBarPanel
+
+        AddonsPanel
+
+      CustomizationTabBarPanel
+        id: aurasTabBarPanel
+
+        AurasPanel
+
+      CustomizationTabBarPanel
+        id: capsulesTabBarPanel
+
+        BallPanel
+
+      CustomizationTabBarPanel
+        id: colorsTabBarPanel
+
+        ColorsPanel
+
+    Panel
+      id: creatureInfoPanel
+      @bind self: e_creatureInfo
+      anchors.top: optionsTabContent.top
+      anchors.left: optionsTabContent.right
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+
+      LabelEdit
+        id: creatureName
+        @bind self: e_creatureName
+        height: 25sp
+        anchors.top: parent.top
+        anchors.left: creaturePanel.left
+        anchors.right: creaturePanel.right
+        margin-top: 10sp
+        font-auto-resize: true
+        font-size: 1.3em
+        text-align: center
+        color: pallet-idle
+        max-length: 15
+        focusable: false
+        !text: tr('Default')
+
+        $focus:
+          color: pallet-hover
+
+      IconButton
+        id: renameButton
+        @bind self: e_renameButton
+        size: 15sp 15sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 10sp
+        icon-source: @FontAwesome-flat-15sp-xf303
+        !tooltip: tr('Rename Pokémon')
+        @slot onClick: renamePokemon()
+
+      IconButton
+        id: confirmNameButton
+        @bind self: e_confirmNameButton
+        size: 15sp 15sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.left
+        icon-source: @FontAwesome-flat-15sp-xf00c
+        icon-color: pallet-green-idle
+        !tooltip: tr('Confirm')
+        visible: false
+        @slot onClick: confirmRenamePokemon()
+
+        $hover:
+          icon-color: pallet-green-hover
+        $pressed:
+          icon-color: pallet-green-hover
+
+      IconButton
+        id: cancelNameButton
+        @bind self: e_cancelNameButton
+        size: 15sp 15sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 6sp
+        icon-source: @FontAwesome-flat-15sp-xf00d
+        icon-color: danger
+        !tooltip: tr('Cancel')
+        visible: false
+        @slot onClick: updateRenameWidgets(false)
+
+        $hover:
+          icon-color: danger-lighter
+        $pressed:
+          icon-color: danger-lighter
+
+      IconButton
+        id: cleanNameButton
+        @bind self: e_cleanNameButton
+        size: 15sp 15sp
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.left
+        icon-source: @FontAwesome-flat-15sp-xf12d
+        !tooltip: tr('Clean Pokémon Name')
+        @slot onClick: cleanPokemonName()
+
+      Panel
+        id: creaturePanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 50sp
+        icon-source: @FontAwesome-flat-160sp-xf0c8
+        icon-color: #4444
+        icon-align: center
+        phantom-children: true
+        layout: anchor
+          fit-children: true
+        $on:
+          icon-color: pallet-blue-focus
+        @transition icon-color: 250ms
+
+        Panel
+          anchors.fill: parent
+          !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('160sp') - 7) .. '-xf0c8'
+          icon-color: #0004
+          icon-align: center
+
+          $on:
+            icon-color: #000
+          @transition icon-color: 250ms
+
+        UICreature
+          id: creatureBox
+          @bind self: e_creatureBox
+          size: 128sp 128sp
+          anchors.centerIn: parent
+          exact-size: 96
+
+      Panel
+        id: creatureButtons
+        width: 18sp
+        anchors.top: creaturePanel.top
+        anchors.bottom: creaturePanel.bottom
+        anchors.left: creaturePanel.right
+        margin-left: 20sp
+        layout: verticalBox
+
+        IconButton
+          id: directionButton
+          size: 18sp 28sp
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf01e
+          !tooltip: tr('Turn this outfit')
+          @slot onClick: changeDirection()
+
+        IconButton
+          id: walkButton
+          size: 18sp 28sp
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf54b
+          !tooltip: tr('See this outfit\'s walk animation')
+          @slot onClick: toggleWalk()
+
+        IconButton
+          id: dataFavorite
+          @bind self: e_favoriteButton
+          size: 18sp 18sp
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-blackrounded-18sp-xf005
+          icon-color: pallet-idle
+          !tooltip: tr('Add to your favorites')
+          @slot onClick: favoriteOutfit(self)
+
+          $checked:
+            icon-source: @FontAwesome-blackrounded-18sp-xf005
+            !tooltip: tr('Remove from your favorites')
+            icon-color: pallet-yellow-idle
+          $checked hover:
+            icon-color: pallet-yellow-hover
+
+        IconButton
+          id: coppyButton
+          @bind self: e_copyButton
+          size: 18sp 28sp
+          icon-size: 18sp 18sp
+          icon-source: @FontAwesome-flat-18sp-xf0c5
+          !tooltip: tr('Copy outfit table')
+          visible: false
+          @slot onClick: copyCurrentOutfitColors()
+
+      Label
+        id: heldsLabel
+        !text: tr('Held Items')
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 15sp
+        font-auto-resize: true
+        font-style: baserounded
+        color: table-header-text-idle
+        text-align: center
+
+      Panel
+        id: heldXPanel
+        @bind self: e_heldXPanel
+        height: 50sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: prev.horizontalCenter
+        margin-top: 3sp
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeHeldFocus(...) end
+
+        HeldButton
+          id: inactiveHeldXButton
+          anchors.top: parent.top
+          anchors.right: parent.right
+          margin-right: 2sp
+          @field baseText: tr("Inactive held X slot")
+
+        HeldButton
+          id: heldXButton
+          anchors.top: parent.top
+          anchors.right: prev.left
+          margin-right: 2sp
+          @field baseText: tr("Active held X slot")
+
+      Panel
+        id: heldYPanel
+        @bind self: e_heldYPanel
+        height: 50sp
+        anchors.top: prev.top
+        anchors.left: prev.right
+        anchors.right: parent.right
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeHeldFocus(...) end
+
+        HeldButton
+          id: heldYButton
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-left: 2sp
+          @field baseText: tr("Active held Y slot")
+          on: true
+
+        HeldButton
+          id: inactiveHeldYButton
+          anchors.top: parent.top
+          anchors.left: prev.right
+          margin-left: 2sp
+          @field baseText: tr("Inactive held Y slot")
+          on: true
+
+      Label
+        id: devicesLabel
+        !text: tr('Device')
+        height: 20sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 3sp
+        font-auto-resize: true
+        font-style: baserounded
+        color: table-header-text-idle
+        text-align: center
+        text-initial-resize: false
+        visible: false
+
+        $hidden:
+          height: 0
+          margin-top: 0
+
+      Panel
+        id: devicesPanel
+        height: 50sp
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: prev.horizontalCenter
+        margin-top: 1sp
+        visible: false
+        layout: horizontalBox
+          fit-children: true
+          spacing: 2sp
+
+        $hidden:
+          height: 0
+          margin-top: 0
+
+      SmallCheckBox
+        id: hideMegaEvolutionEffectCheckBox
+        !text: tr('Hide Mega Evolution effect')
+        !tooltip: tr('This option is applied to all of the character\'s Mega Evolutions')
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: prev.horizontalCenter
+        margin-top: 12sp
+
+      BlueButton
+        id: confirmButton
+        !text: tr('Confirm')
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        margin-top: 10sp
+        @slot onClick: confirm()

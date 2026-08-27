@@ -1,0 +1,7 @@
+Font
+  family: Terminus
+  styles:
+    normal:
+      file: terminus.ttf
+    bold:
+      file: terminus_bold.ttf

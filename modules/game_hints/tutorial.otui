@@ -1,0 +1,142 @@
+TutorialImage < Image
+  id: image
+  anchors.horizontalCenter: oakPanel.horizontalCenter
+  anchors.bottom: oakPanel.top
+  margin-right: 58sp
+  visible: false
+  opacity: 0.8
+
+OakBalloon < Panel
+  width: 430sp
+  phantom: false
+  image-source: /assets/images_ui/panel
+  image-border-top: 12
+  image-border-left: 15
+  image-border-right: 15
+  image-border-bottom: 19
+  image-color: #fffffff2
+  layout: anchor
+    fit-vertical-children: true
+
+OakButtonText < Label
+  text-auto-resize: true
+  font-size: 14.5sp
+
+OakPanel < Panel
+  id: oakPanel
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  visible: false
+  layout: anchor
+    fit-children: true
+
+  Image
+    id: oak
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    image-source: images/tutorial/idle_oak
+
+    $on:
+      image-source: images/tutorial/talk_oak
+
+  OakBalloon
+    id: balloon
+    anchors.right: prev.left
+    anchors.bottom: prev.bottom
+    margin-right: -20sp
+    margin-bottom: 65sp
+    padding-bottom: 20sp
+
+    UIWidget
+      size: 66sp 62sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: -20sp
+      margin-left: -20sp
+      image-source: images/tutorial/balloon
+
+    ResizableLabel.h4
+      id: title
+      !text: tr('Professor Oak')
+      anchors.left: prev.right
+      anchors.right: parent.right
+      anchors.bottom: prev.bottom
+      margin-left: 10sp
+      color: #47B5FF
+      font-style: bold
+      text-align: left
+
+    Label
+      id: text
+      @bind self: e_oakText
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-size: 0.9em
+      text-align: left
+      text-padding: 10sp 30sp 30sp 38sp
+      text-vertical-auto-resize: true
+      text-wrap: true
+
+    SmallCheckBox
+      @bind self: e_oakDontShowAgain
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.top: prev.bottom
+      margin-top: -20sp
+      visible: false
+      !text: tr("Don\'t show this hint again.")
+
+      $hidden:
+        height: 0
+
+    Panel
+      @bind self: e_oakNavPanel
+      height: 1.8em
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: prev.bottom
+      visible: false
+      layout: anchor
+
+      OakButtonText
+        id: nextText
+        anchors.right: nextPage.left
+        anchors.bottom: parent.bottom
+        margin-bottom: 6sp
+        !text: tr("Next")
+
+      Button
+        id: nextPage
+        size: 32sp 32sp
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        icon-source: @FontAwesome-flat-32sp-xf105
+        margin-right: 20sp
+        @slot onClick: function() _onChangeWindowPageOak('next') end
+
+      OakButtonText
+        id: prevText
+        anchors.left: prevPage.right
+        anchors.bottom: parent.bottom
+        margin-bottom: 6sp
+        !text: tr("Previous")
+
+      Button
+        id: prevPage
+        size: 32sp 32sp
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        icon-source: @FontAwesome-flat-32sp-xf104
+        margin-left: 20sp
+        @slot onClick: function() _onChangeWindowPageOak('prev') end
+
+    CloseButton
+      id: closeButton
+      @bind self: e_oakCloseButton
+      size: 20sp 20sp
+      visible: false
+      anchors.verticalCenter: title.verticalCenter
+      anchors.right: parent.right
+      margin-right: 20sp
+      icon-source: @FontAwesome-flat-20sp-xf00d
+      @slot onClick: HintsBootstrap.close(true)

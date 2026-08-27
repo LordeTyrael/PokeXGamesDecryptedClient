@@ -1,0 +1,360 @@
+RewardWidget < UIWidget
+  size: 220sp 90sp
+  margin-top: 2sp
+  margin-left: 10sp
+
+  PlainItem
+    id: rewardPokemonImage
+    size: 64sp 64sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 3sp
+
+  PlainItem
+    id: rewardItemImage
+    anchors.centerIn: rewardPokemonImage
+
+  Panel
+    id: rewardPanel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: rewardPokemonImage.right
+    anchors.bottom: parent.bottom
+
+    Label
+      id: rewardName
+      height: 1em
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-style: rounded
+      font-auto-resize: true
+      text-align: center
+
+    BlueSmallButton
+      id: claimRewardButton
+      size: 100sp 32sp
+      !text: tr('Trade')
+      anchors.horizontalCenter: rewardName.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-bottom: 5sp
+      @slot onClick: sendRequestToBuyReward(self:getParent())
+
+    Panel
+      id: costPanel
+      anchors.top: rewardName.bottom
+      anchors.horizontalCenter: rewardName.horizontalCenter
+      anchors.bottom: claimRewardButton.top
+      margin: 2sp
+      layout: horizontalBox
+        fit-children: true
+        spacing: 3sp
+
+CostWidget < ResizableLabel
+  font-style: rounded
+  text-padding-left: 18sp
+  text-align: left
+  color: #f0b92f
+  icon-align: left
+  icon-size: 18sp 18sp
+  icon-color: #f0b92f
+  phantom: false
+
+  $checked:
+    color: #ddc3fa
+    icon-color: #ddc3fa
+
+FloorPlaceHolder < UIWidget.hover-on.hover-hand.sound-click-01
+  height: 70sp
+  border-width: 2sp
+  border-color: pallet-blue-hover
+  opacity: 1
+  focusable: true
+  @forward-state focus
+  @forward-state disabled
+  @forward-state checked
+  @forward-state changed
+  @slot onFocusChange: onFloorFocusChange(self)
+  @slot onClick: onClickFloor(self)
+
+  $!focus:
+    opacity: 0.5
+    border-width: 0
+
+  $checked:
+    border-width: 0
+    background-color: #0008
+    opacity: 0.5
+    focusable: false
+
+  UIWidget.hover-parent-on
+    id: unlockFloorButton
+    !text: tr('Unlock Floor'):utf8upper()
+    anchors.fill: parent
+    phantom: true
+    background-color: #0008
+    icon-source: @FontAwesome-blackrounded-1.2em-xf13e
+    icon-align: left
+    icon-offset: 2em 0.5em
+    text-offset-y: 1em
+    font-size: 1.2em
+    font-style: rounded
+    text-align: center
+    text-padding-left: 2.4em
+    opacity: 0
+    @transition opacity: 250ms cubic ease-out
+    $on checked:
+      opacity: 1
+
+  ResizableLabel.h5
+    id: floorTitle
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 20sp
+    font-style: rounded
+
+    $focus:
+      color: pallet-blue-hover
+
+    $changed:
+      color: alpha
+
+  Panel
+    id: teamSize
+    height: 1em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: 5sp
+    margin-left: 2sp
+    font-style: rounded
+    visible: true
+    layout: horizontalBox
+      align: left
+      fit-children: true
+      spacing: 2sp
+
+    $on checked:
+      visible: false
+
+  Label
+    id: teamSizeLabel
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    font-style: rounded
+    margin-left: 5sp
+    visible: true
+
+    $checked:
+      color: alpha
+
+    $changed:
+      color: alpha
+
+    $!on:
+      color: alpha
+    @transition color: 0.2s cubic ease-out
+
+  OptionButton.hover-parent-on
+    id: rewards
+    !tooltip: tr('Rewards')
+    size: 1.5em 1.5em
+    anchors.verticalCenter: floorTitle.verticalCenter
+    anchors.left: floorTitle.right
+    margin-top: 1sp
+    margin-left: 10sp
+    icon-source: /assets/images_ui/game/chest
+    icon-color: pallet-idle
+    icon-size: 1.5em 1.5em
+    visible: true
+    @slot onClick: sendRequestToShowRewards(self:getParent())
+
+    $checked:
+      visible: false
+
+    $hover:
+      icon-color: #b78654
+
+    $!on:
+      icon-color: alpha
+
+    $changed:
+      icon-color: alpha
+
+  Panel.hover-parent-on.hover-hand
+    id: rewardPanel
+    anchors.fill: parent
+    background-color: #0006
+    visible: false
+    phantom: false
+    @forward-state changed
+
+    $changed:
+      visible: true
+
+    Label
+      id: showRewardLabel
+      height: 1.5em
+      !text: tr('Rewards')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-style: rounded
+      font-auto-resize: true
+      text-align: center
+
+    ResizableLabel.h5
+      id: towerExperienceReward
+      text: 0
+      anchors.top: showRewardLabel.bottom
+      anchors.horizontalCenter: showRewardLabel.horizontalCenter
+      font-size: 1em
+      font-style: rounded
+
+    ResizableLabel.h5
+      id: towerPointsReward
+      text: 0
+      anchors.top: towerExperienceReward.bottom
+      anchors.horizontalCenter: showRewardLabel.horizontalCenter
+      color: #f0b92f
+      font-style: rounded
+      text-padding-left: 32sp
+
+    TextPaginationButton
+      !text: tr('Back')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: alpha
+      icon-source: @FontAwesome-rounded-1.3em-xf053
+      icon-align: left
+      font-style: rounded
+      font-size: 1.2em
+      text-auto-resize: true
+      text-padding-left: 1.1em
+      margin-left: 5sp
+      @slot onClick: self:getParent():getParent():setChanged(false)
+
+StaminaWidget < UIWidget
+  size: 10sp 35sp
+  icon-align: left
+  icon-size: 20sp 22sp
+  icon-source: images/staminaBar
+  icon-color: #66b266
+  phantom: true
+  opacity: 1
+
+  $checked:
+    opacity: 0.66
+
+TeamSizeIcon < UIWidget
+  size: 1em 1em
+  phantom: true
+  icon-source: @FontAwesome-blackrounded-1em-xf007
+
+TowerWindow < MainWindow
+  size: 880sp 700sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    text: Embedded Tower
+
+  WindowBody
+    Panel
+      id: contentPanel
+      height: 70sp
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+      ResizableLabel.h5
+        id: towerPoints
+        text: 3000
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        color: #f0b92f
+        font-style: rounded
+        text-padding-left: 32sp
+        icon-size: 32sp 32sp
+        icon-source: images/towerIcon
+        icon-align: left
+        icon-color: #f0b92f
+        phantom: false
+        !tooltip: tr('Tower Points')
+
+      ResizableLabel.h5
+        id: wishPoints
+        text: 3000
+        anchors.left: towerPoints.right
+        anchors.verticalCenter: parent.verticalCenter
+        color: #ddc3fa
+        font-style: rounded
+        text-padding-left: 28sp
+        icon-source: images/wishIcon
+        icon-color: #ddc3fa
+        icon-size: 24sp 24sp
+        icon-align: left
+        margin-left: 70sp
+        phantom: false
+        !tooltip: tr('Wish Points')
+
+      UIWidget
+        id: staminaIcon
+        size: 40sp 30sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: wishPoints.right
+        margin-left: 70sp
+        margin-right: 10sp
+        icon-align: center
+        icon-color: #66b266
+        icon-source: images/staminaIcon
+        !tooltip: tr('Tower Attempts')
+
+      Panel
+        id: staminaPanel
+        anchors.top: parent.top
+        anchors.left: staminaIcon.right
+        anchors.bottom: parent.bottom
+        margin: 10sp
+        phantom: false
+        layout: horizontalBox
+          fit-children: true
+
+      SquareButton
+        id: playButton
+        !text: tr('Play')
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 5sp
+        @slot onClick: sendRequestToEnterFloor()
+
+    Panel
+      id: floorPanel
+      width: 300sp
+      anchors.top: parent.top
+      anchors.left: contentPanel.left
+      anchors.bottom: contentPanel.top
+      margin-bottom: 5sp
+      layout: verticalBox
+        align: top
+        spacing: 3sp
+
+    VisibleVerticalScrollBar
+      id: scrollBar
+      anchors.top: parent.top
+      anchors.bottom: contentPanel.top
+      anchors.right: parent.right
+      step: 28sp
+      pixels-scroll: true
+
+    ScrollablePanel
+      id: rewardPanel
+      anchors.top: parent.top
+      anchors.left: floorPanel.right
+      anchors.right: scrollBar.left
+      anchors.bottom: contentPanel.top
+      margin-left: 5sp
+      margin-bottom: 5sp
+      vertical-scrollbar: scrollBar
+      layout: flow
+        align: topLeft
+        spacing: 10sp 10sp

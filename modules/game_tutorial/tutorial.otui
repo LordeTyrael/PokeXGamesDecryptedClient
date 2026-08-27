@@ -1,0 +1,132 @@
+TutorialLabel < Label
+  //font: verdana-11px-monochrome
+  focusable: true
+  background-color: alpha
+  color: pallet-inactive
+
+  $focus:
+    background-color: text-light-bg-focus
+    color: pallet-focus
+
+ArrowButton < UIWidget
+  size: 64 104
+  visible: false
+  free-position: true
+  focusable: false
+  phantom: true
+  image-source: imgs/tutorial1
+
+GuideGameButton < UIButton
+  size: 32 32
+  visible: false
+  margin: 10
+  anchors.top: parent.top
+  anchors.right: parent.right
+  image-source: imgs/tutorial
+  @slot onClick: onClickGameGuide()
+
+TutorialWindow < MainWindow
+  size: 944sp 647sp
+  visible: false
+  @slot onEscape: onClickTutorial()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Guide')
+
+  WindowBody
+    id: windowBody
+
+    Panel
+      id: tutorialImg
+      anchors.top: parent.top
+      anchors.right: parent.right
+      size: 573sp 290sp
+      border-width: 1
+      border-color: #323232
+
+      UIButton
+        id: playButton
+        visible: false
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin: 10sp
+        size: 32 32
+        image-source: play
+        image-color: pallet-idle
+        $hover:
+          image-color: pallet-hover
+        $checked:
+          image-source: stop
+        @slot onClick: onClickPlayButton()
+      Panel
+        id: playingIcon
+        visible: false
+        image-source: playing
+        size: 32 32
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin: 10sp
+
+    Panel
+      id: oak
+      size: 90sp 90sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 179sp
+      margin-right: 216sp
+      image-source: imgs/default1
+
+    TextList
+      id: indexList
+      width: 268sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      padding-top: 6sp
+      padding-left: 2sp
+      focusable: true
+      phantom: false
+      vertical-scrollbar: indexScroll
+      image-source: /assets/images_ui/square_border
+      image-border: 2
+      image-repeated: true
+      background-color: #00000044
+
+    ScrollablePanelBordered
+      id: tutorialTextPanel
+      anchors.top: tutorialImg.bottom
+      anchors.left: tutorialImg.left
+      anchors.right: tutorialImg.right
+      anchors.bottom: parent.bottom
+      margin-top: 20sp
+      margin-right: 15sp
+      vertical-scrollbar: textScroll
+      padding: 8sp
+
+      ResizableLabel
+        id: tutorialText
+        text-wrap: true
+        text-horizontal-auto-resize: false
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.left: parent.left
+        focusable: true
+        phantom: false
+        font-size: 0.9em
+
+    VisibleVerticalScrollBar
+      id: textScroll
+      anchors.top: tutorialTextPanel.top
+      anchors.right: tutorialImg.right
+      anchors.bottom: tutorialTextPanel.bottom
+      step: 23sp
+      margin: 1 0
+
+    VisibleVerticalScrollBar
+      id: indexScroll
+      anchors.top: indexList.top
+      anchors.bottom: indexList.bottom
+      anchors.left: indexList.right
+      step: 23sp
+      margin: 1 0 1 3

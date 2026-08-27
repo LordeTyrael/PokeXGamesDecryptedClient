@@ -1,0 +1,249 @@
+CarouselPanel < FlatPanel
+  width: 860sp
+  focusable: false
+  margin-left: 0
+  @forward-state on
+
+  $first !last:
+    margin-left: 100sp
+
+  Panel
+    id: image
+    size: 800sp 311sp
+    !text: tr('Load image failed.')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    background-color: alpha
+    color: alpha
+    icon-source: @FontAwesome-rounded-2em-xf071
+    icon-color: alpha
+    icon-offset-y: -1.5em
+    image-aspect-ratio: keep-by-expanding
+    image-size: 57sp 57sp
+    image-color: white
+    text-padding-top: 1.5em
+
+    $on:
+      image-size: 800sp 311sp
+    $changed:
+      background-color: #1118
+      color: pallet-disabled
+      icon-color: pallet-disabled
+      image-color: alpha
+    @transition opacity: 700ms cubic ease-out
+
+  Panel
+    id: carouselImageOverlay
+    anchors.fill: prev
+    image-source: /assets/images_ui/gimageinner
+    image-border: 20
+    image-color: #1f1d22
+
+  Panel
+    id: title
+    height: 8.5%
+    text: title
+    maximum-height: 2.2em
+    anchors.top: prev.bottom
+    anchors.left: carouselImageOverlay.left
+    anchors.right: parent.right
+    margin-top: 0.5%
+    margin-right: 128sp
+    font-auto-resize: true
+    font-size: 2em
+    font-style: bold
+    text-align: topLeft
+
+  Label
+    id: text
+    !text: 'Algum texto bem grande balblalablablababl'
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: carouselImageOverlay.right
+    anchors.bottom: parent.bottom
+    color: pallet-idle
+    text-align: topLeft
+    text-wrap: true
+
+MenuNewsPanel < TransitionableMenu
+  id: menu_news_panel
+  anchors.fill: parent
+  focusable: true
+  phantom: false
+  background-color: menu-background-me
+  @forward-state changed
+
+  TextIconButton
+    id: backButton
+    !text: tr('Back')
+    size: 12em 5em
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 20sp
+    margin-left: 15sp
+    icon-source: @FontAwesome-flat-2.5em-xf053
+    icon-align: left
+    icon-offset-x: 2em
+    font-size: 2em
+    text-align: left
+    text-padding-left: 5em
+    @slot onClick: hidePanel()
+
+  UIScrollArea
+    id: carousel
+    size: 860sp 435sp
+    anchors.left: none
+    anchors.right: none
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.verticalCenter: parent.verticalCenter
+    horizontal-scrollbar: carouselScroll
+    opacity: 1
+    layout: horizontalBox
+      align: left
+    @slot onChildAdd: self:setChecked(self:getChildCount() > 1)
+    @slot onChildRemove: self:setChecked(self:getChildCount() > 1)
+
+    $checked:
+      anchors.horizontalCenter: none
+      anchors.left: parent.left
+      anchors.right: parent.right
+    $changed:
+      opacity: 0
+    @transition opacity: 0.5s cubic
+
+  UIScrollBar
+    id: carouselScroll
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    orientation: horizontal
+
+    UIButton
+      id: sliderButton
+      anchors.centerIn: parent
+
+  FlatPanel
+    id: changeLogPanel
+    @bind self: e_changeLogPanelME
+    !text: tr('Change Log')
+    size: 1000sp 435sp
+    anchors.centerIn: parent
+    padding: 0sp 0sp 20sp 20sp
+    font-size: 1.8em
+    text-align: topLeft
+    text-padding: 17sp 25sp
+    text-padding-right: 150sp
+    opacity: 0
+
+    $changed:
+      opacity: 1
+    @transition opacity: 0.5s cubic
+
+    UIScrollArea
+      anchors.fill: parent
+      margin-top: 80sp
+      margin-right: 20sp
+      vertical-scrollbar: changeLogScroll
+
+      Html
+        id: changeLog
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        font-size: 1em
+        page-vertical-auto-resize: true
+        !markdown: tr('Loading') .. '...'
+
+    VerticalScrollBar
+      id: changeLogScroll
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 85sp 20sp 10sp 0sp
+      step: 53sp
+
+    HorizontalSeparator
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4em
+
+    ResizableLabel.h5
+      id: changeDate
+      @bind self: e_changeDateME
+      size: 150sp 40sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 1.1em
+      margin-right: 60sp
+      color: #c2c2c2
+      text-auto-resize: false
+      text-align: center
+
+    PaginationButton
+      id: buttonNextChange
+      size: 40sp 40sp
+      @bind self: e_buttonNextChangeME
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      icon-source: @FontAwesome-normal-22sp-xf054
+
+      $hover:
+        icon-source: @FontAwesome-glowed-22sp-xf054
+      @slot onClick: nextPost()
+
+    PaginationButton
+      id: buttonPrevChange
+      size: 40sp 40sp
+      @bind self: e_buttonPrevChangeME
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.right: changeDate.left
+      icon-source: @FontAwesome-normal-22sp-xf053
+
+      $hover:
+        icon-source: @FontAwesome-glowed-22sp-xf053
+      @slot onClick: prevPost()
+
+  SquareButtonME
+    id: newsTabButton
+    @bind self: e_newsTabButton
+    width: 500sp
+    !text: tr('NEWS')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    margin-bottom: 20sp
+    icon-source: @FontAwesome-flat-32sp-xf658
+    icon-align: left
+    icon-offset-x: 24sp
+    @slot onClick: showNews()
+
+    $changed:
+      image-color: #3338
+    $pressed changed:
+      image-color: #222c
+    $pressed !changed:
+      image-color: #0066ac
+
+  SquareButtonME
+    id: changelogTabButton
+    @bind self: e_changelogTabButton
+    width: 500sp
+    !text: tr('Change Log'):utf8upper()
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    margin-bottom: 20sp
+    icon-source: @FontAwesome-flat-32sp-xf46d
+    icon-align: left
+    icon-offset-x: 24sp
+    image-color: #3338
+    @slot onClick: showChangelog()
+
+    $changed:
+      image-color: #0093F7
+    $pressed !changed:
+      image-color: #222c
+    $pressed changed:
+      image-color: #0066ac

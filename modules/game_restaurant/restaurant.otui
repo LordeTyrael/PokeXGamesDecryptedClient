@@ -1,0 +1,38 @@
+RestaurantWindow < MainWindow
+  size: 180sp 140sp
+  visible: false
+  @slot onEscape: |
+    g_game.talk('bye')
+    hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Deliver')
+
+  WindowBody
+    id: windowBody
+
+    UIItem
+      id: food
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 64sp 64sp
+      virtual: true
+
+    UIItem
+      id: drink
+      anchors.top: parent.top
+      anchors.right: parent.right
+      size: 64sp 64sp
+      virtual: true
+
+    Button
+      !text: tr('Deliver')
+      width: 70sp
+      anchors.right: parent.right
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 5sp
+      @slot onClick: |
+        g_game.talk('deliver')
+        hide()

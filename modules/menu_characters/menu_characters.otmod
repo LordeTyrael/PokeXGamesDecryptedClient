@@ -1,0 +1,6 @@
+Module
+  name: menu_characters
+  sandboxed: true
+  scripts: [ avatars, tg_menu, menu_characters, johto ]
+  @onLoad: init()
+  @onUnload: terminate()

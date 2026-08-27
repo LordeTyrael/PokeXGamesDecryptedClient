@@ -1,0 +1,379 @@
+.bordered-panel:
+  border-width: 1sp
+  border-color: #1d222b
+
+Pokeball < UIWidget
+  image-source: /assets/images_ui/game/pokemon/miniball
+  size: 12sp 11sp
+  image-clip: 0 11 12 11
+  $on:
+    image-clip: 0 0 12 11
+  $disabled:
+    image-color: pallet-disabled
+
+PokeballsPanel < Panel
+  id: pokeballsPanel
+  height: 11sp
+  layout: horizontalBox
+
+DuelInviteLabel < RemoveableTextListLabel
+  @slotRet onDoubleClick: joinDuel()
+  @slot onSetup: connect(self:child('remove'), 'onClick', function() sendRemoveInvitation({name = self.playerName, uid = self.uid}) end)
+
+DuelOptionLabel < Label
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: parent.left
+  font-size: 0.9em
+
+DuelOptionPanel < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+DuelMemberLabel < RemoveableTextListLabel
+  @slotRet onDoubleClick: joinDuel()
+  @slot onSetup: connect(self:child('remove'), 'onClick', function() sendRemoveMember({uid = self.uid}) end)
+
+DuelWindow < MainWindow
+  size: 580sp 560sp
+  visible: false
+  @field onFocusBlurGameMap: false
+  @slot onEscape: toggle()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Duel')
+
+  WindowBody
+    id: windowBody
+
+    ScrollablePanel
+      id: overviewPanel
+      size: 180sp 250sp
+      visible: false
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 2sp
+      border-width: 1sp
+      border-color: #1d222b
+      background-color: #222833
+      padding: 1sp
+      vertical-scrollbar: overviewPanelScrollBar
+
+    VerticalScrollBar
+      id: overviewPanelScrollBar
+      anchors.top: overviewPanel.top
+      anchors.bottom: overviewPanel.bottom
+      anchors.left: overviewPanel.right
+      step: 50
+      pixels-scroll: true
+      visible: false
+
+    Panel
+      id: receivedInvitations
+      anchors.fill: overviewPanel
+
+      Label
+        !text: tr('Duel invitations') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+
+      TextList.bordered-panel
+        id: receivedInvitationsList
+        margin-top: 2sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+    Panel
+      id: sentInvitations
+      anchors.fill: overviewPanel
+      visible: false
+
+      Label
+        !text: tr('My duel invitations') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+
+      TextList.bordered-panel
+        id: sentInvitationsList
+        margin-top: 2sp
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+    Panel.bordered-panel
+      id: teamControls
+      size: 180sp 140sp
+      anchors.left: parent.left
+      anchors.top: overviewPanel.bottom
+      padding: 1sp
+      margin-top: 2sp
+
+      Panel
+        id: invitationsOwnerControls
+        anchors.fill: parent
+        padding: 2sp
+        padding-top: 5sp
+        visible: false
+
+        TextEdit
+          id: inviteName
+          height: 1.8em
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.top: parent.top
+          !placeholder: tr('Name') .. '...'
+          text-padding: 5sp
+          margin: 4sp 4sp 0 4sp
+          @slot onTextChange: onInviteNameChange()
+
+        BlueSmallButton
+          !text: tr('Invite')
+          anchors.top: prev.bottom
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-top: 8sp
+          @slot onClick: |
+            local name = self:getParent():getChildById('inviteName')
+            addInvitation(name:getText())
+            name:setText('')
+
+      BlueSmallButton
+        id: joinTeam
+        !text: tr('Join Duel')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-bottom: 8sp
+        @slot onClick: joinDuel()
+
+      BlueSmallButton
+        id: leaveTeam
+        visible: false
+        !text: tr('Leave Team')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-bottom: 8sp
+        @slot onClick: sendLeaveTeam()
+
+    Panel
+      id: teamHolder
+      height: 125sp
+      margin-top: 1sp
+      margin-left: 10sp
+      anchors.left: teamControls.right
+      anchors.right: parent.right
+      anchors.top: parent.top
+
+      Panel
+        id: firstTeam
+        anchors.fill: parent
+        anchors.right: next.left
+        margin-right: 5sp
+
+        Label
+          !text: tr('First Team') .. ':'
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+        TextList.bordered-panel
+          id: firstTeamPlayers
+          margin-top: 2sp
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          vertical-scrollbar: firstTeamScrollBar
+
+        VerticalScrollBar
+          id: firstTeamScrollBar
+          anchors.top: firstTeamPlayers.top
+          anchors.bottom: firstTeamPlayers.bottom
+          anchors.left: firstTeamPlayers.right
+          step: 50
+          pixels-scroll: true
+          visible: false
+
+      Panel
+        id: changeTeamArrows
+        width: 20sp
+        visible: false
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        padding-top: 20sp
+
+        IconButton
+          id: opponentTeam
+          size: 18sp 18sp
+          anchors.bottom: parent.verticalCenter
+          anchors.left: parent.left
+          margin-bottom: 10sp
+          icon-source: @FontAwesome-flat-18sp-xf0da
+          @slot onClick: changeMemberTeam(2)
+
+        IconButton
+          id: partnerTeam
+          size: 18sp 18sp
+          anchors.top: parent.verticalCenter
+          anchors.left: parent.left
+          margin-top: 10sp
+          icon-source: @FontAwesome-flat-18sp-xf0d9
+          @slot onClick: changeMemberTeam(1)
+
+      Panel
+        id: secondTeam
+        anchors.fill: parent
+        anchors.left: prev.right
+        margin-left: 5sp
+
+        Label
+          !text: tr('Second Team') .. ':'
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+        TextList.bordered-panel
+          id: secondTeamPlayers
+          margin-top: 2sp
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          vertical-scrollbar: secondTeamScrollBar
+
+        VerticalScrollBar
+          id: secondTeamScrollBar
+          anchors.top: secondTeamPlayers.top
+          anchors.bottom: secondTeamPlayers.bottom
+          anchors.left: secondTeamPlayers.right
+          step: 50
+          pixels-scroll: true
+          visible: false
+
+    Label
+      !text: tr('Duel Options') .. ':'
+      anchors.top: teamHolder.bottom
+      anchors.left: teamHolder.left
+      margin-top: 5sp
+
+    Panel.bordered-panel
+      id: duelOptions
+      enabled: false
+      anchors.left: teamHolder.left
+      anchors.right: teamHolder.right
+      anchors.top: prev.bottom
+      anchors.bottom: teamControls.bottom
+      padding: 5sp
+      margin-top: 1sp
+      layout: verticalBox
+        align: top
+        spacing: 5sp
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Duel Mode') .. ':'
+
+        ComboBox
+          id: modes
+          height: 1.8em
+          anchors.left: prev.right
+          anchors.right: parent.right
+          anchors.verticalCenter: prev.verticalCenter
+          text-padding-left: 10sp
+          margin-left: 5sp
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Number of Pokémon') .. ':'
+
+        PokeballsPanel
+          anchors.left: prev.right
+          anchors.verticalCenter: prev.verticalCenter
+          anchors.right: parent.right
+          margin-left: 10sp
+          layout: flow
+            align: topLeft
+          Pokeball
+            !on: true
+          @repeat 5 Pokeball
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Freeze Time') .. ' (s):'
+
+        HorizontalSlider
+          id: freezeTime
+          width: 115sp
+          anchors.top: parent.top
+          anchors.left: prev.right
+          anchors.right: parent.right
+          margin-left: 10sp
+          margin-top: 2sp
+          show-value: %ds
+          value: 5
+          minimum: 0
+          maximum: 10
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Enable Clan Bonus') .. ':'
+
+        CheckBox
+          id: clanBonus
+          anchors.left: prev.right
+          anchors.verticalCenter: prev.verticalCenter
+          margin-left: 10sp
+          text-horizontal-auto-resize: false
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Bet (dollars)') .. ':'
+
+        TextEdit
+          id: betValue
+          height: 1.8em
+          text: 0
+          anchors.top: parent.top
+          anchors.left: prev.right
+          anchors.right: parent.right
+          text-padding: 5sp
+          margin-right: 5sp
+          margin-left: 5sp
+
+      DuelOptionPanel
+        DuelOptionLabel
+          !text: tr('Level Cap') .. ':'
+
+        TextEdit
+          id: levelCap
+          height: 1.8em
+          anchors.top: parent.top
+          anchors.left: prev.right
+          anchors.right: parent.right
+          text-padding: 5sp
+          margin-right: 5sp
+          margin-left: 5sp
+
+    BlueSmallButton
+      id: createDuel
+      !text: tr('Create Duel')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      @slot onClick: openCreateDuelWindow()
+
+    SmallButton
+      id: leaveDuel
+      visible: false
+      !text: tr('Disband')
+      anchors.bottom: parent.bottom
+      anchors.right: prev.right
+      @slot onClick: sendLeaveDuel()
+
+    BlueSmallButton
+      id: startDuel
+      visible: false
+      !text: tr('Start')
+      anchors.bottom: parent.bottom
+      anchors.right: prev.left
+      margin-right: 6sp
+      @slot onClick: sendStartDuel()

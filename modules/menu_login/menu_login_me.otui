@@ -1,0 +1,289 @@
+LoginBlueButton < SquareButtonME
+  width: 198sp
+  anchors.right: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  margin-right: 10sp
+
+LoginRedButton < RedSquareButtonME
+  width: 198sp
+  anchors.left: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  margin-left: 10sp
+
+MenuLoginME < Panel.sound-transition-01-on-out
+  id: menu_login
+  anchors.fill: parent
+  opacity: 0
+  @slot onOnState: function(self, on) modules.loading.toggleLogo(on) end
+
+  $on:
+    opacity: 1
+  @transition opacity: 0.7s cubic ease-out
+
+  OptionButtonME
+    id: options
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 30sp
+    icon-source: @FontAwesome-flat-2em-xf013
+    @slot onClick: modules.menu_options.toggle()
+
+  OptionButtonME
+    id: news
+    anchors.top: prev.bottom
+    anchors.right: prev.right
+    icon-source: @FontAwesome-flat-2em-xf658
+    margin-top: 20sp
+    @slot onClick: modules.menu_news.showPanel()
+
+  ResizableLabel
+    id: testServerLabel
+    !text: tr('Test Server')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5%
+    color: green
+    font-size: 1.5em
+    font-style: bold
+    visible: false
+
+  Panel.sound-transition-01-on-out
+    id: body
+    width: 440sp
+    anchors.centerIn: parent
+    margin-top: 50sp
+    on: true
+    opacity: 0
+    layout: verticalBox
+      fit-children: true
+    $on:
+      opacity: 1
+    $on-in:
+      @transition opacity: 0.3s,0.5s cubic ease-out
+    $on-out:
+      @transition opacity: 0.5s cubic ease-out
+
+    PasswordEditME
+      id: account
+      !placeholder: tr('Email')
+      $!checked:
+        text-hidden: false
+      @forward-state checked
+
+      ToggleHandButton
+        width: 80sp
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        icon-align: center
+        icon-offset-x: 5sp
+        icon-source: @FontAwesome-flat-22sp-xf007
+
+        $checked:
+          icon-source: @FontAwesome-flat-22sp-xf506
+        @slot onClick: _toggleHideAccount(self)
+
+    PasswordEditME
+      id: password
+      !placeholder: tr('Password')
+      margin-top: 20sp
+      $checked:
+        text-hidden: false
+      @forward-state checked
+
+      ToggleHandButton
+        width: 80sp
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        icon-align: center
+        icon-offset-x: 5sp
+        icon-source: @FontAwesome-flat-24sp-xf070
+
+        $checked:
+          icon-source: @FontAwesome-flat-24sp-xf06e
+        @slot onClick: _toggleHidePassword(self)
+
+    CheckBoxME
+      id: remember
+      !text: tr('Remember me')
+      margin-top: 35sp
+
+    Panel
+      height: 57sp
+      margin-top: 25sp
+
+      LoginBlueButton
+        id: loginButton
+        !text: tr('Sign In')
+        @slot onClick: login()
+
+        $checked:
+          image-color: alpha
+          !text: ''
+        $checked-in:
+          @transition image-color: 1ms
+        $checked-out:
+          @transition image-color: 1ms
+        @forward-state checked
+
+        UIParticles
+          id: loading
+          size: 32sp 32sp
+          anchors.centerIn: parent
+          effect: spiral_loading_effect
+          effect-aspect-ratio: keep-by-expanding
+          opacity: 0
+
+          $checked:
+            opacity: 1
+
+      LoginRedButton
+        id: createOrRecover
+        !text: tr('Register')
+        @slot onClick: createAccount()
+
+    LabelHtml
+      id: recoverLabel
+      height: 2em
+      phantom: false
+      margin-top: 25sp
+      !markdown: string.format('<center>%s <a href="">%s!</a></center>', tr('Forgot your account?'), tr('Recover'))
+      @slot onElementClick: |
+        g_sounds.asyncPlaySoundEffectEx('ui/click_01', g_sounds.getInterfaceVolume())
+        lostAccount()
+        return true
+
+  UIWidget.phantom.sound-transition-01-checked-out
+    id: lostAccount
+    anchors.top: body.top
+    anchors.left: body.left
+    anchors.right: body.right
+    opacity: 1
+    layout: verticalBox
+      fit-children: true
+
+    $!checked:
+      opacity: 0
+    $checked-in:
+      @transition opacity: 0.3s,0.5s cubic ease-out
+    $checked-out:
+      @transition opacity: 0.5s cubic ease-out
+
+    LineEditValidableME
+      id: lostAccountEdit
+      !placeholder: tr('Email or Account')
+      height: 57sp
+
+    ValidationLabelME
+      margin-top: 5sp
+
+    UIWidget.phantom
+      height: 57sp
+      margin-top: 15sp
+
+      LoginBlueButton
+        id: recoverButton
+        !text: tr('Recover')
+        @slot onClick: submitLostAccount()
+
+      LoginRedButton
+        id: cancelButton
+        !text: tr('Cancel')
+        @slot onClick: _hideLostAccount()
+
+  UIWidget.phantom.sound-transition-01-checked-out
+    id: createAccount
+    anchors.top: body.top
+    anchors.left: body.left
+    anchors.right: body.right
+    opacity: 1
+    layout: verticalBox
+      fit-children: true
+
+    $!checked:
+      opacity: 0
+    $checked-in:
+      @transition opacity: 0.3s,0.5s cubic ease-out
+    $checked-out:
+      @transition opacity: 0.5s cubic ease-out
+
+    LineEditValidableME
+      id: email
+      !placeholder: tr('Email')
+      height: 57sp
+      @field validator: function(self, text) return valua:new().type('string').not_empty().email()(text) end
+
+    ValidationLabelME
+      margin-top: 5sp
+
+    LineEditValidableME
+      id: password
+      !placeholder: tr('Password')
+      height: 57sp
+      margin-top: 10sp
+      text-hidden: true
+      @field validator: |
+        function(self, text)
+          return valua:new().type('string')
+            .not_empty()
+            .not_weak_password()
+            .match("^[%w%p]+$", tr('cannot contain special characters'))
+            .len(6,20)(text)
+        end
+      @slot onTextEdit: self:getSiblingWidget('passwordConfirm'):checkValidations()
+
+    ValidationLabelME
+      margin-top: 5sp
+
+    LineEditValidableME
+      id: passwordConfirm
+      !placeholder: tr('Re-type password')
+      height: 57sp
+      margin-top: 10sp
+      text-hidden: true
+      @field validator: |
+        function(self, text)
+          if self:getSiblingWidget('password'):getText() ~= text then
+            return false, tr('is not the same as the password')
+          end
+          return true
+        end
+
+    ValidationLabelME
+      margin-top: 5sp
+
+    UIWidget.phantom
+      height: 3em
+      margin-top: 15sp
+
+      CheckBoxME
+        id: agree
+        size: 32sp 31sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        text-horizontal-auto-resize: false
+
+      LabelHtml
+        anchors.left: prev.right
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 15sp
+        focusable: false
+        phantom: false
+        page-vertical-auto-resize: true
+        !markdown: tr('I agree with the') .. ' <a href="https://support.pokexgames.com/#rules"> ' .. tr('Terms and Rules of PokeXGames') .. '</a>.'
+
+    UIWidget.phantom
+      height: 57sp
+      margin-top: 15sp
+
+      LoginBlueButton
+        id: createButton
+        !text: tr('Register')
+        @slot onClick: modules.menu_createaccount.createAccount()
+
+      LoginRedButton
+        id: cancelButton
+        !text: tr('Cancel')
+        @slot onClick: _hideCreateAccount()

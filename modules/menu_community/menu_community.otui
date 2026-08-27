@@ -1,0 +1,45 @@
+CommunityButton < TabButton
+  height: 100%
+
+MenuCommunity < TransitionableMenu.sound-transition-01-on-out
+  id: menu_community
+  anchors.top: menu_navbar.bottom
+
+  TabBar
+    id: navPanel
+    height: 10%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    background-color: #000a
+    content-widget: navContent
+    layout: horizontalBox
+      align: left
+      spacing: 25sp
+
+    CommunityButton
+      id: highscores
+      !text: tr('Highscores')
+      margin-left: 8.5%
+    CommunityButton
+      id: pokemons
+      !text: tr('Pokémon')
+    CommunityButton
+      id: worlds
+      !text: tr('Worlds')
+    CommunityButton
+      id: characters
+      !text: tr('Characters')
+
+  Panel
+    id: filtersPanel
+    anchors.top: navPanel.top
+    anchors.left: navPanel.horizontalCenter
+    anchors.right: navPanel.right
+    anchors.bottom: navPanel.bottom
+    focusable: false
+
+  Panel
+    id: navContent
+    anchors.fill: parent
+    anchors.top: navPanel.bottom

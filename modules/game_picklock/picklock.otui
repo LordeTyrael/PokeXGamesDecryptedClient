@@ -1,0 +1,42 @@
+PicklockSpace < UIWidget
+  size: 285sp 57sp
+  anchors.top: picklock.bottom
+  anchors.horizontalCenter: picklock.horizontalCenter
+  margin-top: 10sp
+  focusable: false
+  phantom: true
+  image-source: img/space
+  visible: false
+
+
+PickLockWindow < UIWindow
+  id: picklock
+  size: 300sp 258sp
+  anchors.centerIn: parent
+  padding-left: 82sp
+  padding-top: 29sp
+  focusable: true
+  phantom: false
+  image-source: img/lock_base_1
+  visible: false
+  @field onFocusBlurGameMap: true
+  @slot onEscape: sendCloseChest()
+
+  Panel
+    id: lock
+    size: 204sp 204sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    image-source: img/lock_1
+    rotation: 0
+
+  Panel
+    id: lockpick
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 246sp 22sp
+    image-source: img/lockpick
+    rotation: 0
+
+    $on:
+      image-source: img/lockpick_anim

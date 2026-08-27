@@ -1,0 +1,7 @@
+Module
+  name: game_poke_album
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [poke_album]
+  @onLoad: init()
+  @onUnload: terminate()

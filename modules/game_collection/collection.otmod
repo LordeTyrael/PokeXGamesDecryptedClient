@@ -1,0 +1,7 @@
+Module
+  name: game_collection
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ collection ]
+  @onLoad: init()
+  @onUnload: terminate()

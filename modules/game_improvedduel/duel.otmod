@@ -1,0 +1,7 @@
+Module
+  name: game_improvedduel
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ duel ]
+  @onLoad: init()
+  @onUnload: terminate()

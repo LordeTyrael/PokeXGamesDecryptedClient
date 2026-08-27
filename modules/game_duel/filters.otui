@@ -1,0 +1,114 @@
+FilterRow < Panel
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin: 10sp 5sp 0 5sp
+  layout: anchor
+    fit-vertical-children: true
+
+DuelPokemonSelectFilterWindow < UIWindow
+  id: pokemonSelectFilterWindow
+  anchors.fill: parent
+  background-color: #000a
+  draggable: false
+  visible: false
+  @slot onClick: closePokemonSelectListFilter(false)
+  @slot onEscape: closePokemonSelectListFilter(false)
+  @slotRet onEnter: closePokemonSelectListFilter(true)
+
+  FlatPanel
+    width: 400sp
+    anchors.centerIn: parent
+    padding-bottom: 30sp
+    phantom: false
+    layout: anchor
+      fit-vertical-children: true
+
+    Label.h4
+      id: title
+      !text: tr('Advanced Filters')
+      anchors.verticalCenter: closeButton.verticalCenter
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-left: 5sp
+      margin-right: 5sp
+      text-align: center
+      color: text-highlight-idle
+
+    FilterRow
+      id: heldRow
+      margin-top: 15sp
+
+      Label
+        id: heldFilterLabel
+        !text: tr('Hide Pokémon without Held Items')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: heldFilter.left
+        text-wrap: true
+        text-vertical-auto-resize: true
+
+      Switch
+        id: heldFilter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        margin-right: 15sp
+        @field defaultValue: false
+
+    FilterRow
+      id: levelRow
+
+      Label
+        id: levelFilterLabel
+        !text: tr('Minimum Pokémon level')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: levelFilter.left
+        text-wrap: true
+        text-vertical-auto-resize: true
+
+      SpinBox
+        id: levelFilter
+        width: 65sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        @slot onSetup: self:setMinimum(1) self:setMaximum(600)
+        @field defaultValue: 1
+
+    FilterRow
+      id: boostRow
+
+      Label
+        id: boostFilterLabel
+        !text: tr('Minimum Pokémon boost')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: boostFilter.left
+        text-wrap: true
+        text-vertical-auto-resize: true
+
+      SpinBox
+        id: boostFilter
+        width: 65sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        @slot onSetup: self:setMinimum(0) self:setMaximum(80)
+        @field defaultValue: 0
+
+    BlueSmallButton
+      id: confirm
+      !text: tr('Confirm')
+      anchors.top: prev.bottom
+      anchors.right: parent.horizontalCenter
+      margin-top: 15sp
+      margin-right: 5sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEnter')
+
+    SmallButton
+      id: cancel
+      !text: tr('Cancel')
+      anchors.top: confirm.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 5sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEscape')

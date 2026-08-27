@@ -1,0 +1,173 @@
+ClanElement < PokemonElement
+  size: 30sp 30sp
+  image-size: 30sp 30sp
+  focusable: false
+
+PokemonResetWidget < Panel
+  auto-resize-ratio: 1
+
+  ImageFixed
+    id: pokeImage
+    size: 90% 90%
+    anchors.centerIn: parent
+    maximum-size: 150sp 150sp
+    image-aspect-ratio: keep
+
+ClanWidget < HandButton
+  size: 70sp 70sp
+  image-size: 44sp 44sp
+  image-color: pallet-disabled
+  focusable: true
+  @slot onClick: changeClan(self.config)
+
+  $hover:
+    image-color: pallet-hover
+  $focus:
+    image-color: pallet-hover
+    image-size: 64sp 64sp
+  @transition image-size: 300ms cubic ease-out
+
+ResetClanWindow < Panel
+  anchors.fill: parent
+  padding: 0 50sp 0sp 50sp
+  visible: false
+  @slot onVisibilityChange: function(self, visible) onResetVisibilityChange(visible) end
+
+  ScrollableFlatPanel
+    id: leftPanel
+    width: 350sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-top: 20sp
+    margin-bottom: 50sp
+    padding: 90sp 30sp 90sp 30sp
+    vertical-scrollbar: clansPanelScroll
+    layout: flow
+      align: top
+      spacing: 50sp 50sp
+
+  VerticalScrollBar
+    id: clansPanelScroll
+    anchors.top: leftPanel.top
+    anchors.right: leftPanel.right
+    anchors.bottom: leftPanel.bottom
+    margin: 80sp 30sp 80sp 0
+    step: 50sp
+
+  FlatPanel
+    id: rightPanel
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    anchors.left: leftPanel.right
+    margin: 20sp 50sp 50sp 50sp
+    @forward-state changed
+
+    ResizableLabel
+      id: clanName
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      font-size: 2.3em
+      font-style: bold
+      opacity: 1
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+
+    Panel
+      id: clanElements
+      height: 30sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 10sp
+      opacity: 1
+      layout: horizontalBox
+        spacing: 10sp
+        fit-children: true
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+
+    Label
+      id: description
+      anchors.top: clanElements.bottom
+      anchors.bottom: parent.verticalGrid-17/30
+      anchors.left: parent.horizontalGrid-5/20
+      anchors.right: parent.horizontalGrid-15/20
+      margin: 8sp 20sp 0 20sp
+      font-size: 1.2em
+      font-auto-resize: true
+      text-align: center
+      text-wrap: true
+      opacity: 1
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+
+    ResizableLabel
+      id: featuredLabel
+      !text: tr('Featured Pokémon')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 10sp
+      font-size: 1.7em
+      opacity: 1
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+
+    Panel
+      id: featuredPanel
+      anchors.top: featuredLabel.bottom
+      anchors.bottom: next.top
+      anchors.left: description.left
+      anchors.right: description.right
+      margin-top: 5sp
+      margin-bottom: 10sp
+      opacity: 1
+      layout: horizontalBox
+        spacing: 20sp
+        align: center
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+      @repeat 3 PokemonResetWidget
+
+    BlueButton
+      @bind self: e_resetButton
+      id: changeClanButton
+      !text: tr('Select')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 10sp
+      opacity: 1
+      @slot onClick: resetClan()
+
+      $changed:
+        opacity: 1e-12
+      @transition opacity: 400ms cubic
+
+  ImageFixed
+    id: leftImage
+    size: 25% 98%
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: rightPanel.horizontalGrid-2/20
+    anchors.verticalCenter: rightPanel.verticalCenter
+    margin-bottom: -20sp
+    image-aspect-ratio: keep
+
+  ImageFixed
+    id: rightImage
+    size: 25% 98%
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: rightPanel.horizontalGrid-18/20
+    anchors.verticalCenter: rightPanel.verticalCenter
+    margin-bottom: -20sp
+    image-aspect-ratio: keep

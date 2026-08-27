@@ -1,0 +1,63 @@
+ChannelListLabel < Label
+  background-color: alpha
+  text-offset: 2sp 0sp
+  focusable: true
+  text-vertical-auto-resize: true
+
+  $focus:
+    background-color: #ffffff22
+    color: #ffffff
+
+ChannelsWindow < MainWindowHeadless
+  id: channelsWindow
+  !text: tr('Channels')
+  size: 300sp 350sp
+
+  TextList
+    id: channelList
+    height: 200sp
+    vertical-scrollbar: channelsScrollBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: openPrivateChannelWith.top
+    margin-bottom: 10sp
+    margin-right: 10sp
+    padding: 1sp
+    focusable: false
+    auto-focus: first
+
+  VisibleVerticalScrollBar
+    id: channelsScrollBar
+    anchors.top: channelList.top
+    anchors.bottom: channelList.bottom
+    anchors.right: parent.right
+    step: 14sp
+    pixels-scroll: true
+
+  TextEdit
+    id: openPrivateChannelWith
+    height: 30sp
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 10sp
+    text-align: left
+    text-padding: 0 5sp 0 5sp
+    !placeholder: tr('Private message channel with...')
+    multiline: false
+
+  BlueSmallButton
+    id: buttonOpen
+    !text: tr('Open')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

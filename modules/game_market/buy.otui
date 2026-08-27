@@ -1,0 +1,95 @@
+BuyPanel < TabBarPanel
+  id: buy
+  anchors.fill: parent
+  padding-top: 10sp
+  phantom: false
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: buyNow.top
+    margin-bottom: 5sp
+
+    Label
+      !text: tr('Category')
+      anchors.left: parent.left
+      anchors.top: parent.top
+      margin-top: 10sp
+
+    ComboBox
+      id: categories
+      width: 165sp
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 10sp
+      text-padding-left: 10sp
+      @slot onOptionEdit: |
+        self:backwardsGetWidgetById('search'):clearText()
+        setPriceSort()
+        requestBuyOffers(1)
+
+    SearchEdit
+      id: search
+      width: 260sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 12sp
+
+    MarketLegacyTable
+      id: buyingTable
+      anchors.top: search.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 5sp
+      margin-right: 10sp
+      table-data: buyingTableData
+      @slot onSelectionChange: onBuyTableSelectionChange()
+
+    LegacyTableData
+      id: buyingTableData
+      anchors.fill: buyingTable
+      vertical-scrollbar: buyingTableScrollBar
+      layout: verticalBox
+        align: topLeft
+
+    VerticalScrollBar
+      id: buyingTableScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      step: 28sp
+      pixels-scroll: true
+
+    Panel
+      id: loader
+      size: 64sp 64sp
+      anchors.centerIn: parent
+      image-source: images/loader
+
+  PageNavPanel
+    id: pageNavPanel
+    anchors.verticalCenter: next.verticalCenter
+    anchors.left: parent.left
+    margin-left: 10sp
+    layout: anchor
+      fit-horizontal-children: true
+    @field onNavCallback: function(...) changeBuyPage(...) end
+
+  BlueButton
+    id: buyNow
+    !text: tr('Buy Now')
+    enabled: false
+    anchors.right: next.left
+    anchors.bottom: next.bottom
+    margin-right: 10sp
+    @slot onClick: buyNow()
+
+  BlueButton
+    id: makeOffer
+    !text: tr('Make Offer')
+    enabled: false
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @slot onClick: makeBuyOffer()

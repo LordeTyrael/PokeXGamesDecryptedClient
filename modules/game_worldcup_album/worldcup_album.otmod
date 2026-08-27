@@ -1,0 +1,7 @@
+Module
+  name: game_worldcup_album
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ worldcup_album ]
+  @onLoad: init()
+  @onUnload: terminate()

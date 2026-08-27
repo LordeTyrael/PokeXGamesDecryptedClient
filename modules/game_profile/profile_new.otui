@@ -1,0 +1,428 @@
+NewProfileLabel < Label
+  font-style: rounded
+  font-size: 1em
+  font-auto-resize: true
+  text-align: center
+
+ProgressWidget < UIWidget
+  size: 108sp 40sp
+
+  ImageFixed
+    id: progressBackground
+    size: 84sp 34sp
+    anchors.verticalCenter: next.verticalCenter
+    anchors.left: next.horizontalCenter
+    image-source: images/fadeProgress
+
+  ImageFixed
+    id: progressImage
+    size: 45sp 45sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-size: 45sp 45sp
+
+  NewProfileLabel
+    id: progressNameLabel
+    anchors.top: progressBackground.top
+    anchors.bottom: progressBackground.verticalCenter
+    anchors.left: progressImage.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    font-size: 0.6em
+    font-style: rounded
+    text-align: left
+    color: text-light-idle
+
+  NewProfileLabel
+    id: progressValueLabel
+    anchors.top: progressNameLabel.bottom
+    anchors.bottom: progressBackground.bottom
+    anchors.left: progressNameLabel.left
+    anchors.right: parent.right
+    font-size: 1em
+    font-auto-resize: false
+    text-align: left
+
+SmallProgressWidget < UIWidget
+  size: 140sp 40sp
+
+  ImageFixed
+    id: progressBackground
+    size: 69sp 35sp
+    anchors.verticalCenter: next.verticalCenter
+    anchors.left: next.horizontalCenter
+    image-source: images/fadeProgress
+
+  ImageFixed
+    id: progressImage
+    size: 40sp 40sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-size: 40sp 40sp
+
+  NewProfileLabel
+    id: progressNameLabel
+    anchors.top: progressBackground.top
+    anchors.bottom: progressBackground.verticalCenter
+    anchors.left: progressImage.right
+    anchors.right: parent.right
+    margin-bottom: 2sp
+    margin-left: 5sp
+    font-size: 0.6em
+    font-style: rounded
+    text-align: left
+    color: text-light-idle
+
+  NewProfileLabel
+    id: progressValueLabel
+    anchors.top: progressNameLabel.bottom
+    anchors.left: progressNameLabel.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    font-size: 0.7em
+    font-auto-resize: false
+    text-align: left
+
+ProfileItemWidget < UIWidget.hover-hand.sound-click-01
+  size: 40sp 40sp
+  image-source: images/item
+  icon-source:
+  @slot onClick: onClickCollectionItem(self)
+  @custom-state isOnMainProfile false
+  @forward-state hover
+  @forward-state isOnMainProfile
+
+  $changed:
+    icon-source: @FontAwesome-flat-20sp-xf656
+  $hover isOnMainProfile:
+    icon-source: @FontAwesome-flat-20sp-xf363
+  $hover !isOnMainProfile !changed:
+    image-source: images/item_hover
+  $disabled:
+    opacity: 0.5
+
+  UIItem.phantom
+    id: collectionItem
+    size: 32sp 32sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    virtual: true
+    focusable: false
+    visible: true
+    @custom-state isOnMainProfile
+
+    $hover isOnMainProfile:
+      visible: false
+
+AchievementWidget < UIWidget
+  size: 350sp 40sp
+
+  UIWidget
+    id: icon
+    size: 40sp 40sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-size: 35sp 35sp
+
+  ResizableLabel
+    id: title
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: icon.right
+    anchors.right: parent.right
+    margin-left: 5sp
+    margin-right: 5sp
+    text-align: left
+    text-auto-resize: true
+    font-size: 1.1em
+    font-style: italic
+
+ProfileImagePanel < Panel
+  size: 615sp 256sp
+  phantom: true
+
+  ImageFixed
+    id: backgroundImage
+    anchors.fill: parent
+    image-size: 615sp 240sp
+    image-aspect-ratio: keep
+    margin-top: 16sp
+
+  ImageFixed
+    id: defaultImage
+    anchors.fill: parent
+    image-source: images/onTopProfileBG
+
+  UIWidget
+    id: playerInfo
+    size: 615sp 54sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-bottom: 20sp
+    image-source: images/fadeProfileName
+
+    UIWidget
+      id: clanIcon
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      icon-size: 32sp 32sp
+
+    UIWidget
+      id: inactiveClanIcon
+      size: 18sp 18sp
+      !tooltip: tr('Inactive clan')
+      anchors.top: clanIcon.bottom
+      anchors.horizontalCenter: clanIcon.horizontalCenter
+      margin-top: 2sp
+      icon-size: 18sp 18sp
+
+    ResizableLabel
+      id: name
+      anchors.top: parent.top
+      anchors.bottom: parent.verticalCenter
+      anchors.left: clanIcon.right
+      margin-left: 5sp
+      text-align: left
+      text-auto-resize: true
+      font-size: 1.3em
+      font-style: bold
+
+    ResizableLabel
+      id: server
+      anchors.top: name.bottom
+      anchors.left: name.left
+      margin-top: 2sp
+      text-align: left
+      text-auto-resize: true
+      font-size: 0.9em
+      font-style: light
+
+  ImageFixed
+    id: avatarImage
+    size: 512sp 256sp
+    image-size: 512sp 256sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    image-aspect-ratio: keep
+
+  AchievementWidget
+    id: titleWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+ProfilePanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  ProfileImagePanel
+    id: profileImagePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+    IconButton
+      @bind self: e_editProfileIcon
+      id: editProfile
+      size: 40sp 40sp
+      !tooltip: tr('Edit profile')
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5sp
+      icon-source: @FontAwesome-light-24sp-xf4ff
+      @slot onClick: toggleEditProfile()
+
+      $on:
+        icon-color: pallet-disabled
+
+    IconButton
+      @bind self: e_privateProfileIcon
+      id: privateProfileIcon
+      size: 40sp 40sp
+      !tooltip: tr('Private profile')
+      anchors.verticalCenter: editProfile.verticalCenter
+      anchors.right: editProfile.left
+      margin-right: 5sp
+      icon-source: @FontAwesome-light-28sp-xf2bd
+      @slot onClick: privateToggle()
+
+      $on:
+        icon-color: pallet-disabled
+
+    IconButton
+      @bind self: e_switchClanIcon
+      id: switchClanIcon
+      size: 40sp 40sp
+      !tooltip: tr('Switch clan')
+      anchors.verticalCenter: privateProfileIcon.verticalCenter
+      anchors.right: privateProfileIcon.left
+      margin-right: 5sp
+      icon-source: @FontAwesome-light-24sp-xf074
+      visible: false
+      @slot onClick: switchActiveClan()
+
+      $on:
+        icon-color: pallet-disabled
+
+  Panel
+    id: profileInfo
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+    Panel
+      id: progressPanel
+      size: 350sp 70sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 15sp
+
+      NewProfileLabel
+        id: progressLabel
+        !text: tr('Progress')
+        anchors.top: parent.top
+        anchors.bottom: parent.verticalCenter
+        anchors.left: parent.left
+        margin-bottom: 8sp
+        margin-left: 10sp
+        font-style: rounded
+        font-auto-resize: false
+        text-auto-resize: true
+        color: text-light-idle
+
+      Panel
+        @bind self: e_mainProgressPanel
+        id: progressIcons
+        anchors.top: progressLabel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 5sp
+        margin-left: 20sp
+        layout: horizontalBox
+          align: left
+          spacing: 2sp
+
+    Panel
+      id: itemsPanel
+      height: 75sp
+      anchors.top: progressPanel.top
+      anchors.left: progressPanel.right
+      anchors.right: parent.right
+      margin-left: 10sp
+
+      NewProfileLabel
+        id: itemsLabel
+        !text: tr('Collection')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font-style: rounded
+        color: text-light-idle
+
+      Panel
+        @bind self: e_mainItemsPanel
+        id: itemImages
+        anchors.top: itemsLabel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 5sp
+        margin-left: 10sp
+        layout: flow
+          align: left
+
+        @repeat 6 ProfileItemWidget
+
+    Panel
+      id: infoPanel
+      height: 105sp
+      anchors.top: progressPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+
+      NewProfileLabel
+        id: progressLabel
+        !text: tr('General Information')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 10sp
+        font-style: rounded
+        color: text-light-idle
+
+      ScrollablePanel
+        @bind self: e_smallProgressPanel
+        id: infoIcons
+        anchors.top: smallProgressScrollBar.top
+        anchors.left: parent.left
+        anchors.right: smallProgressScrollBar.left
+        anchors.bottom: smallProgressScrollBar.bottom
+        vertical-scrollbar: smallProgressScrollBar
+        margin-left: 20sp
+        layout: flow
+          align: topLeft
+          spacing: 5sp 0sp
+
+      VerticalScrollBar
+        id: smallProgressScrollBar
+        @bind self: e_locationsTabContentScrollBar
+        anchors.top: progressLabel.bottom
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 10sp
+        step: 80sp
+
+    Panel
+      id: badgesPanel
+      size: 385sp 65sp
+      anchors.top: infoPanel.bottom
+      anchors.left: infoPanel.left
+      margin-top: 10sp
+
+      NewProfileLabel
+        id: badgesLabel
+        !text: tr('Badges')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 10sp
+        font-style: rounded
+        font-auto-resize: false
+        text-auto-resize: true
+        color: text-light-idle
+        @field baseText: tr('%s Badges')
+
+      IconButton
+        id: prevArrow
+        width: 15sp
+        anchors.top: badgesLabel.bottom
+        anchors.left: parent.left
+        margin-top: 10sp
+        margin-left: 10sp
+        icon-source: @FontAwesome-flat-15sp-xf104
+        icon-align: center
+        @slot onClick: changeBadges(-1)
+
+      IconButton
+        id: nextArrow
+        width: 15sp
+        anchors.verticalCenter: prevArrow.verticalCenter
+        anchors.right: parent.right
+        icon-source: @FontAwesome-flat-15sp-xf105
+        icon-align: center
+        @slot onClick: changeBadges(1)
+
+      PlayerBadges
+        id: badges
+        anchors.verticalCenter: prevArrow.verticalCenter
+        anchors.left: prevArrow.right
+        anchors.right: nextArrow.left
+        margin-left: 5sp
+        margin-right: 5sp
+
+    SearchEdit
+      @bind self: e_searchEdit
+      id: searchEdit
+      !placeholder: tr('Search Player') .. '...'
+      anchors.bottom: badgesPanel.bottom
+      anchors.left: badgesPanel.right
+      anchors.right: parent.right
+      margin-left: 10sp

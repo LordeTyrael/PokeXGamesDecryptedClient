@@ -1,0 +1,119 @@
+BattleIconButton < IconButton
+  *!mobile size: 24sp 24sp
+  *mobile size: 32sp 32sp
+
+BattleWindow < MDIWindow
+  id: battleWindow
+  height: 166sp
+  savable: true
+
+  MDIWindowHeader
+    !text: tr('Battle')
+    icon-source: /assets/images_ui/game/topmenu/battle
+
+  MDIWindowBody
+    margin-right: -1sp
+    padding-bottom: 3sp
+
+    Panel
+      id: battleOptions
+      *!mobile height: 36sp
+      *mobile height: 40sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      padding: 6sp 12sp
+
+      $hidden:
+        height: 0
+
+      BattleIconButton
+        id: hidePlayers
+        anchors.top: parent.top
+        anchors.left: parent.left
+        icon-source: @FontAwesome-blackrounded-18sp-xf500
+        !tooltip: tr('Hide players')
+        @slot onClick: hidePlayers(not s_hidePlayers)
+
+        $on:
+          icon-color: pallet-disabled
+          !tooltip: tr('Show players')
+
+      BattleIconButton
+        id: hideNPCs
+        anchors.top: prev.top
+        anchors.left: prev.right
+        *!mobile margin-left: 12sp
+        *mobile margin-left: 17sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf4ad
+        !tooltip: tr('Hide NPCs')
+        @slot onClick: hideNPCs(not s_hideNPCs)
+
+        $on:
+          icon-color: pallet-disabled
+          !tooltip: tr('Show NPCs')
+
+      BattleIconButton
+        id: hideEnemies
+        anchors.top: prev.top
+        anchors.left: prev.right
+        *!mobile margin-left: 12sp
+        *mobile margin-left: 17sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf6e2
+        !tooltip: tr('Hide enemies')
+        @slot onClick: hideEnemies(not s_hideEnemies)
+
+        $on:
+          icon-color: pallet-disabled
+          !tooltip: tr('Show enemies')
+
+      BattleIconButton
+        id: hidePartyPokemon
+        anchors.top: prev.top
+        anchors.left: prev.right
+        margin-left: 12sp
+        icon-source: /assets/images_ui/pokeball_icon
+        icon-size: 18sp 18sp
+        !tooltip: tr('Hide party members\' Pokémon')
+        *mobile visible: false
+        @slot onClick: hidePartyPokemon(not s_hidePartyPokemon)
+
+        $hidden:
+          size: 0 0
+          margin-left: 0
+        $on:
+          icon-color: pallet-disabled
+          !tooltip: tr('Show party members\' Pokémon')
+
+      BattleIconButton
+        id: sort
+        anchors.top: prev.top
+        anchors.left: prev.right
+        *!mobile margin-left: 12sp
+        *mobile margin-left: 17sp
+        icon-source: @FontAwesome-blackrounded-18sp-xf0b0
+        !tooltip: tr('Preferences')
+        @slot onClick: showSortMenu()
+
+    ScrollablePanel
+      id: battlePanel
+      anchors.top: contentsScrollBar.top
+      anchors.left: parent.left
+      anchors.right: contentsScrollBar.left
+      anchors.bottom: contentsScrollBar.bottom
+      margin-right: 2sp
+      vertical-scrollbar: contentsScrollBar
+      layout: verticalBox
+        align: topLeft
+
+    VerticalScrollBar
+      id: contentsScrollBar
+      anchors.top: battleOptions.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin: 1sp 4sp 0sp 4sp
+      step: 28sp
+      pixels-scroll: true
+
+      $!on:
+        width: 0sp

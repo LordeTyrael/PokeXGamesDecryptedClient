@@ -1,0 +1,156 @@
+ProfileEdit < LabelEdit
+  phantom: true
+  focusable: false
+  max-length: 25
+  color: pallet-idle
+  text-padding-top: 7sp
+  $!on checked:
+    color: pallet-blue-idle
+  $on checked:
+    color: pallet-blue-hover
+  $on !checked:
+    color: pallet-hover
+  $focus:
+    color: pallet-hover
+
+ProfileIconButton < IconButton.hover-parent-on
+  size: 20sp 20sp
+  icon-color: pallet-idle
+
+  $hover:
+    icon-color: pallet-hover
+
+NightmareButton < ProfileIconButton
+  text: N
+  !tooltip: tr('Active on Nightmare World')
+  size: 20sp 20sp
+  font-family: Lato
+  font-size: 25sp
+  text-padding-top: 2sp
+  color: alpha
+
+  $checked:
+    color: #b976d5
+  $on checked:
+    color: #c791dd
+  $on !checked:
+    color: #d8b3e8
+  $hover !checked:
+    color: #b267D1
+  $hover checked:
+    color: #ce9fe1
+  @transition color: 0.2s cubic ease-out
+  @slot onClick: changeNightmareProfile(self:getParent():getIndex())
+
+ProfileButton < HandButton.hover-on
+  height: 34sp
+  focusable: true
+  draggable: true
+  border-width: 1
+  border-color: alpha
+  background-color: textlist-row-bg-hover
+
+  $!hover !on:
+    background-color: alpha
+  $dragging:
+    border-color: white
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.2s cubic ease-out
+  @field isProfile: true
+  @slot onClick: _onClickProfile(self)
+  @slot onFocusChange: function(...) _onProfileFocusChange(...) end
+
+  ProfileIconButton
+    id: renameButton
+    !tooltip: tr('Rename Profile')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf303
+    icon-color: alpha
+    $on !hover:
+      icon-color: pallet-idle
+    @slot onClick: beginRenameProfile(self:getParent())
+
+  ProfileIconButton
+    id: deleteButton
+    !tooltip: tr('Delete Profile')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf2ed
+    @slot onClick: deleteProfile(self:getParent())
+
+  NightmareButton
+    id: nightmareButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: prev.left
+    margin-right: 10sp
+    visible: true
+    $disabled:
+      visible: false
+
+  ProfileEdit
+    id: profileEdit
+    anchors.top: parent.top
+    anchors.left: renameButton.right
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    margin-right: 10sp
+
+ProfilesWindow < MainWindowHeadless
+  id: profilesWindow
+  !text: tr('Action Bar Profile Settings')
+  size: 350sp 330sp
+  visible: false
+  @slot onEnter: hideProfiles(true) return true
+  @slot onEscape: hideProfiles()
+
+  TextList
+    id: profileList
+    @bind self: e_profileList
+    !height: math.round(dpunittopixels('34sp')) * 4 + (math.round(dpunittopixels('2sp')) * 2)
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-right: 10sp
+    vertical-scrollbar: profileListScrollBar
+    border-width: 1
+    border-color: alpha
+    $checked:
+      border-color: #fff1
+    @transition border-color: 0.2s cubic ease-out
+    @slot onDrop: function() return true end
+
+  VisibleVerticalScrollBar
+    id: profileListScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 20sp
+    pixels-scroll: true
+
+  HandButton
+    id: addProfile
+    !text: '+ ' .. tr('Add Profile')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 28sp
+    text-auto-resize: true
+    font-size: 1.3em
+    @slot onClick: showAddProfileWindow()
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 8sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 8sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

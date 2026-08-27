@@ -1,0 +1,74 @@
+AvatarCell < Panel.hover-hand
+  size: 180sp 180sp
+  phantom: false
+  background-color: #222a
+  border-width: 2sp
+  border-color: #282828
+  color: white
+  icon-color: #aaa
+  icon-size: 176sp 176sp
+  font-size: 1.5em
+  font-style: rounded
+  text-padding-right: 5sp
+  text-align: topRight
+
+  $focus:
+    border-color: pallet-blue-focus
+    icon-color: white
+  $disabled:
+    color: pallet-red-idle
+    icon-color: #222
+  $hover !focus:
+    border-color: #555
+  @transition border-color: 250ms cubic ease-out
+
+AvatarChooser < HeadPanel.on-fade.sound-transition-01-on-out
+  id: avatar_chooser
+  size: 500sp 220sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin: 5% 10% 5% 10%
+  focusable: true
+  auto-focus: first
+
+  $!on:
+    focusable: false
+
+  ResizableLabel.h2
+    !text: tr('Change Comment')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2.5%
+    font-style: light
+
+  HorizontalSeparator
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-top: 15sp
+
+  LineEdit
+    id: commentEdit
+    !placeholder: tr('Write a comment') .. '...'
+    height: 48sp
+    anchors.top: prev.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 25sp
+    margin-left: 30sp
+    margin-right: 30sp
+    max-length: 140
+
+  BlueSmallButton
+    !text: tr('Confirm')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 15sp
+    margin-right: 10sp
+    @slot onClick: chooseComment()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 10sp
+    @slot onClick: closeAvatarChooser()

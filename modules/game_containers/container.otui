@@ -1,0 +1,33 @@
+ContainerWindow < MDIWindow
+  @field isContainer: true
+  @slot onSetup: |
+    self:setContentMinimumHeight(dpunittopixels('33sp'))
+    self:child('contentsScrollBar'):setMarginTop(0)
+
+  MDIWindowHeader
+    font-auto-resize: false
+    text-padding-left: 22sp
+
+    UIItem
+      id: containerItemWidget
+      virtual: true
+      size: 18sp 18sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2sp
+      phantom: true
+
+    IconButton
+      id: up
+      anchors.top: lock.top
+      anchors.right: lock.left
+      margin-right: 2sp
+      size: 16sp 16sp
+      icon-source: @FontAwesome-blackrounded-16sp-xf062
+
+  MDIWindowBody
+    margin-left: 4sp
+    clipping: true
+    layout: flow
+      align: topLeft

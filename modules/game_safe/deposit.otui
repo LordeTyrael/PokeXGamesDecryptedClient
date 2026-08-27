@@ -1,0 +1,104 @@
+DepositWindow < MainWindow
+  size: 500sp 320sp
+  visible: false
+  @slot onEscape: closeDepositWindow()
+
+  SmallWindowHeader
+    id: windowHeader
+    !text: tr('Deposit')
+
+  WindowBody
+    id: windowBody
+
+    Panel
+      height: 45sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.horizontalCenter
+      margin-top: 5sp
+      focusable: false
+
+      ResizableLabel.h5
+        id: playerMoney
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        color: text-highlight-idle
+
+      ItalicLabel
+        !text: tr('Your Money')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        text-auto-resize: true
+        font-size: 0.9em
+
+    Panel
+      height: 45sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.left: parent.horizontalCenter
+      margin-top: 5sp
+      focusable: false
+
+      ResizableLabel.h5
+        id: safeMoney
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+
+      ItalicLabel
+        !text: tr('Vault Balance')
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        text-auto-resize: true
+        font-size: 0.9em
+
+    TextEdit
+      id: money
+      @bind self: e_money
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.horizontalCenter
+      margin-top: 20sp
+      margin-right: 5sp
+      @slot onTextChange: function(...) onDepositTextChange(...) end
+
+    HorizontalSlider
+      id: moneyScroll
+      @bind self: e_moneyScroll
+      anchors.verticalCenter: prev.verticalCenter
+      anchors.left: prev.right
+      anchors.right: parent.right
+      padding-right: 0
+      margin-left: 20sp
+      margin-right: 0sp
+      @field onValueChangeCallback: function(self, value) e_money:setText(value) end
+
+    SquareButton
+      !text: tr('Deposit All')
+      anchors.left: parent.left
+      anchors.right: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-right: 5sp
+      @slot onClick: depositAll()
+
+    SquareButton
+      !text: tr('Deposit')
+      anchors.right: parent.right
+      anchors.left: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-left: 5sp
+      @slot onClick: deposit()
+
+    Panel
+      anchors.top: money.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: prev.top
+      focusable: false
+
+      LabelHtml
+        id: depositValue
+        @bind self: e_depositValue
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.left
+        anchors.right: parent.right
+        page-vertical-auto-resize: true

@@ -1,0 +1,73 @@
+Font
+  family: Lato
+  styles:
+    normal:
+      file: Lato/Lato-Regular.ttf
+    bold:
+      file: Lato/Lato-Bold.ttf
+      hinting: force-autohinter
+    italic:
+      file: Lato/Lato-Italic.ttf
+      hinting: force-autohinter
+    heavyitalic:
+      file: Lato/Lato-HeavyItalic.ttf
+      hinting: force-autohinter
+    mediumitalic:
+      file: Lato/Lato-MediumItalic.ttf
+      hinting: force-autohinter
+    lightitalic:
+      file: Lato/Lato-LightItalic.ttf
+      hinting: force-autohinter
+    italicrounded:
+      file: Lato/Lato-Italic.ttf
+      outline-width: 0.09
+      outline-color: #111
+      hinting: force-autohinter
+    gray:
+      file: Lato/Lato-Semibold.ttf
+    glowed:
+      file: Lato/Lato-Semibold.ttf
+      outline-width: 0.06
+      outline-color: #666
+    regularrounded:
+      file: Lato/Lato-Regular.ttf
+      glow-width: 0.02
+      glow-color: #0008
+    regularglowed:
+      file: Lato/Lato-Regular.ttf
+      glow-width: 0.02
+      glow-color: #fff8
+    baserounded:
+      file: Lato/Lato-Bold.ttf
+      outline-width: 0.09
+      outline-color: #111
+      characters-spacing:
+        - 4 0 1 11 11
+    rounded:
+      file: Lato/Lato-Bold.ttf
+      outline-width: 0.09
+      outline-color: #111
+      hinting: force-autohinter
+      characters-spacing:
+        - 0 1 0 14 15
+        - 4 0 1 12 12
+    whiterounded:
+      file: Lato/Lato-Bold.ttf
+      outline-width: 0.09
+      outline-color: #666
+      hinting: force-autohinter
+      characters-spacing:
+        - 0 1 0 14 15
+    light:
+      file: Lato/Lato-Light.ttf
+    lightrounded:
+      file: Lato/Lato-Light.ttf
+      outline-width: 0.02
+    lightglowed:
+      file: Lato/Lato-Light.ttf
+      outline-width: 0.02
+      outline-color: #fff8
+    thin:
+      file: Lato/Lato-Thin.ttf
+    flat:
+      file: Lato/Lato-Semibold.ttf

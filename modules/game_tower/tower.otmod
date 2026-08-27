@@ -1,0 +1,7 @@
+Module
+  name: game_tower
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [ tower ]
+  @onLoad: init()
+  @onUnload: terminate()

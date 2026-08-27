@@ -1,0 +1,256 @@
+Particle
+  name: p1
+  duration: 0.6
+  scale: 0.08
+  texture: textures/particle_loader2
+  blend-mode: add
+
+Particle
+  name: p2
+  duration: 0.8
+  scale: 0.7
+  texture: textures/particle_loader2
+  blend-mode: add
+
+Particle
+  name: d1
+  duration: 1
+  texture: textures/sparkle_blue
+  scale: 2
+  blend-mode: add
+  min-angular-velocity: 0
+  max-angular-velocity: 100
+  min-angle: 0
+  max-angle: 360
+
+Particle
+  name: d2
+  duration: 1
+  texture: textures/sparkle_blue
+  scale: 2
+  blend-mode: add
+  angular-velocity: 20
+  min-angle: 0
+  max-angle: 360
+
+Effect
+  name: loading_effect
+
+  System
+    incremental-time: true
+
+    RadialEmitter
+      position-radius: 0
+      burst-rate: 30
+      burst-count: 1
+      particle-type: p1
+      path-fixed-points: true
+      path-loop: true
+      path: 16
+        - 0.0 ; -1 0
+        - 0.5 ;  1 0
+        - 1.0 ; -1 0
+    SizeInterpolatorAffector
+      steps:
+        -0.0 ; 1 1
+        -0.5 ; 1 1
+        -1.0 ; 1 1
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000
+        -0.5 ; #fff
+        -1.0 ; #000
+
+Effect
+  name: spiral_loading_effect
+
+  System
+    incremental-time: true
+
+    RadialEmitter
+      position-radius: 0
+      burst-rate: 13
+      burst-count: 1
+      particle-type: p2
+      path-duration: 1
+      path-fixed-points: true
+      path-loop: true
+      path:
+        - 0.00000 ;  1.00000   0.00000
+        - 0.08333 ;  0.86603   0.50000
+        - 0.16667 ;  0.50000   0.86603
+        - 0.25000 ;  0.00000   1.00000
+        - 0.33333 ; -0.50000   0.86603
+        - 0.41667 ; -0.86603   0.50000
+        - 0.50000 ; -1.00000   0.00000
+        - 0.58333 ; -0.86603  -0.50000
+        - 0.66667 ; -0.50000  -0.86603
+        - 0.75000 ; -0.00000  -1.00000
+        - 0.83333 ;  0.50000  -0.86603
+        - 0.91667 ;  0.86603  -0.50000
+        - 1.00000 ;  1.00000   0.00000
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #fff
+        -0.5 ; #fff
+        -1.0 ; #fff
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.5 ; 0.6
+        -1.0 ; 0.0
+
+Effect
+  name: diamond_effect
+  requires-accel: true
+
+  System
+    RadialEmitter
+      position-radius: 0.8
+      burst-rate: 2
+      burst-count: 1
+      particle-type: d1
+    DampingAffector
+      damping: 0.9
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.3 ; #ffffff
+        -0.8 ; #ffffff
+        -1.0 ; #000000
+
+Effect
+  name: sparkling_label_effect
+  requires-accel: true
+
+  System
+    RectangleEmitter
+      min-position: -4.5 -0.75
+      max-position: 4.5 0.75
+      burst-rate: 0.5
+      burst-count: 1
+      particle-type: d2
+    DampingAffector
+      damping: 0.9
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.3 ; #ffffff
+        -0.8 ; #ffffff
+        -1.0 ; #000000
+
+Particle
+  name: nova
+  min-duration: 1
+  max-duration: 2
+  texture: textures/star_mario2
+  blend-mode: add
+  scale: 1
+  min-velocity: 1
+  max-velocity: 2
+  min-velocity-angle: -60
+  max-velocity-angle: -120
+  min-angle: 0
+  max-angle: 270
+
+Effect
+  name: nova_effect
+  requires-accel: true
+
+  System
+    position: 0 0.5
+
+    RadialEmitter
+      duration: -1
+      burst-rate: 3
+      burst-count: 2
+      min-position-radius: 0
+      max-position-radius: 1
+      min-position-angle: 0
+      max-position-angle: 180
+      particle-type: nova
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000
+        -0.15 ; pallet-blue-hover
+        -0.3 ; pallet-red-hover
+        -0.45 ; pallet-yellow-hover
+        -0.6 ; pallet-green-hover
+        -0.8 ; #000
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.3 ; 1.0
+
+Particle
+  name: sparkles
+  texture: textures/sparkle_blue
+  blend-mode: add
+  min-duration: 2
+  max-duration: 4
+
+Effect
+  name: sparkles_blue_effect
+  requires-accel: true
+
+  System
+    RadialEmitter
+      duration: -1
+      burst-rate: 1
+      min-position-radius: -0.5
+      max-position-radius: 0.5
+      particle-type: sparkles
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000
+        -0.4 ; #aafffe
+        -0.8 ; #000
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.4 ; 1.0
+        -0.8 ; 0.0
+
+Effect
+  name: sparkles_purple_effect
+  requires-accel: true
+
+  System
+    RadialEmitter
+      duration: -1
+      burst-rate: 1.5
+      min-position-radius: -0.5
+      max-position-radius: 0.5
+      particle-type: sparkles
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000
+        -0.4 ; #c74cff
+        -0.8 ; #000
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.4 ; 1.0
+        -0.8 ; 0.0
+
+Effect
+  name: sparkles_orange_effect
+  requires-accel: true
+
+  System
+    RadialEmitter
+      duration: -1
+      burst-rate: 2
+      min-position-radius: -0.5
+      max-position-radius: 0.5
+      particle-type: sparkles
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000
+        -0.4 ; #ff9a00
+        -0.8 ; #000
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.0
+        -0.4 ; 1.0
+        -0.8 ; 0.0

@@ -1,0 +1,7 @@
+Module
+  name: game_guild
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [ guild ]
+  @onLoad: init()
+  @onUnload: terminate()

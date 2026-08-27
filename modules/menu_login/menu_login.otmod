@@ -1,0 +1,6 @@
+Module
+  name: menu_login
+  sandboxed: true
+  scripts: [ menu_login ]
+  @onLoad: init()
+  @onUnload: terminate()

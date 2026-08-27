@@ -1,0 +1,85 @@
+EventLabel < Label
+  text-vertical-auto-resize: true
+  text-wrap: true
+
+EventInfoName < EventLabel
+  id: infoName
+  width: 135sp
+  color: text-highlight-idle
+  text-align: left
+
+EventInfoText < EventLabel
+  id: infoText
+  width: 145sp
+  text-align: right
+
+EventInfoPanel < Panel
+  padding: 0 10sp
+  background-color: table-row-bg-primary
+  layout: anchor
+    fit-vertical-children: true
+
+  $alternate:
+    background-color: alpha
+
+  EventInfoName
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+
+  EventInfoText
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+
+DetailWindow < MainWindowHeadless.h5
+  id: detailWindow
+  width: 360sp
+  !text: tr('Details')
+  visible: false
+  padding-top: 0
+  layout: anchor
+    fit-children: true
+  @slot onEscape: toggleCalendar()
+
+  PlainItem
+    id: itemInfo
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 45sp
+
+  UIOutfit
+    id: outfitPreview
+    anchors.fill: itemInfo
+    visible: false
+    phantom: true
+
+  PokeImage
+    id: pokeImage
+    size: 64sp 64sp
+    anchors.top: prev.top
+    anchors.horizontalCenter: prev.horizontalCenter
+    image-color: white
+
+    $disabled:
+      size: 32sp 32sp
+      image-color: alpha
+
+  ItalicLabel
+    id: eventName
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 2sp
+    text-auto-resize: true
+
+  Panel
+    id: info
+    width: 320sp
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    padding: 8sp
+    layout: verticalBox
+      align: top
+      fit-children: true
+
+  CalendarBackButton
+    anchors.top: parent.top
+    anchors.left: prev.left

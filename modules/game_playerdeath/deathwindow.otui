@@ -1,0 +1,39 @@
+DeathWindow < MainWindowThin
+  id: deathWindow
+  !text: tr('You fainted')
+  width: 390sp
+  padding-top: 40sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEnter: onOkClicked() return true
+  @slot onEscape: onCancelClicked()
+
+  Label
+    id: deathText
+    !text: tr('Brave adventurer, you were defeated and fainted. But do not despair, our team of nurses will treat you.\n\nBe more careful in your future adventures!')
+    text-wrap: true
+    text-align: center
+    font-size: 0.9em
+    text-vertical-auto-resize: true
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 5sp
+
+  BlueSmallButton
+    id: buttonOk
+    !text: tr('Ok')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 15sp
+    margin-right: 5sp
+    @slot onClick: onOkClicked()
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 10sp
+    @slot onClick: onCancelClicked()

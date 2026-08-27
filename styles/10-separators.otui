@@ -1,0 +1,28 @@
+HorizontalSeparator < UIWidget
+  image-source: /assets/images_ui/separator_horizontal
+  size: 336sp 3sp
+  phantom: true
+  focusable: false
+
+VerticalSeparator < UIWidget
+  image-source: /assets/images_ui/separator_vertical
+  size: 4sp 37sp
+  phantom: true
+  focusable: false
+  image-border-left: 1
+  image-border-right: 1
+  opacity: 0.5
+
+Separator < UIWidget
+  background-color: text-light-idle
+  background-border-radius: 2sp
+  size: 2sp 2sp
+  margin: 3sp
+  phantom: true
+  focusable: false
+
+LineHorizontalSeparator < Separator
+  size: 20sp 2sp
+
+LineVerticalSeparator < Separator
+  size: 2sp 20sp

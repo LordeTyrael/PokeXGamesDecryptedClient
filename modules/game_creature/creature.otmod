@@ -1,0 +1,7 @@
+Module
+  name: game_creature
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, creature ]
+  @onLoad: init()
+  @onUnload: terminate()

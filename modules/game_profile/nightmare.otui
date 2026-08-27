@@ -1,0 +1,171 @@
+NightmareProfilePanel < TabBarPanel
+
+  ScrollablePanel
+    id: scrollablePanel
+    anchors.fill: parent
+    anchors.right: next.left
+    vertical-scrollbar: panelScrollBar
+    margin-right: 12sp
+
+    ProfileInformationListItem
+      id: nightmareLevel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onSetup: |
+        self:rchild('name'):setText(tr('Level'))
+        self:rchild('name'):setTooltip(tr('This is your nightmare level. It only works inside Nightmare World and is used as a requirement for quests and to boost your power'))
+
+    ProfileInformation
+      id: nightmareExperience
+      margin-top: 5sp
+      @slot onSetup: self:rchild('name'):setText(tr('Experience'))
+
+    ProfileInformationList
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+
+      ProfileInformationListItem
+        id: cooldown
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Cooldown Reduction'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/cooldown')
+
+      ProfileInformationListItem
+        id: tokens
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Daily Tokens'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/dailytokens2')
+
+      ProfileInformationListItem
+        id: labFloor
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Secret Lab Floor'))
+          name:setTooltip(tr('This is the maximum floor that you have reached this month. There\'s a total of 50 floors'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/secretlabfloor')
+
+    HorizontalSeparator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 20sp 25sp 0 25sp
+
+    Label.h3
+      !text: tr('Transport')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      text-align: center
+
+    Panel
+      id: badgesPanel
+      height: 16sp
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      layout: horizontalBox
+        align: center
+        spacing: 8sp
+
+      BadgeWidget
+        id: pewter
+        image-source: images/badgePewter
+        tooltip: Pewter
+
+      BadgeWidget
+        id: cerulean
+        image-source: images/badgeCerulean
+        tooltip: Cerulean
+
+      BadgeWidget
+        id: lavender
+        image-source: images/badgeLavender
+        tooltip: Lavender
+
+      BadgeWidget
+        id: cinnabar
+        image-source: images/badgeCinnabar
+        tooltip: Cinnabar
+
+      BadgeWidget
+        id: pallet
+        image-source: images/badgePallet
+        tooltip: Pallet
+
+      BadgeWidget
+        id: fuchsia
+        image-source: images/badgeFuchsia
+        tooltip: Fuchsia
+
+    ProfileInformation
+      id: boost
+      margin-top: 10sp
+      @slot onSetup: |
+        local name = self:rchild('name')
+        name:setText(tr('Boost'))
+        name:setTooltip(tr('You can travel between cities without failing for this time. When this time finishes, your travels between cities might fail'))
+        name:setMarginLeft('5sp')
+        self:rchild('icon'):setImageSource('images/boost')
+        self:rchild('progress'):hide()
+
+    HorizontalSeparator
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 20sp 25sp 0 25sp
+
+    Label.h3
+      !text: tr('Brotherhood')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      text-align: center
+
+    ProfileInformationList
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+
+      ProfileInformationListItem
+        id: brotherhoodDaily
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Daily NPCs'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/npcsderrotados1')
+
+      ProfileInformationListItem
+        id: brotherhoodTotal
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Total Defeated'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/npcsderrotados2')
+
+      ProfileInformationListItem
+        id: brotherhoodLegendaries
+        @slot onSetup: |
+          local name = self:rchild('name')
+          name:setText(tr('Legendaries Defeated'))
+          name:setMarginLeft('5sp')
+          self:rchild('icon'):setImageSource('images/npcslendarios')
+
+  VerticalScrollBar
+    id: panelScrollBar
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    step: 28sp
+    pixels-scroll: true

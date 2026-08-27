@@ -1,0 +1,6 @@
+Module
+  name: menu_streamstore
+  sandboxed: true
+  scripts: [ const, menu_streamstore ]
+  @onLoad: init()
+  @onUnload: terminate()

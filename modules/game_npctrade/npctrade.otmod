@@ -1,0 +1,7 @@
+Module
+  name: game_npctrade
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, npctrade ]
+  @onLoad: init()
+  @onUnload: terminate()

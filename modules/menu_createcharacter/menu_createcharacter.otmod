@@ -1,0 +1,6 @@
+Module
+  name: menu_createcharacter
+  sandboxed: true
+  scripts: [ menu_createcharacter ]
+  @onLoad: init()
+  @onUnload: terminate()

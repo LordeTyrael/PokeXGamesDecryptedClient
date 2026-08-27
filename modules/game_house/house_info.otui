@@ -1,0 +1,137 @@
+Information < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+  ResizableLabel
+    id: name
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    color: text-highlight-idle
+    text-align: left
+    phantom: false
+
+  ResizableLabel
+    id: value
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    text-align: right
+
+InfoWindow < MainWindow
+  id: houseinfo
+  width: 550sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: hideInfoWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr("House Information")
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    layout: anchor
+      fit-vertical-children: true
+
+    UIWidget
+      id: icon
+      size: 160sp 110sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin-top: 20sp
+      margin-left: 10sp
+      image-aspect-ratio: keep
+      focusable: false
+
+    Panel
+      id: houseInformationPanel
+      anchors.verticalCenter: icon.verticalCenter
+      anchors.left: icon.right
+      anchors.right: parent.right
+      margin-left: 20sp
+      margin-right: 10sp
+      layout: verticalBox
+        align: top
+        spacing: 2sp
+        fit-children: true
+
+      Information
+        id: auctionStatus
+        @slot onSetup: self:child('name'):setText(tr('Auction status'))
+
+      Information
+        id: owner
+        @slot onSetup: self:child('name'):setText(tr('Owner'))
+
+      Information
+        id: town
+        @slot onSetup: self:child('name'):setText(tr('Town'))
+
+      Information
+        id: size
+        @slot onSetup: self:child('name'):setText(tr('Size'))
+
+      Information
+        id: price
+        @slot onSetup: self:child('name'):setText(tr('Price'))
+
+      Information
+        id: currentBid
+        @slot onSetup: self:child('name'):setText(tr('Current bid'))
+
+      Information
+        id: bidLimit
+        @slot onSetup: self:child('name'):setText(tr('Your bid limit'))
+
+      Information
+        id: paidUntil
+        @slot onSetup: self:child('name'):setText(tr('Next payment date'))
+
+    IconButton.hover-hand
+      id: copyIcon
+      size: 26sp 26sp
+      anchors.fill: prev
+      background-color: alpha
+      icon-source: @FontAwesome-flat-26sp-xf0c5
+      icon-color: alpha
+      !tooltip: tr('Copy house information')
+      @slot onClick: _onCopyHouseInformation()
+
+      $hover:
+        background-color: pallet-a-4-heavy
+      @transition background-color: 200ms
+
+    Panel
+      anchors.top: houseInformationPanel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      layout: flow
+        align: top
+        spacing: 5sp 5sp
+        fit-children: true
+
+      SquareButton
+        id: alternativeButton
+        !text: tr('Cancel')
+
+      RedSquareButton
+        id: sellButton
+        !text: tr('Sell')
+
+  UIWidget
+    id: iconExplanation
+    @bind self: e_iconExplanation
+    size: 32sp 32sp
+    anchors.top: windowHeader.bottom
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 5sp
+    icon-source: @FontAwesome-normal-1.8em-xf05a
+    icon-color: pallet-idle
+    focusable: false
+    visible: false
+
+    $hover:
+      icon-color: pallet-hover

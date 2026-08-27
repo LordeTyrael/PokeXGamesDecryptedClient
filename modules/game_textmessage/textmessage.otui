@@ -1,0 +1,84 @@
+TextMessageLabel < UILabel
+  font-style: rounded
+  text-align: center
+  text-wrap: true
+  text-vertical-auto-resize: true
+  margin-bottom: 2sp
+  visible: false
+  focusable: false
+
+CenterTextMessage < Panel
+  id: centerTextMessagePanel
+  width: 30em
+  anchors.centerIn: gameMapPanel
+  layout: verticalBox
+    fit-children: true
+
+  TextMessageLabel
+    id: highCenterLabel
+    @bind self: e_highCenterLabel
+  TextMessageLabel
+    id: middleCenterLabel
+    @bind self: e_middleCenterLabel
+  TextMessageLabel
+    id: lowCenterLabel
+    @bind self: e_lowCenterLabel
+
+TextMessage < Panel
+  id: textMessagePanel
+  anchors.fill: gameMapPanel
+  focusable: false
+  margin: 10sp
+
+  TextMessageLabel
+    id: privateLabel
+    @bind self: e_privateLabel
+    size: 50% 20%
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10%
+    text-auto-resize: false
+
+  TextMessageLabel
+    id: statusLabel
+    @bind self: e_statusLabel
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  Label
+    @bind self: e_titleLabel
+    id: titleLabel
+    anchors.top: parent.verticalGrid-1/7
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-left: 20sp
+    margin-right: 20sp
+    text-auto-resize: true
+    text-align: center
+    font-style: rounded
+    font-size: 3em
+    color: #fff
+    opacity: 0
+    $on:
+      opacity: 1
+    @transition opacity: 1000ms cubic
+
+  Label
+    @bind self: e_descriptionTitleLabel
+    id: descriptionLabel
+    width: 50%
+    anchors.top: titleLabel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5sp
+    margin-left: 20sp
+    margin-right: 20sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    text-align: center
+    font-style: italicrounded
+    font-size: 2em
+    color: #fff
+    opacity: 0
+    $on:
+      opacity: 1
+    @transition opacity: 1000ms cubic

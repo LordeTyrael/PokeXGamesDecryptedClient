@@ -1,0 +1,101 @@
+CollectionProgressBarBase < UIProgressBar
+  id: collectionProgress
+  size: 255sp 16px
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  image-source: /assets/images_ui/progressbar_load_bg
+  image-border-left: 10
+  image-border-right: 10
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+
+CollectionProgressBarOverlayBase < UIWidget.phantom
+  id: overlay
+  anchors.fill: parent
+  image-source: /assets/images_ui/progressbar_load_overlay
+  image-align: left
+  image-repeated: true
+  image-border-left: 9
+  image-border-right: 9
+
+CollectionProgressBar < CollectionProgressBarBase
+  CollectionProgressBarOverlayBase
+
+CollectionWidget < UIWidget
+  size: 64sp 64sp
+  margin-top: 2sp
+  margin-left: 10sp
+  opacity: 0.2
+  @slot onClick: onClickCollectible(self)
+
+  PlainItem
+    id: rewardItemImage
+    size: 32sp 32sp
+    anchors.centerIn: parent
+    phantom: true
+    virtual: true
+
+  $changed:
+    opacity: 1
+
+CollectionWindow < MainWindow
+  focusable: true
+  size: 500sp 440sp
+  @slot onEscape: close()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Collection')
+
+  WindowBody
+    id: windowBody
+
+    CollectionProgressBar
+      id: collectionProgress
+
+    IconButton
+      id: removeAllCollectibles
+      size: 30sp 30sp
+      !tooltip: tr('Remove All')
+      anchors.right: collectionProgress.left
+      anchors.verticalCenter: collectionProgress.verticalCenter
+      margin-right: 25sp
+      icon-source: @FontAwesome-blackrounded-25sp-xf51a
+      icon-align: center
+      @slot onClick: _removeAllCollectibles(self)
+
+    TextHandButton
+      id: createItems
+      !text: tr('Create items')
+      anchors.left: collectionProgress.right
+      anchors.verticalCenter: collectionProgress.verticalCenter
+      margin-left: 10sp
+      text-auto-resize: true
+      visible: false
+      @bind self: e_createItems
+      @slot onClick: _createRequiredItems()
+
+    VisibleVerticalScrollBar
+      id: scrollBar
+      anchors.top: parent.top
+      anchors.bottom: collectionProgress.top
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-bottom: 5sp
+      step: 28sp
+      pixels-scroll: true
+
+    ScrollablePanel
+      id: collectionPanel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: scrollBar.left
+      anchors.bottom: scrollBar.bottom
+      margin-top: 5sp
+      margin-left: 5sp
+      margin-bottom: 15sp
+      vertical-scrollbar: scrollBar
+      layout: flow
+        align: topLeft
+        spacing: 5sp 5sp

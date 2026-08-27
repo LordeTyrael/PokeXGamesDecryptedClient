@@ -1,0 +1,122 @@
+ProfileEdit < LabelEdit
+  phantom: true
+  focusable: false
+  color: pallet-idle
+  max-length: 15
+  text-padding-top: 7sp
+
+  $on:
+    color: pallet-hover
+
+ProfileIconButton < IconButton.hover-parent-on
+  size: 20sp 20sp
+  icon-color: pallet-idle
+
+  $hover:
+    icon-color: pallet-hover
+
+ProfilePanel < UIWidget.hover-on
+  height: 2em
+  focusable: false
+  draggable: true
+  border-width: 1
+  border-color: alpha
+  background-color: textlist-row-bg-hover
+  cursor: none
+  focusable: true
+  @field isProfile: true
+  @slot onFocusChange: function(...) _onProfileFocusChange(...) end
+
+  $!hover !on:
+    background-color: alpha
+  $dragging:
+    border-color: white
+    cursor: sizeall
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.2s cubic ease-out
+
+  ProfileIconButton
+    id: renameButton
+    !tooltip: tr('Rename Profile')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf303
+    icon-color: alpha
+    $on !hover:
+      icon-color: pallet-idle
+    @slot onClick: beginRenameProfile(self:getParent())
+
+  ProfileIconButton
+    id: deleteButton
+    !tooltip: tr('Delete Profile')
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-20sp-xf2ed
+    @slot onClick: deleteProfile(self:getParent())
+
+  ProfileEdit
+    id: profileEdit
+    anchors.top: parent.top
+    anchors.left: renameButton.right
+    anchors.right: prev.left
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    margin-right: 10sp
+
+ProfilesWindow < MainWindowHeadless
+  id: profilesWindow
+  !text: tr('Profile Settings')
+  size: 350sp 330sp
+  visible: false
+  @slot onEnter: hideProfiles(true) return true
+  @slot onEscape: hideProfiles()
+
+  TextList
+    id: profileList
+    @bind self: e_profileList
+    height: 136sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-right: 10sp
+    border-width: 1
+    border-color: alpha
+    vertical-scrollbar: profileListScrollBar
+    @slot onDrop: return true
+
+    $checked:
+      border-color: #fff1
+    @transition border-color: 0.2s cubic ease-out
+
+  VisibleVerticalScrollBar
+    id: profileListScrollBar
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 2em
+
+  HandButton
+    id: addProfile
+    !text: '+ ' .. tr('Add Profile')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 28sp
+    font-size: 1.3em
+    text-auto-resize: true
+    @slot onClick: showAddProfileWindow()
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 8sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 8sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

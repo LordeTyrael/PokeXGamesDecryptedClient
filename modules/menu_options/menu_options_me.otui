@@ -1,0 +1,261 @@
+.on-color
+  $on:
+    color: #f1af09
+  @transition color: 500ms cubic
+
+FPSWindow < UILabel
+  id: fpsWindow
+  anchors.left: parent.left
+  anchors.top: parent.top
+  margin-top: 2sp
+  margin-left: 5sp
+  text-auto-resize: true
+  font-style: rounded
+  color: white
+  focusable: false
+  z-index: 11
+
+OptionsScrollablePanel < ScrollablePanel
+  id: scrollablePanel
+  anchors.fill: parent
+  anchors.right: next.left
+  vertical-scrollbar: optionsScrollBar
+  margin-right: 12sp
+  layout: verticalBox
+    align: topLeft
+    spacing: 4sp
+
+OptionsPanelScrollBar < VerticalScrollBar
+  id: optionsScrollBar
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.right: parent.right
+  margin-top: 0.5em
+  step: 28sp
+  pixels-scroll: true
+
+OptionsCategoryPanel < Panel
+  focusable: false
+  layout: verticalBox
+    align: topLeft
+    spacing: 4sp
+    fit-children: true
+
+  @forward-state on
+
+  OptionsCategoryLabel
+
+OptionsBookmarksPanel < Panel
+  id: bookmarksPanel
+  visible: false
+  layout: verticalBox
+    align: top
+    spacing: 5sp
+    fit-children: true
+
+  $focus:
+    visible: true
+
+OptionsBookmarkButton < UIButton.hover-hand.sound-click-02
+  size: 4.5em 3em
+  color: text-light-idle
+  focusable: false
+  text-align: left
+  font-size: 1.5em
+  font-auto-resize: true
+
+OptionsSlider < HorizontalSlider
+  size: 15em 2em
+  maximum-width: 340
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  @slot onSetup: self:getParent():check()
+
+OptionsLabel < Label.on-color
+  height: 3em
+  phantom: false
+  font-size: 1.2em
+  text-align: left
+  text-padding-left: 3
+  // margin + switch width
+  !text-padding-right: dpunittopixels('8em') + dpunittopixels('48sp')
+  text-wrap: true
+  tooltip-delay: 0
+
+  $disabled:
+    color: gray
+  $changed:
+    color: #f1af09
+  $changed-in:
+    @transition color: 0.2s cubic
+  $changed-out:
+    @transition color: 0.2s cubic
+  $checked:
+    height: 4em
+    text-align: topLeft
+
+OptionsCheckBox < BigSwitch
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: parent.right
+  margin-right: 7em
+
+OptionsComboBoxPopupMenu < ComboBoxPopupMenu
+
+OptionsComboBoxPopupMenuShortcutLabel < ComboBoxPopupMenuShortcutLabel
+  color: #66FF66
+  font-size: 0.62em
+  font-style: bold
+  text-padding-top: 1sp
+
+OptionsComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+  text-padding-left: 0.7em
+
+OptionsComboBox < ComboBox.on-color
+  size: 13em 2em
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  mouse-scroll: false
+  text-padding: 0 30sp 0 0.75em
+  @slot onSetup: self:getParent():check()
+
+OptionsCategoryLabel < Label.h4.on-color
+  id: optionsCategoryLabel
+  height: 3em
+  text-align: center
+
+  $!first:
+    margin-top: 5sp
+
+OptionsCategoryTabBar < UITabBar
+  layout: verticalBox
+    align: center
+    spacing: 10sp
+
+OptionsCategoryTabBarPanel < TabBarPanel
+  anchors.fill: parent
+
+  OptionsScrollablePanel
+  OptionsPanelScrollBar
+
+OptionsCategoryTabBarButton < CategoryTabBarButton
+  font-size: 1.5em
+  text-align: left
+  text-padding-left: 0.5em
+  @slot onSetup: self:child('bookmarkColor'):setHeight('3em')
+
+  $focus:
+    font-size: 2em
+
+  OptionsBookmarksPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+
+MenuOptionsME < UIWidget.on-fade
+  id: menu_options
+  anchors.fill: parent
+  background-color: menu-background-me-dark
+  @slot onEscape: hide()
+
+  TextIconButton
+    id: backButton
+    !text: tr('Back')
+    size: 12em 5em
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 20sp
+    margin-left: 15sp
+    icon-source: @FontAwesome-flat-2.5em-xf053
+    icon-align: left
+    icon-offset-x: 2em
+    font-size: 2em
+    text-align: left
+    text-padding-left: 5em
+    @slot onClick: hide()
+
+  WindowBody
+
+    ScrollablePanel
+      id: optionsLeftPanel
+      width: 10em
+      anchors.top: parent.top
+      anchors.right: parent.horizontalCenter
+      anchors.bottom: restartWarningPanel.top
+      margin-right: 12em
+      margin-bottom: 10sp
+      vertical-scrollbar: optionsLeftPanelScrollBar
+
+      OptionsCategoryTabBar
+        id: optionsCategories
+        anchors.fill: parent
+
+    VerticalScrollBar
+      id: optionsLeftPanelScrollBar
+      anchors.top: prev.top
+      anchors.left: prev.right
+      anchors.bottom: prev.bottom
+      margin-left: 10sp
+      step: 35sp
+
+    Panel
+      id: optionsTabContent
+      width: 40em
+      anchors.top: parent.top
+      anchors.left: prev.right
+      anchors.bottom: restartWarningPanel.top
+      margin-left: 2em
+      margin-bottom: 10sp
+      auto-focus: first
+
+    RedButton
+      id: resetSettingsButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      !text: tr('Reset settings')
+      visible: false
+      @slot onClick: resetSettings()
+
+    Panel
+      id: restartWarningPanel
+      height: 0
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      visible: false
+
+      $!hidden:
+        height: 57sp
+
+      ResizableLabel
+        id: warningLabel
+        !text: tr('You must restart for some changes to take effect')
+        anchors.bottom: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+
+      TextHandButton
+        id: restartNowLabel
+        !text: tr('Restart now')
+        anchors.top: prev.bottom
+        anchors.horizontalCenter: prev.horizontalCenter
+        color: pallet-blue-idle
+        font-size: 1.0em
+        text-auto-resize: true
+        @slot onClick: restartNow()
+
+        $hover:
+          color: pallet-blue-hover
+        $pressed:
+          color: pallet-blue-lighter
+        $disabled:
+          color: pallet-blue-disabled
+
+      UIWidget
+        id: warningIcon
+        size: 20sp 20sp
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: warningLabel.left
+        margin-right: 15sp
+        icon-source: @FontAwesome-flat-20sp-xf071
+        icon-color: yellow
+        phantom: true

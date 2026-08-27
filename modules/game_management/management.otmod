@@ -1,0 +1,7 @@
+Module
+  name: game_management
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ management, animations, analyzer ]
+  @onLoad: init() initAnimations() initAnalyzer()
+  @onUnload: terminate()

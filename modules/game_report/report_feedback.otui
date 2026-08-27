@@ -1,0 +1,95 @@
+ReportFeedbackWindow < MainWindowHeadless
+  id: feedbackWindow
+  width: 450sp
+  font-size: 1.2em
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  !text: tr('Customer Service Feedback')
+  @slot onEnter: submitFeedback() return true
+  @slot onEscape: cancelFeedback()
+
+  Label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    !text: tr('We are constantly working to improve the PokeXGames experience for our players, and many of these changes come directly from your feedback.')
+
+  Label
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    text-wrap: true
+    text-vertical-auto-resize: true
+    !text: tr('In your opinion, how can we improve our customer service?')
+
+  Panel
+    id: feedbackCheckBoxes
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    layout: verticalBox
+      align: topLeft
+      spacing: 10sp
+      fit-children: true
+
+    CheckBox
+      !text: tr('Understanding player needs.')
+      @field originalText: 'Understanding player needs.'
+
+    CheckBox
+      !text: tr('Gaining a deeper understanding of how the player feels.')
+      @field originalText: 'Gaining a deeper understanding of how the player feels.'
+
+    CheckBox
+      !text: tr('Responding quickly to player inquiries.')
+      @field originalText: 'Responding quickly to player inquiries.'
+
+    CheckBox
+      !text: tr('Being more polite.')
+      @field originalText: 'Being more polite.'
+
+    CheckBox
+      !text: tr('Communicating clearly.')
+      @field originalText: 'Communicating clearly.'
+
+    CheckBox
+      !text: tr('Being solutions-focused.')
+      @field originalText: 'Being solutions-focused.'
+
+  Label
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    !text: tr('Any additional feedback?')
+
+  TextEdit
+    id: feedbackText
+    height: 100sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    max-length: 500
+    !placeholder: tr('Type your answer here') .. '...'
+
+  BlueSmallButton
+    !text: tr('Submit')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: submitFeedback()
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: cancelFeedback()

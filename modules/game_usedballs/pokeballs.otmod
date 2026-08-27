@@ -1,0 +1,7 @@
+Module
+  name: game_usedballs
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, pokeballs ]
+  @onLoad: init()
+  @onUnload: terminate()

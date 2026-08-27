@@ -1,0 +1,4 @@
+Cursors
+  crosshair:
+    image: targetcursor
+    hot-spot: 9 9

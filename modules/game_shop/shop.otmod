@@ -1,0 +1,7 @@
+Module
+  name: game_shop
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ shop ]
+  @onLoad: init()
+  @onUnload: terminate()

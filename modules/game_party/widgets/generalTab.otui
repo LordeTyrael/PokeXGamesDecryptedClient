@@ -1,0 +1,110 @@
+GeneralTabPanel < Panel
+  opacity: 0
+  $focus:
+    opacity: 1
+
+  TextList
+    id: memberList
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: next.left
+    anchors.bottom: next.bottom
+    vertical-scrollbar: memberListScrollBar
+    auto-focus: first
+
+  VerticalScrollBar
+    id: memberListScrollBar
+    height: 180sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 3sp
+    step: 34sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0sp
+
+  BlueSmallButton
+    id: addMemberButton
+    size: 150sp 44sp
+    !text: tr('Add Member')
+    anchors.top: memberList.bottom
+    anchors.left: parent.left
+    margin-top: 5sp
+    @slot onClick: onClickAddMemberButton(self)
+
+    $disabled:
+      width: 0
+
+  SmallButton
+    id: leaverOrDisbandButton
+    size: 150sp 44sp
+    anchors.top: memberList.bottom
+    anchors.left: prev.right
+    margin-top: 5sp
+    margin-left: 10sp
+    @field disbandText: tr('Disband party')
+    @field leaveText: tr('Leave Party')
+
+  PlainComboBox
+    id: currentParty
+    width: 150sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: parent.right
+    margin-right: 4sp
+    text-padding-left: 2.7em
+    font-auto-resize: true
+    icon-source: @FontAwesome-blackglowed-1.5em-xf0c0
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1.5em-xf0c0
+
+  PartyComboBox
+    id: optionsLoot
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+
+  LockButton
+    id: lockLootButton
+
+  ResizableLabel
+    !text: tr('Loot')
+    anchors.left: prev.right
+    anchors.bottom: optionsLoot.top
+    margin-left: 9sp
+    phantom: false
+    !tooltip: tr("Individual: Only the owner can open the loot and catch.\n\nShared: Any member can get the loot and catch.\n\nRandom: Only one random member that was near the pokemon when defeated can open the loot and catch.")
+
+  PartyComboBox
+    id: optionsExp
+    anchors.left: optionsLoot.right
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+
+  LockButton
+    id: lockExpButton
+
+  ResizableLabel
+    !text: tr('Experience')
+    anchors.left: prev.right
+    anchors.bottom: optionsExp.top
+    margin-left: 9sp
+    phantom: false
+    !tooltip: tr('Individual: Don\'t share experience.\n\nShared: Share gained experience between elegible members. Elegible are only the nearest players that were hunting and that don\'t have a huge difference* of level.\n\n* The level difference can change according to the region.')
+
+  PartyComboBox
+    id: optionsTask
+    anchors.left: optionsExp.right
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+
+  LockButton
+    id: lockTaskButton
+
+  ResizableLabel
+    !text: tr('Task')
+    anchors.left: prev.right
+    anchors.bottom: optionsTask.top
+    margin-left: 4sp
+    phantom: false
+    !tooltip: tr('Individual: does not share tasks.\n\nRandom: randomly counts to an eligible member.\n\nSequential: counts to an eligible member sequentially.\n\nBalanced: counts for member with more monsters left.\n\nNote: Tasks can only be shared in Nightmare World.')

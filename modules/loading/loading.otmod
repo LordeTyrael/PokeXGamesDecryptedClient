@@ -1,0 +1,8 @@
+Module
+  name: loading
+  description: Print load text upon start
+  sandboxed: true
+  scripts: [ loading ]
+  reloadable: false
+  @onLoad: init()
+  @onUnload: terminate()

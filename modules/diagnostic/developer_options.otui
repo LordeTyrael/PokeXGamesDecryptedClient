@@ -1,0 +1,265 @@
+DeveloperOptionTitle < PhantomWidget
+  height: 1em
+  color: #f1d094
+  font-size: 0.9em
+  text-align: left
+
+DeveloperPathTitle < PhantomWidget
+  margin-top: 0.625em
+  height: 1em
+  color: #ebbd67
+  font-size: 0.9em
+  font-style: rounded
+  font-auto-resize-width: true
+  text-align: left
+  text-padding-right: 2.05em
+  phantom: false
+
+  UIWidget
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    icon-source: @FontAwesome-glowed-1em-xf05a
+    icon-align: center
+    width: 2em
+    phantom: true
+
+DeveloperOptionCheckBox < CheckBox
+  height: 1.75em
+  font-size: 0.9em
+  text-align: left
+  color: #ebbd67
+  @slot onCheckedChange: onDeveloperOptionCheckedChange(self, ...)
+
+DeveloperOpenDialogButton < UIWidget
+  width: 2em
+  icon-align: center
+  background-color: alpha
+  !tooltip: tr('Browse')
+  icon-source: @FontAwesome-blackglowed-1em-xf07b
+  @slot onClick: function(...) return onDeveloperOpenDialogClick(...) end
+
+DeveloperOptionLineEdit < Panel
+  height: 1.25em
+  LineEdit
+    id: edit
+    anchors.fill: parent
+    anchors.right: next.left
+    background-color: #1f1f1f
+    selection-color: black
+    selection-background-color: white
+    text-padding-left: 0.2em
+    text-padding-right: 0.2em
+    font-size: 0.9em
+    border-width: 1
+    border-color: #757575
+    @slot onTextChange: function(self, text, userEdit) updateDeveloperSettings(self, text, userEdit) end
+
+  DeveloperOpenDialogButton
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    background-color: #1f1f1f
+    border-width: 1
+    border-color: #757575
+    width: 2em
+
+DeveloperOptionsPanel < DiagnosticDeveloperPanel
+  id: developerOptionsPanel
+  height: 2em
+  anchors.right: parent.right
+  !text: tr('Developer Options')
+  margin-left: -198sp
+  font-size: 0.9em
+  text-align: left
+  text-padding-left: 2em
+  text-padding-right: 1em
+  visible: false
+  @slot onOnState: function(self, on) toggleDeveloperOptionsMode(on) end
+
+  $on:
+    margin-left: 0
+    visible: true
+  $on-in:
+    @transition visible: 1ms
+  $on-out:
+    @transition visible: 0.25s
+  @transition margin-left: 0.25s cubic ease-out
+
+  UIWidget.hover-hand
+    id: options
+    size: 1em 1em
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 5sp
+    icon-color: #ddd
+    focusable: false
+    icon-source: @FontAwesome-blackglowed-1em-xf013
+    @slot onClick: toggleDeveloperOptions()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1em-xf013
+      icon-color: #fff
+    @transition icon-color: 0.2s cubic ease-out
+
+DeveloperSettingsPanel < DiagnosticOptionsPanel
+  id: developerSettingsPanel
+  width: 250sp
+  anchors.top: developerOptionsPanel.bottom
+  anchors.left: developerOptionsPanel.left
+  margin-top: -1px
+  margin-left: -250sp
+  padding: 10sp
+  visible: false
+  enabled: false
+  layout: verticalBox
+    align: top
+    fit-children: true
+    spacing: 4px
+  @slot onFocusChange: function(self, focused) if not focused then hideDeveloperOptions() end end
+  @slot onMouseDown: function(self, mousePos) onDeveloperOptionsMouseDown(self, mousePos) end
+
+  $!disabled:
+    visible: true
+    margin-left: 0
+  $disabled-in:
+    @transition visible: 0.25s cubic ease-out
+  @transition margin-left: 0.25s cubic ease-out
+
+  DeveloperOptionTitle
+    !text: tr('Live Reload')
+
+  DeveloperOptionCheckBox
+    !text: tr('Sprites')
+    @bind self: e_liveReloadSprites
+    @field settingsId: 'live-reload-sprites'
+    @field optionRet: function(checked) g_sprites.setLiveReload(checked) g_things.setLiveReload(checked) end
+
+  DeveloperOptionTitle
+    !text: tr('System Path')
+    margin-top: 0.325em
+
+  DeveloperPathTitle
+    !text: tr('VS Code')
+    margin-top: 0.25em
+    icon-offset-x: 4em
+    *linux !tooltip: tr('System path to your code editor executable.\nSublime-Text: /usr/bin/subl\nVSCode: /usr/bin/code')
+    *windows !tooltip: tr('System path to your code editor executable.\nVSCode: C:\\Users\\user\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe')
+
+  DeveloperOptionLineEdit
+    id: textEditorSource
+
+  DeveloperPathTitle
+    !text: tr('Object Editor')
+    icon-offset-x: 6em
+    *windows !tooltip: tr('System path to the Object Editor executable. Usually in Dropbox.\nExample: C:\\Users\\user\\Dropbox\\objecteditor\\ObjectEditor.exe')
+    *linux !tooltip: tr('System path to the Object Editor executable.')
+
+  DeveloperOptionLineEdit
+    id: objectEditorPath
+
+  DeveloperPathTitle
+    !text: tr('Map Editor Path')
+    icon-offset-x: 7.25em
+    *windows !tooltip: tr('System path to the WGS Map Editor executable. Usually in Dropbox.\nExample: C:\\Users\\user\\Dropbox\\mapeditor\\mapeditor.exe')
+    *linux !tooltip: tr('System path to the WGS Map Editor executable.')
+
+  DeveloperOptionLineEdit
+    id: mapEditorPath
+
+  DeveloperPathTitle
+    !text: tr('Server Project Files')
+    icon-offset-x: 8.5em
+    *linux !tooltip: tr('System path to the directory containing the source files. Usually in Dropbox.\n\nExample: /home/user/Dropbox')
+    *windows !tooltip: tr('System path to the directory containing the source files. Usually in Dropbox.\n\nExample: C:\\Users\\user\\Dropbox')
+
+  DeveloperOptionLineEdit
+    id: serverProjectFiles
+
+  DeveloperPathTitle
+    !text: tr('Branch')
+    icon-offset-x: 8.75em
+    *linux !tooltip: tr('Your Server Project Files branch name. Used to prioritize opening files from the branch over the regular ones. Usually in Dropbox.')
+    *windows !tooltip: tr('Your Server Project Files branch name. Used to prioritize opening files from the branch over the regular ones. Usually in Dropbox.')
+
+  Panel
+    id: developerBranchName
+    height: 1.25em
+    UIButton
+      id: edit
+      anchors.fill: parent
+      background-color: #1f1f1f
+      border-width: 1
+      border-color: #757575
+      text-align: topLeft
+      @slot onTextChange: function(self, text, userEdit) updateDeveloperSettings(self, text, userEdit) end
+      @slot onClick: |
+        function(self)
+          self:hide()
+
+          local lineEdit = e_styler:createWidget('LineEdit')
+          lineEdit:mergeStyle(self:getStyle())
+          g_rootWidget:addChild(lineEdit)
+
+          lineEdit:setPosition(self:getPosition())
+          lineEdit:show()
+          lineEdit:raise()
+          lineEdit:focus()
+          lineEdit:setSize(self:getSize())
+          lineEdit:setText(self:getText())
+          lineEdit:setCursorIndex(#lineEdit:getText())
+
+          connect(lineEdit, 'onKeyDown', function(widget, keyCode)
+            if not g_keyboard.isAnyModifierPressed() then
+              if keyCode == Key.Escape or keyCode == Key.ControllerButtonB then
+                widget:unfocus()
+                return true
+              end
+            end
+          end)
+          connect(lineEdit, 'onEnter', function(widget)
+            self:setText(lineEdit:getText())
+            widget:unfocus()
+            return true
+          end)
+          connect(e_developerSettingsPanel, 'onEnabledChange', function(widget, enabled)
+            if not enabled then
+              lineEdit:unfocus()
+            end
+          end)
+          connect(lineEdit, 'onFocusChange', function(widget, focused)
+            if not focused and not widget:isDestroyed() then
+              self:show()
+
+              local guarder = widget:createOrGetGuarder()
+              guarder:addEvent(function() widget:destroy() end)
+            end
+          end)
+          return true
+        end
+
+  DeveloperPathTitle
+    !text: tr('Project Custom Assets')
+    icon-offset-x: 10.25em
+    *linux !tooltip: tr('System path to the directory containing the custom project assets.\nThese assets override or extend default assets.\n\nExample: /home/user/Dropbox/project_name')
+    *windows !tooltip: tr('System path to the directory containing the custom project assets.\nThese assets override or extend default assets.\n\nExample: C:\\Users\\user\\Dropbox\\project_name')
+
+  DeveloperOptionLineEdit
+    id: projectCustomAssets
+
+  DeveloperPathTitle
+    !text: tr('Project GitHub Assets')
+    icon-offset-x: 9.75em
+    !tooltip: tr('Local path to the directory containing assets cloned from the project GitHub repository.\nUsed to keep assets in sync with the repository.')
+
+  DeveloperOptionLineEdit
+    id: projectGitHubAssets
+
+  DeveloperPathTitle
+    !text: tr('Luna GitHub Assets')
+    icon-offset-x: 8.75em
+    *linux !tooltip: tr('Local path to the directory containing Luna assets cloned from GitHub.\nUsually shared across multiple projects.')
+    *windows !tooltip: tr('Local path to the directory containing Luna assets cloned from GitHub.\nUsually shared across multiple projects.')
+
+  DeveloperOptionLineEdit
+    id: lunaGitHubAssets

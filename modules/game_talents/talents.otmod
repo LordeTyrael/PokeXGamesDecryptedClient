@@ -1,0 +1,7 @@
+Module
+  name: game_talents
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, talents ]
+  @onLoad: init()
+  @onUnload: terminate()

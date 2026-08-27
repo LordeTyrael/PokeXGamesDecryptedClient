@@ -1,0 +1,7 @@
+Module
+  name: game_berryinfo
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [berryinfo]
+  @onLoad: init()
+  @onUnload: terminate()

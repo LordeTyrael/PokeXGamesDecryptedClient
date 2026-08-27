@@ -1,0 +1,73 @@
+VipEditWindow < MainWindowHeadless
+  !text: tr('Edit friend')
+  size: 350sp 370sp
+  visible: false
+  auto-focus: none
+  @slot onEnter: function(self) if self:child('desc'):getText():len() == 0 then onConfirmVipEdit(self) end return true end
+  @slot onEscape: self:hide()
+
+  Label
+    !text: tr('Icon')
+    height: 25sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    text-horizontal-auto-resize: true
+
+  Panel
+    id: iconsPanel
+    @bind self: e_iconsPanel
+    height: 74sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    focusable: false
+    auto-focus: first
+    layout: flow
+      align: topLeft
+      spacing: 3sp 3sp
+    @slot onChildFocusChange: function(...) _onChangeIcon(...) end
+
+  Label
+    !text: tr('Color')
+    height: 25sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    text-horizontal-auto-resize: true
+
+  Panel
+    id: colorsPanel
+    @bind self: e_colorsPanel
+    height: 34sp
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: parent.right
+    focusable: false
+    auto-focus: first
+    layout: flow
+      align: topLeft
+      spacing: 3sp 3sp
+    @slot onChildFocusChange: function(...) _onChangeIconColor(...) end
+    @forward-state disabled
+
+  TextEdit
+    id: desc
+    !placeholder: tr('Description') .. '...'
+    height: 90sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 140
+
+  BlueSmallButton
+    !text: tr('Ok')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    @slot onClick: onConfirmVipEdit(self:getParent())
+
+  SmallButton
+    !text: tr('Cancel')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 5sp
+    @slot onClick: self:getParent():hide()

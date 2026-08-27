@@ -1,0 +1,93 @@
+LegacyTable < UILegacyTable
+  layout: verticalBox
+    align: top
+  header-column-style: LegacyTableHeaderColumn
+  header-row-style: LegacyTableHeaderRow
+  column-style: LegacyTableColumn
+  row-style: LegacyTableRow
+  image-source: /assets/images_ui/square_border
+  image-border: 2
+  image-repeated: true
+  background-color: #00000044
+
+LegacyTableData < UIScrollArea
+  auto-focus: first
+  layout: verticalBox
+    align: top
+  margin: 2sp
+  margin-top: 25sp
+
+LegacyTableRow < UILegacyTableRow.hover-hand.sound-drop-02-click
+  layout: horizontalBox
+  height: 14sp
+  text-wrap: true
+  focusable: true
+  color: text-light-idle
+  background-color: table-row-bg-primary
+  border-width: 1
+  border-color: alpha
+
+  $hover:
+    color: text-light-focus
+    background-color: text-light-bg-focus
+  $focus:
+    border-color: pallet-blue-focus
+  $alternate !hover:
+    background-color: table-row-bg-secondary
+
+  @slot onFocusChange: self:setChecked(self:isFocused())
+  @forward-state checked
+
+LegacyTableColumn < Label
+  width: 42sp
+  text-wrap: true
+  focusable: false
+  $checked:
+    color: text-light-focus
+
+LegacyTableHeaderRow < Label
+  layout: horizontalBox
+  focusable: false
+  height: 23sp
+  text-wrap: true
+  margin: 1
+
+LegacyTableHeaderColumn < UILegacyTableHeaderColumn
+  height: 23sp
+  padding: 7sp 14sp 7sp 14sp
+  enabled: false
+  focusable: false
+  opacity: 1
+  color: table-header-text-idle
+  background-color: table-header-bg-idle
+  text-offset: 0 0
+
+  $!first:
+    margin-left: 1sp
+
+  $hover !disabled:
+    background-color: table-header-bg-hover
+
+  $pressed:
+    background-color: table-header-bg-pressed
+    text-offset: 3sp 3sp
+
+  $disabled:
+    background-color: table-header-bg-disabled
+    opacity: 0.8
+
+  @transition text-offset: 250ms cubic ease-out
+
+SortableLegacyTableHeaderColumn < LegacyTableHeaderColumn.hover-hand.sound-click-02
+  icon-source:
+  icon-align: left
+  icon-offset: 2sp 0
+  enabled: true
+  focusable: true
+  $focus:
+    background-color: table-header-bg-hover
+    text-offset: 7sp 0
+  $focus on:
+    icon-source: @FontAwesome-flat-15sp-xf884
+  $focus !on:
+    icon-source: @FontAwesome-flat-15sp-xf160

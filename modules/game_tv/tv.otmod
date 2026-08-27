@@ -1,0 +1,7 @@
+Module
+  name: game_tv
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ tv ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,38 @@
+TabBarVerticalButton < CategoryTabBarButton
+  margin-top: 0
+  $!first:
+    margin-top: 20sp
+
+PartyComboBox < TextComboBox
+  width: 150sp
+
+PartyComboBoxPopupMenu < ScrollComboBoxPopupMenu
+PartyComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+
+ManagerPartyWindow < MainWindow
+  size: 705sp 440sp
+  visible: false
+  @slot onEscape: hide()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Pokémon Party')
+
+  WindowBody
+    id: windowBody
+
+    TabBarVertical
+      id: optionsTabBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 15sp
+
+    Panel
+      id: optionsTabContent
+      anchors.top: parent.top
+      anchors.left: optionsTabBar.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      margin-left: 30sp

@@ -1,0 +1,879 @@
+ShowWindowButton < ToggleIconButton
+  id: showWindowButton
+  !tooltip: tr('Maximize')
+  size: 70sp 32sp
+  anchors.bottom: actionBarWindow.top
+  anchors.horizontalCenter: actionBarWindow.horizontalCenter
+  margin-bottom: 0
+  phantom: true
+  icon-source: @FontAwesome-blackrounded-32sp-xf077
+  icon-align: bottom
+  icon-color: alpha
+  image-source: /assets/images_ui/elipse_panel
+  image-auto-resize-unit: sp
+  image-clip: 0 0 70 32
+  image-color: alpha
+  @field baseTooltip: tr('Maximize')
+  @slot onClick: toggleActions()
+
+  $checked changed:
+    icon-color: pallet-idle
+    image-color: panel-image-idle
+    phantom: false
+  $checked changed !hover !on:
+    image-color: #ffffff80
+  $!hover !on:
+    margin-bottom: -32sp
+  @transition margin-bottom: 100ms
+  @transition image-color: 200ms
+
+ExperienceMark < Image
+  width: 3sp
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  background-color: black
+  $checked:
+    width: 0
+  @transition width: 500ms cubic
+
+ExperienceMarks < Image
+  ExperienceMark
+    anchors.horizontalCenter: parent.horizontalGrid-1/4
+
+  ExperienceMark
+    anchors.horizontalCenter: parent.horizontalGrid-2/4
+
+  ExperienceMark
+    anchors.horizontalCenter: parent.horizontalGrid-3/4
+
+ExperienceBarPanel < Panel
+  propagate-mouse-event: false
+  @forward-state changed
+
+  UIWidget
+    id: regionIcon
+    @bind self: e_levelRegion
+    size: 20sp 20sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    image-size: 20sp 20sp
+    visible: false
+
+  Label.hover-on
+    id: level
+    @bind self: e_level
+    anchors.top: parent.top
+    anchors.left: regionIcon.right
+    anchors.bottom: parent.bottom
+    margin-left: 7sp
+    phantom: false
+    color: white
+    font-style: baserounded
+    font-size: 0.8em
+    text-align: center
+    text-horizontal-auto-resize: true
+    @forward-state on
+
+    $!checked:
+      anchors.left: parent.left
+
+    $!changed !checked:
+      margin-left: 0sp
+
+    UIWidget.phantom
+      id: blessIcon
+      @bind self: e_blessIcon
+      size: 0.4em 0.4em
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 0.6em
+      visible: false
+
+  Label
+    id: nightmareBonus
+    @bind self: e_nightmareBonus
+    anchors.top: parent.top
+    anchors.left: level.right
+    anchors.bottom: parent.bottom
+    margin-left: 2sp
+    color: #973ac1
+    font-style: baserounded
+    font-size: 0.8em
+    text-align: center
+    text-horizontal-auto-resize: true
+    !tooltip: tr('This is the bonus power you receive due to your Nightmare level')
+    phantom: false
+    @slot onHoverChange: function(self, hovered) _changeExperienceBar(hovered) end
+
+  BoldProgressBar
+    id: experienceBar
+    @bind self: e_experienceBar
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: prev.right
+    anchors.right: parent.right
+    margin-left: 20sp
+    margin-right: 5sp
+    @field baseMarginLeft: '20sp'
+    @forward-state on
+
+    ThinProgressBarOverlay
+      image-color: pallet-blue-disabled
+      color: alpha
+
+      $changed !on:
+        image-color: pallet-blue-hover
+        *accelerated @animation image-color: 0.5s -1 alternate 1s 2
+          - pallet-blue-disabled
+          - pallet-blue-lighter
+      $on:
+        image-color: #973ac1
+
+    ExperienceMarks
+      id: experienceMarks
+      @bind self: e_experienceMarks
+      anchors.fill: parent
+
+  UIWidget.phantom
+    id: clan
+    @bind self: e_clan
+    size: 24sp 24sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: nightmareBonus.right
+    margin-left: 5sp
+    @field baseImage: '/assets/images_ui/pokeball_loading'
+    @field baseMarginLeft: '5sp'
+
+    $checked:
+      size: 20sp 20sp
+
+HealthBarPanel < Panel
+  padding-right: 1sp
+  phantom: false
+  layout: anchor
+    fit-horizontal-children: true
+  @slot onMouseDown: function(...) _onActionBarMouseDown(...) end
+  @forward-state checked
+
+  $checked:
+    padding-right: 4sp
+
+  BoldProgressBar.phantom
+    id: bar
+    @bind self: e_healthBar
+    width: 64sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: next.right
+    margin-left: -6sp
+    margin-right: 5sp
+    visible: true
+
+    $checked:
+      visible: false
+
+    ThinProgressBarOverlay
+      @bind self: e_healthBarOverlay
+      image-color: #599d54
+      color: alpha
+
+  Label
+    id: value
+    @bind self: e_healthValue
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 3sp
+    font-style: baserounded
+    font-size: 0.8em
+    icon-source: @FontAwesome-blackrounded-18sp-xf004
+    icon-align: right
+    icon-color: #64f064
+    text-align: right
+    text-horizontal-auto-resize: true
+    text-padding-right: 27sp
+
+    $checked:
+      icon-color: alpha
+
+  UIWidget.phantom
+    id: icon
+    @bind self: e_healthIcon
+    size: 22sp 20sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: prev.right
+    icon-source: @FontAwesome-blackrounded-18sp-xf004
+    icon-align: bottomRight
+    icon-color: #444
+    visible: false
+
+    $checked:
+      visible: true
+
+    UIWidget.phantom
+      id: overlay
+      @bind self: e_healthIconOverlay
+      size: 22sp 20sp
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      clipping: true
+      icon-source: @FontAwesome-blackrounded-18sp-xf004
+      icon-align: bottomRight
+      icon-color: #599d54
+      visible: false
+
+SkillBarPanel < Panel
+  propagate-mouse-event: false
+  padding-left: 5sp
+  layout: anchor
+    fit-horizontal-children: true
+
+.skill-bar
+  id: bar
+  width: 64sp
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.left: next.right
+  margin-left: -10sp
+  margin-right: 4sp
+
+  $hidden:
+    width: 0
+
+SkillValueLabel < Label
+  id: value
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.bottom: parent.bottom
+  phantom: false
+  font-style: baserounded
+  font-size: 0.8em
+  text: 0
+  text-align: right
+  text-horizontal-auto-resize: true
+  text-padding-right: 25sp
+
+FishingBarPanel < SkillBarPanel
+  BoldProgressBar.skill-bar
+    @bind self: e_fishingBar
+
+    ThinProgressBarOverlay
+      color: alpha
+      image-color: pallet-blue-disabled
+
+  SkillValueLabel
+    @bind self: e_fishingLevel
+    !tooltip: tr('Fishing Level')
+
+  UIWidget.phantom
+    id: icon
+    size: 20sp 20sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: prev.right
+    icon-source: images/fishing
+    icon-size: 20sp 20sp
+
+StaminaBarPanel < SkillBarPanel
+  BoldProgressBar.skill-bar
+    @bind self: e_staminaBar
+
+    ThinProgressBarOverlay
+      color: alpha
+      image-color: pallet-yellow-idle
+
+  SkillValueLabel
+    id: value
+    @bind self: e_stamina
+    text-padding-right: 22sp
+
+  UIWidget.phantom
+    id: icon
+    size: 18sp 18sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: prev.right
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-16sp-xf251
+    icon-color: pallet-yellow-idle
+
+EnergyBarPanel < SkillBarPanel
+  height: 34sp
+  phantom: false
+  maximum-width: -1
+  margin-right: 1sp
+  tooltip-delay: 0
+  @forward-state checked
+  @slot onHoverChange: function(self, hovered) onHoverEnergyBar(self, hovered) end
+
+  $hidden:
+    maximum-width: 0
+
+  BoldProgressBar.skill-bar
+    id: bar
+    phantom: true
+    @forward-state checked
+
+    ThinProgressBarOverlay
+      id: overlay
+      color: alpha
+      image-color: pallet-red-idle
+
+      $checked:
+        image-color: #3ecbff
+
+  SkillValueLabel
+    id: value
+    phantom: true
+    text-padding-right: 22sp
+
+  UIWidget.phantom
+    id: icon
+    size: 18sp 18sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: prev.right
+    margin-right: 2sp
+    icon-source: @FontAwesome-blackrounded-16sp-xe0b7
+    icon-color: pallet-red-idle
+
+    $checked:
+      icon-color: #3ecbff
+
+NightmareBarPanel < SkillBarPanel
+  BoldProgressBar.skill-bar
+    @bind self: e_nightmareBar
+    margin-left: -4sp
+
+    ThinProgressBarOverlay
+      color: alpha
+      image-color: #973ac1
+
+  SkillValueLabel
+    @bind self: e_nightmareLevel
+    !tooltip: tr('Nightmare Level')
+
+  UIWidget.phantom
+    id: icon
+    size: 20sp 20sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.right: prev.right
+    icon-source: /assets/images_ui/game/topmenu/nightmare_small
+    icon-size: 24sp 24sp
+
+ConditionPanel < UIConditionBar.phantom
+  id: conditionBar
+  height: 32sp
+  anchors.fill: none
+  margin: 0 30sp 18sp 30sp
+  propagate-mouse-event: false
+  layout: flow
+    align: left
+  @field opacityGroup: 1
+  @slot onChildRemove: function(...) onConditionBarChildRemove(...) end
+  @custom-state legacy
+
+  $checked !legacy:
+    margin: 0 0 4sp 0
+  $legacy:
+    margin: 0 4sp 0 14sp
+
+ActionPreviewItem < PreviewItem
+  anchors.left: actionBarWindow.right
+  anchors.bottom: parent.bottom
+  margin-left: 3sp
+  margin-bottom: 5sp
+  opacity: 0
+  color: pallet-hover
+  item-color: pallet-hover
+
+  $disabled:
+    color: pallet-disabled
+    item-color: pallet-disabled
+  $changed:
+    anchors.bottom: actionBarWindow.bottom
+    margin-left: -10sp
+    margin-bottom: 9sp
+
+  Label
+    id: count
+    anchors.fill: parent
+    font-auto-resize: true
+    text-align: bottomRight
+    font-style: baserounded
+    $on:
+      color: #ff5959
+    @slot onTextChange: function(self, text) self:setOn(text ~= '' and tonumber(text) <= 3) end
+
+ActionSlotBase < UIItem
+  !width: ACTION_SLOT_SIZE
+  !height: ACTION_SLOT_SIZE
+  padding: 1sp
+  on: true
+  color: pallet-idle
+  item-color: pallet-idle
+  background-color: pallet-a-4-light
+  !border-color: ActionBorderByType[3]
+  border-width: 1sp
+  opacity: 1
+  @forward-state checked
+
+  $hover:
+    color: pallet-hover
+    item-color: pallet-hover
+    background-color: #ffffff4d
+    !border-color: 'white'
+  $dragging:
+    !border-color: colortostring(Color.fromAlias('pallet-blue-idle'))
+    opacity: 0.7
+  $!on:
+    color: pallet-disabled
+    item-color: pallet-disabled
+  @transition background-color: 200ms cubic ease-out
+  @transition border-color: 200ms cubic ease-out
+  @transition color: 200ms cubic ease-out
+  @transition opacity: 200ms cubic ease-out
+
+  ProgressRect.h6
+    id: progressRect
+    percent: 100
+    background-color: #000b
+
+    $checked:
+      background-color: progress-red
+
+  Label
+    id: actionKey
+    height: 16sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: -1sp
+    text-padding-left: 2sp
+    font-auto-resize: true
+    text-align: right
+    font-style: baserounded
+    font-size: 0.63em
+
+    $checked:
+      color: pallet-red-idle
+    @transition color: 0.2s cubic ease-out
+
+ActionSlot < ActionSlotBase
+  virtual: true
+  @field isAction: true
+  @field showDrag: true
+  @slot onClick: _onActionSlotClick(self)
+  @slot onMouseDown: function(...) _onActionSlotMouseDown(...) end
+
+  $checked:
+    !border-color: '#ff4c4c'
+
+ProfileControlPanel < Panel
+  size: 30sp 50sp
+  opacity: 1
+  @custom-state actionsHidden true
+  @forward-state on
+
+  $!on:
+    opacity: 0.2
+  $actionsHidden:
+    height: 5sp
+  $actionsHidden-in:
+    @transition height: 0.2s cubic
+
+  PaginationButton
+    id: next
+    size: 14sp 14sp
+    !tooltip: tr('Next profile')
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    phantom: false
+    opacity: 1
+    icon-source: @FontAwesome-blackglowed-14sp-xf077
+    @field baseTooltip: tr('Next profile') .. '%s'
+    @slot onClick: nextProfile()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-14sp-xf077
+    $!on:
+      phantom: true
+
+  Label
+    id: profileName
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    phantom: false
+    opacity: 1
+    text-align: center
+    font-size: 0.6em
+    cursor: none
+    @slot onMouseDown: |
+      function(self, ...)
+        if not self:isOn() then
+          g_game.playInterfaceSound('drop_02')
+          return showProfiles()
+        end
+        emit(self:getParent():getParent(), 'onMouseDown', ...)
+      end
+
+    $!on hover:
+      cursor: hand
+
+  PaginationButton
+    id: prev
+    size: 14sp 14sp
+    !tooltip: tr('Previous profile')
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    phantom: false
+    opacity: 1
+    icon-source: @FontAwesome-blackglowed-14sp-xf078
+    @field baseTooltip: tr('Previous profile') .. '%s'
+    @slot onClick: prevProfile()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-14sp-xf078
+    $!on:
+      phantom: true
+
+PageControlPanel < Panel
+  size: 70sp 30sp
+  padding-left: 10sp
+  padding-right: 15sp
+  opacity: 1
+  @custom-state actionsHidden true
+
+  $hidden:
+    width: 0
+  $actionsHidden:
+    width: 0
+    opacity: 1e-12
+  $disabled:
+    opacity: 0.2
+
+  PaginationButton
+    id: next
+    size: 14sp 14sp
+    !tooltip: tr('Next page')
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-blackglowed-14sp-xf054
+    @field baseTooltip: tr('Next page') .. '%s'
+    @slot onClick: nextPage()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-14sp-xf054
+    $disabled:
+      icon-color: pallet-idle
+
+  ResizableLabel
+    id: page
+    anchors.centerIn: parent
+    text-align: center
+    text-offset-x: 1sp
+    font-size: 0.7em
+    phantom: false
+
+  PaginationButton
+    id: prev
+    size: 14sp 14sp
+    !tooltip: tr('Previous page')
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-blackglowed-14sp-xf053
+    @field baseTooltip: tr('Previous page') .. '%s'
+    @slot onClick: prevPage()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-14sp-xf053
+    $disabled:
+      icon-color: pallet-idle
+
+GameActionSlot < ActionSlotBase
+  !width: ACTION_SLOT_SIZE
+  icon-align: center
+  icon-size: 32sp 32sp
+  icon-offset-y: 0
+  @slot onMouseDown: function(...) _onGameActionSlotMouseDown(...) end
+
+  $changed:
+    icon-offset-y: 1sp
+    @animation icon-offset-y: 0.5s -1 alternate
+      - 1sp
+      - 0sp
+      - -1sp
+
+GameActionPanel < Panel
+  clipping: true
+  $changed-in:
+    @transition width: 0.2s,0.2s cubic
+    @transition margin-left: 0.2s,0.2s cubic
+    @transition opacity: 0.2s cubic
+  $changed-out:
+    @transition width: 0.2s cubic
+    @transition margin-left: 0.2s cubic
+    @transition opacity: 0.2s,0.2s cubic
+
+  GameActionSlot
+    id: pokedexButton
+    @bind self: e_pokedexButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    icon-source: images/pokedex
+    @field inventorySlot: Slots.Pokedex
+    @slot onClick: function(...) _onGameActionSlotClick(...) end
+
+  GameActionSlot
+    id: fishingButton
+    @bind self: e_fishingButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: pokedexButton.right
+    margin-left: 4sp
+    icon-source: images/fishing
+    @field inventorySlot: Slots.Fishing
+    @slot onClick: function(...) _onGameActionSlotClick(...) end
+
+  GameActionSlot
+    id: mobilityButton
+    @bind self: e_mobilityButton
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: fishingButton.right
+    margin-left: 4sp
+    icon-source: images/vehicle
+    visible: false
+    @field onUseCallback: function() modules.game_localplayer.onUseMobility() end
+    @slot onClick: function(...) _onGameActionSlotClick(...) end
+
+ActionBarWindow < UIWidget
+  id: actionBarWindow
+  anchors.top: none
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.bottom: parent.bottom
+  margin-left: 0
+  !margin-bottom: -ACTION_SLOT_SIZE - math.round(dpunittopixels('9sp'))
+  !padding-left: math.max(28, dpunittopixels('28sp'))
+  focusable: false
+  image-source: /assets/images_ui/trapeze
+  image-color: panel-image-idle
+  image-border-top: 44
+  image-border-left: 44
+  image-border-right: 44
+  image-border-bottom: 5
+  layout: anchor
+    fit-children: true
+  @field opacityGroup: 1
+  @slot onCustomStateChange: function(...) return _onActionBarCustomStateChange(...) end
+  @slot onGeometryChange: function(...) return _onActionBarGeometryChange(...) end
+  @slot onMouseDown: function(...) return _onActionBarMouseDown(...) end
+  @slot onMouseUp: return true
+  @custom-state actionsHidden true
+  @custom-state legacy
+  @forward-state changed
+  @forward-state actionsHidden
+  @forward-state legacy
+
+  $!actionsHidden:
+    !margin-bottom: 0
+  $actionsHidden checked:
+    !margin-bottom: -ACTION_SLOT_SIZE - math.round(dpunittopixels('9sp')) - math.round(dpunittopixels('30sp'))
+  $legacy:
+    anchors.top: parent.top
+    anchors.bottom: none
+    margin-left: 6sp
+    !margin-bottom: 0
+    !padding-left: 0
+    image-color: alpha
+  @transition margin-bottom: 0.2s cubic
+
+  ProfileControlPanel
+    id: profileControls
+    @bind self: e_profileControls
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 5sp
+
+  GameActionPanel
+    id: gameActions
+    @bind self: e_gameActions
+    !width: ACTION_SLOT_SIZE * 2 + dpunittopixels('4sp')
+    !height: ACTION_SLOT_SIZE + 2
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 8sp
+    !margin-bottom: dpunittopixels('9sp') - 1
+    opacity: 1
+
+    $changed:
+      width: 0
+      margin-left: 0
+      opacity: 1e-12
+
+    $checked !changed:
+      !width: ACTION_SLOT_SIZE * 3 + dpunittopixels('8sp')
+
+  VerticalSeparator
+    id: verticalSeparator
+    !height: ACTION_SLOT_SIZE + dpunittopixels('7sp')
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    margin-left: 6sp
+    margin-bottom: 6sp
+
+    $changed:
+      width: 0
+    $changed-in:
+      @transition width: 0.2s,0.2s cubic
+    $changed-out:
+      @transition width: 0.2s cubic
+
+  Panel
+    id: actionBarBody
+    @bind self: e_actionBarBody
+    anchors.left: prev.right
+    anchors.bottom: parent.bottom
+    !padding-left: ACTION_BODY_PADDING_LEFT
+    !padding-right: ACTION_BODY_PADDING_RIGHT
+    padding-bottom: 8sp
+    layout: anchor
+      fit-children: true
+
+    Panel
+      id: actionBar
+      @bind self: e_actionBar
+      !height: ACTION_SLOT_SIZE
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      layout: horizontalBox
+        align: topLeft
+        fit-children: true
+        !spacing: ACTION_SLOT_SPACING
+
+    UIWidget
+      id: resizeEdge
+      size: 1 1
+      phantom: true
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+  HealthBarPanel
+    id: healthPanel
+    @bind self: e_healthPanel
+    height: 34sp
+    maximum-width: -1
+    anchors.left: gameActions.left
+    anchors.bottom: prev.top
+    margin-left: 0
+    margin-bottom: -2sp
+    @custom-state actionsHidden true
+
+    $changed !hidden:
+      margin-left: 12sp
+    $changed-in:
+      @transition margin-left: 0.2s,0.2s cubic
+    $changed-out:
+      @transition margin-left: 0.2s cubic
+    $actionsHidden:
+      anchors.left: parent.left
+      margin-left: 5sp
+    $hidden:
+      maximum-width: 0
+
+  FishingBarPanel
+    id: fishingPanel
+    @bind self: e_fishingPanel
+    height: 34sp
+    maximum-width: -1
+    anchors.right: actionBarBody.right
+    anchors.bottom: healthPanel.bottom
+    !margin-right: ACTION_BODY_PADDING_RIGHT
+    visible: false
+
+    $hidden:
+      maximum-width: 0
+
+  EnergyBarPanel
+    id: redEnergyPanel
+    @bind self: e_redEnergyPanel
+    anchors.right: prev.left
+    anchors.bottom: healthPanel.bottom
+    @field name: tr('Red Energy')
+    @field identifier: 'energy_red'
+
+  EnergyBarPanel
+    id: blueEnergyPanel
+    @bind self: e_blueEnergyPanel
+    anchors.right: prev.left
+    anchors.bottom: healthPanel.bottom
+    checked: true
+    @field name: tr('Blue Energy')
+    @field identifier: 'energy_blue'
+
+  StaminaBarPanel
+    id: staminaPanel
+    @bind self: e_staminaPanel
+    height: 34sp
+    maximum-width: -1
+    anchors.right: prev.left
+    anchors.bottom: healthPanel.bottom
+    margin-right: 1sp
+    visible: false
+
+    $hidden:
+      maximum-width: 0
+
+  NightmareBarPanel
+    id: nightmarePanel
+    @bind self: e_nightmarePanel
+    height: 34sp
+    maximum-width: -1
+    anchors.right: staminaPanel.left
+    anchors.bottom: healthPanel.bottom
+    margin-right: 1sp
+    visible: false
+
+    $hidden:
+      maximum-width: 0
+
+  ExperienceBarPanel
+    id: experienceBarPanel
+    height: 34sp
+    anchors.left: healthPanel.right
+    anchors.right: nightmarePanel.left
+    anchors.bottom: healthPanel.bottom
+    margin-left: 5sp
+
+  PageControlPanel
+    id: pageControls
+    @bind self: e_pageControls
+    anchors.left: fishingPanel.right
+    anchors.verticalCenter: actionBarBody.verticalCenter
+    margin-bottom: 4sp
+    visible: true
+    @custom-state legacy
+
+    $!legacy disabled:
+      visible: false
+
+  ToggleIconButton
+    id: toggleActionsBtn
+    @bind self: e_toggleActionsBtn
+    size: 20sp 20sp
+    !tooltip: tr('Minimize')
+    anchors.top: experienceBarPanel.top
+    anchors.left: prev.left
+    margin-top: 7sp
+    margin-left: 2sp
+    icon-source: @FontAwesome-flat-20sp-xf0d7
+    rotation: 0
+    visible: true
+    @field baseTooltip: tr('Minimize')
+    @field baseTooltipHidden: tr('Maximize')
+    @custom-state actionsHidden true
+    @custom-state legacy false
+    @slot onClick: toggleActions()
+
+    $checked !actionsHidden !legacy:
+      margin-left: 21sp
+    $actionsHidden !legacy:
+      !tooltip: tr('Maximize')
+      rotation: 90
+    $legacy:
+      visible: false
+    !@transition rotation: MDIWINDOW_MINIMIZE_TIME .. 'ms'

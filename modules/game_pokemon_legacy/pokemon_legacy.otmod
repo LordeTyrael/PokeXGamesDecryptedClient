@@ -1,0 +1,7 @@
+Module
+  name: game_pokemon_legacy
+  sandboxed: true
+  dependencies: [ menu_game, menu_options, game_pokemon ]
+  scripts: [ pokemon_legacy ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,900 @@
+LocationMark < Image
+  image-source: /assets/images_ui/game/minimap/mark
+  icon-source: @FontAwesome-blackrounded-16-xf0d8
+  icon-align: top
+  icon-color: pallet-green-idle
+  z-index: 5
+
+  $changed !checked:
+    icon-source: @FontAwesome-blackrounded-16-xf0d7
+    icon-align: bottom
+    icon-color: pallet-red-idle
+  $checked:
+    icon-color: alpha
+
+NewInvite < MainWindowHeadless
+  size: 500sp 400sp
+  !text: tr('Invite a player')
+
+  LineEdit
+    id: name
+    !placeholder: tr('Player name')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+
+  Label
+    id: info
+    !text: tr('Please read the terms and conditions for inviting a player before adding someone to your house.')
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 10sp 2sp 0 2sp
+    font-size: 0.9em
+    text-vertical-auto-resize: true
+    text-wrap: true
+
+  ScrollablePanel
+    id: termsPanel
+    anchors.top: info.bottom
+    anchors.bottom: confirmCheckBox.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 10sp 18sp 10sp 2sp
+    padding: 5sp 5sp 5sp 5sp
+    vertical-scrollbar: termsScroll
+
+    LabelHtml
+      id: terms
+      !markdown: InviteTerms
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      page-vertical-auto-resize: true
+      font-size: 0.9em
+
+  VerticalScrollBar
+    id: termsScroll
+    anchors.top: termsPanel.top
+    anchors.bottom: termsPanel.bottom
+    anchors.left: termsPanel.right
+    margin-left: 5sp
+    step: 20sp
+
+  CheckBox
+    id: confirmCheckBox
+    !text: tr('I accept the terms and rules for inviting a player to my house')
+    anchors.bottom: next.top
+    anchors.left: info.left
+    margin-bottom: 15sp
+    @slot onCheckedChange: function(self, checked) self:getSiblingWidget('confirmButton'):setEnabled(checked) end
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr('Confirm')
+    width: 120sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 8sp
+    enabled: false
+    @slot onClick: confirmInvite()
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 120sp
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 8sp
+    @slot onClick: closeNewInvite()
+
+DoorWidget < HandButton.hover-on
+  !tooltip: tr('Click to change access to this door')
+  height: 34sp
+  @forward-state checked
+  @forward-state on
+  @slot onClick: self:setChecked(not self:isChecked())
+
+  ImageFixed
+    id: image
+    size: 21sp 24sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: images/closed_door
+    phantom: true
+
+    $checked:
+      image-source: images/checked_door
+
+  Label
+    id: name
+    width: 150sp
+    anchors.top: image.top
+    anchors.bottom: image.bottom
+    anchors.left: image.right
+    margin-left: 10sp
+    text-align: left
+    font-auto-resize: true
+
+  IconButton.hover-parent-on
+    id: copyButton
+    !tooltip: tr('Copy door position')
+    size: 12sp 12sp
+    anchors.left: name.right
+    anchors.verticalCenter: name.verticalCenter
+    margin-left: 12sp
+    icon-source: @FontAwesome-flat-12sp-xf0c5
+    opacity: 0
+    @slot onClick: copyPosition(self:getParent())
+
+    $on:
+      opacity: 1
+    @transition opacity: 200ms
+
+  IconButton.hover-parent-on
+    id: positionButton
+    !tooltip: tr('Show door position on map')
+    size: 12sp 12sp
+    anchors.left: copyButton.right
+    anchors.verticalCenter: copyButton.verticalCenter
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-12sp-xf5a0
+    opacity: 0
+    @slot onClick: showPositionOnMap(self:getParent())
+
+    $on:
+      opacity: 1
+    @transition opacity: 200ms
+
+ChangeAccessWindow < MainWindowHeadless
+  id: changeAccessWindow
+  !text: tr('Update Access')
+  width: 300sp
+  visible: false
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEnter: confirmAccess() return true
+  @slot onEscape: hideChangeAccess()
+
+  $checked:
+    !text: tr('New Access')
+
+  LineEdit
+    id: name
+    @bind self: e_addProfileNameEdit
+    !placeholder: tr('Access name') .. '...'
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 15
+
+  SmallCheckBox
+    id: viewLogsPermission
+    !text: tr('View logs permission')
+    !tooltip: tr('Allows viewing house logs')
+    anchors.left: parent.left
+    anchors.top: name.bottom
+    margin-top: 10sp
+    margin-left: 2sp
+
+  ScrollablePanel
+    id: doorsContent
+    maximum-height: 220sp
+    minimum-height: 100sp
+    anchors.top: viewLogsPermission.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-right: 18sp
+    padding: 5sp 8sp 5sp 8sp
+    vertical-scrollbar: doorsContentScroll
+    layout: verticalBox
+      align: top
+      fit-children: true
+      spacing: 5sp
+
+  VerticalScrollBar
+    id: doorsContentScroll
+    anchors.top: doorsContent.top
+    anchors.bottom: doorsContent.bottom
+    anchors.left: doorsContent.right
+    margin-left: 5sp
+    step: 20sp
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr('Confirm')
+    width: 120sp
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 15sp
+    margin-right: 8sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    width: 120sp
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 8sp
+    @slot onClick: emit(self:getParent(), 'onEscape')
+
+TableActionButton < HandButton.hover-on
+  !text: tr('Invite a friend') .. ' +'
+  height: 30sp
+  background-color: alpha
+  @slot onClick: |
+    function(self)
+      if self:isChecked() then
+        newAccess()
+      else
+        newInvite()
+      end
+    end
+
+  $checked:
+    !text: tr('Create an access') .. ' +'
+  $on:
+    background-color: text-light-bg-focus
+
+AccessTableRow < UIWidget.hover-on
+  height: 30sp
+  background-color: table-row-bg-primary
+  @forward-state on
+  @forward-state checked
+
+  $alternate:
+    background-color: alpha
+  $on:
+    background-color: text-light-bg-focus
+  @transition background-color: 100ms
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: next.left
+    margin-right: 10sp
+    font-auto-resize: true
+    font-size: 0.9em
+    text-offset-x: 10sp
+    text-align: left
+
+  IconButton.hover-parent-on
+    id: edit
+    !tooltip: tr('Edit access permissions')
+    size: 12sp 12sp
+    anchors.right: next.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 7sp
+    icon-source: @FontAwesome-flat-12sp-xf044
+    opacity: 0
+    @slot onClick: editAccess(self:getParent())
+
+    $on checked:
+      opacity: 1
+    @transition opacity: 100ms
+
+  IconButton.hover-parent-on
+    id: remove
+    !tooltip: tr('Remove access')
+    size: 12sp 12sp
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-top: 1sp
+    margin-right: 10sp
+    icon-source: @FontAwesome-flat-12sp-xf00d
+    icon-color: pallet-red-idle
+    opacity: 0
+    @slot onClick: removeAccess(self:getParent())
+
+    $on checked:
+      opacity: 1
+    $hover:
+      icon-color: pallet-red-hover
+    $pressed:
+      icon-color: pallet-red-pressed
+    @transition opacity: 100ms
+
+InvitesTableRow < UIWidget.hover-on
+  height: 30sp
+  background-color: table-row-bg-primary
+  opacity: 0.6
+  @forward-state on
+  @forward-state checked
+  @forward-state changed
+
+  $alternate:
+    background-color: alpha
+  $checked:
+    opacity: 1
+  $changed:
+    opacity: 0.4
+  $on:
+    background-color: text-light-bg-focus
+    opacity: 1
+  @transition background-color: 100ms
+
+  Label
+    id: name
+    width: 120sp
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    font-auto-resize: true
+    font-size: 0.9em
+    text-offset-x: 10sp
+    text-align: left
+
+  IconButton.hover-parent-on
+    id: kick
+    !tooltip: tr('Teleport player to outside house')
+    size: 12sp 12sp
+    anchors.left: name.right
+    anchors.verticalCenter: name.verticalCenter
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-11sp-xe00f
+    icon-color: text-highlight-idle
+    icon-offset-y: 1sp
+    opacity: 0
+    @slot onClick: kickPlayer(self:getParent())
+
+    $on checked:
+      opacity: 1
+    $hover:
+      icon-color: text-highlight-hover
+    $pressed:
+      icon-color: text-highlight-pressed
+    $hidden:
+      size: 0 0
+      margin-left: 0
+    @transition opacity: 100ms
+
+  IconButton.hover-parent-on
+    id: invite
+    !tooltip: tr('Invite player')
+    size: 12sp 12sp
+    anchors.left: kick.right
+    anchors.verticalCenter: kick.verticalCenter
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-12sp-x2b
+    icon-color: pallet-green-idle
+    opacity: 0
+    @slot onClick: newInvite(self:getSiblingWidget('name'):getText())
+
+    $on changed:
+      opacity: 1
+    $hover:
+      icon-color: pallet-green-hover
+    $pressed:
+      icon-color: pallet-green-pressed
+    $hidden:
+      size: 0 0
+      margin-left: 0
+    @transition opacity: 100ms
+
+  IconButton.hover-parent-on
+    id: remove
+    !tooltip: tr('Remove player')
+    size: 12sp 12sp
+    anchors.left: invite.right
+    anchors.verticalCenter: invite.verticalCenter
+    margin-top: 1sp
+    margin-left: 8sp
+    icon-source: @FontAwesome-flat-12sp-xf00d
+    icon-color: pallet-red-idle
+    opacity: 0
+    @slot onClick: removeInvite(self:getParent())
+
+    $on:
+      opacity: 1
+    $hover:
+      icon-color: pallet-red-hover
+    $pressed:
+      icon-color: pallet-red-pressed
+    @transition opacity: 100ms
+
+  Label
+    id: access
+    width: 95sp
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: parent.horizontalCenter
+    margin-left: 21sp
+    font-auto-resize: true
+    text-offset-x: 15sp
+    text-align: left
+    font-size: 0.9em
+
+  IconButton.hover-parent-on
+    id: edit
+    !tooltip: tr('Edit player access')
+    size: 12sp 12sp
+    anchors.left: access.right
+    anchors.verticalCenter: access.verticalCenter
+    margin-left: 7sp
+    icon-source: @FontAwesome-flat-12sp-xf044
+    opacity: 0
+    @slot onClick: editPlayerAccess(self:getParent())
+
+    $on checked:
+      opacity: 1
+    @transition opacity: 100ms
+
+HouseWindow < MainWindow
+  id: mainWindow
+  size: 700sp 540sp
+  visible: false
+  @slot onEscape: closeHouseWindow()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('House')
+
+  WindowBody
+    id: windowBody
+
+    TextScrollComboBox
+      @bind self: e_housesComboBox
+      id: housesComboBox
+      height: 40sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.horizontalCenter
+      margin-right: 9sp
+      @slot onOptionEdit: function(_, _, data) onHouseComboBoxOptionEdit(data) end
+
+    Panel
+      @bind self: e_houseInfoPanel
+      id: houseInfo
+      anchors.top: housesComboBox.bottom
+      anchors.left: parent.left
+      anchors.right: housesComboBox.right
+      layout: anchor
+        fit-vertical-children: true
+
+      ResizableLabel
+        id: ownerText
+        !text: tr('Owner') .. ':'
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 5sp
+        margin-left: 2sp
+        color: text-highlight-idle
+
+      Label
+        id: ownerValue
+        anchors.top: ownerText.top
+        anchors.bottom: ownerText.bottom
+        anchors.right: parent.right
+        anchors.left: ownerText.right
+        margin-right: 10sp
+        margin-left: 10sp
+        text-align: right
+        font-style: normal
+        font-auto-resize: true
+
+        $checked:
+          font-style: italic
+
+      ResizableLabel
+        id: sizeText
+        !text: tr('Size') .. ':'
+        anchors.top: ownerText.bottom
+        anchors.left: ownerText.left
+        margin-top: 2sp
+        color: text-highlight-idle
+
+      Label
+        id: sizeValue
+        anchors.top: sizeText.top
+        anchors.bottom: sizeText.bottom
+        anchors.right: ownerValue.right
+        anchors.left: sizeText.right
+        margin-left: 10sp
+        text-align: right
+        font-auto-resize: true
+        @field baseText: tr('%s tiles')
+
+      ResizableLabel
+        id: rentText
+        !text: tr('Rent value') .. ':'
+        anchors.top: sizeText.bottom
+        anchors.left: sizeText.left
+        margin-top: 2sp
+        color: text-highlight-idle
+
+      Label
+        id: rentValue
+        anchors.top: rentText.top
+        anchors.bottom: rentText.bottom
+        anchors.right: sizeValue.right
+        anchors.left: rentText.right
+        margin-left: 10sp
+        text-align: right
+        font-auto-resize: true
+
+      ResizableLabel
+        id: rentDueText
+        !text: tr('Rent due') .. ':'
+        anchors.top: rentText.bottom
+        anchors.left: sizeText.left
+        margin-top: 2sp
+        color: text-highlight-idle
+        visible: false
+
+      Label
+        id: rentDueValue
+        anchors.top: rentDueText.top
+        anchors.bottom: rentDueText.bottom
+        anchors.right: sizeValue.right
+        anchors.left: rentDueText.right
+        margin-left: 10sp
+        text-align: right
+        font-auto-resize: true
+        visible: false
+
+      UIWidget
+        id: rentWarning
+        !text: tr('Please leave this amount of money in your Pokémon Center depot.')
+        anchors.top: rentDueText.bottom
+        anchors.left: sizeText.left
+        anchors.right: sizeValue.right
+        margin-top: 5sp
+        color: pallet-red-idle
+        icon-source: @FontAwesome-flat-12sp-xf071
+        icon-align: left
+        icon-color: pallet-red-idle
+        icon-offset-y: -1sp
+        text-offset-x: 18sp
+        text-padding-right: 5sp
+        text-align: left
+        text-wrap: true
+        text-vertical-auto-resize: true
+        font-size: 0.7em
+        visible: false
+
+        $changed:
+          icon-color: pallet-gray-idle
+          color: pallet-gray-idle
+
+    Panel
+      @bind self: e_houseButtonsPanel
+      id: houseButtons
+      height: 170sp
+      anchors.top: housesComboBox.top
+      anchors.left: housesComboBox.right
+      anchors.right: parent.right
+      margin-left: 20sp
+
+      IconButton
+        id: teleportPlayer
+        !tooltip: tr('Teleport yourself to outside house')
+        size: 30p 20sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 10sp
+        margin-left: 2sp
+        icon-size: 24sp 24sp
+        icon-source: @FontAwesome-flat-18sp-xe00f
+        icon-color: text-highlight-idle
+        @slot onClick: teleportPlayer(self)
+
+        $hover:
+          icon-color: text-highlight-hover
+        $pressed:
+          icon-color: text-highlight-pressed
+        $changed:
+          !tooltip: tr('Teleport to house')
+          icon-color: pallet-idle
+          icon-source: /assets/images_ui/game/location
+        $changed hover:
+          icon-color: pallet-hover
+        $changed pressed:
+          icon-color: pallet-pressed
+        $changed disabled:
+          icon-color: pallet-disabled
+
+      IconButton
+        id: housePosition
+        !tooltip: tr('Show house position on map')
+        size: 20p 20sp
+        anchors.verticalCenter: teleportPlayer.verticalCenter
+        anchors.left: teleportPlayer.right
+        margin-left: 10sp
+        margin-bottom: 2sp
+        icon-source: @FontAwesome-flat-18sp-xf5a0
+        @slot onClick: showPositionOnMap(self)
+
+      BlueSmallButton
+        id: sellHouseButton
+        !text: tr('Sell house')
+        size: 110sp 32sp
+        anchors.verticalCenter: housePosition.verticalCenter
+        anchors.left: housePosition.right
+        margin-left: 10sp
+        @slot onClick: sellHouseToPlayer()
+
+      BlueSmallButton
+        id: removeInviteButton
+        !text: tr('Remove invite')
+        anchors.fill: sellHouseButton
+        visible: false
+        @slot onClick: removeOwnInvite()
+
+      BlueSmallButton
+        id: leaveHouseButton
+        !text: tr('Leave house')
+        size: 110sp 32sp
+        anchors.top: sellHouseButton.top
+        anchors.left: sellHouseButton.right
+        margin-left: 15sp
+        enabled: false
+        @slot onClick: leaveHouse()
+
+      SquareButtonME
+        id: openItemLogsButton
+        height: 40sp
+        anchors.top: sellHouseButton.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 15sp
+        layout: horizontalBox
+          align: center
+          spacing: 15sp
+        @slot onClick: showItemLogsWindow()
+        @forward-state hover
+        @forward-state pressed
+        @forward-state disabled
+
+        UIWidget.button-transition-icon-color
+          id: icon
+          size: 22sp 22sp
+          icon-source: images/item_logs
+          phantom: true
+
+        ResizableLabel.button-transition-color
+          id: text
+          !text: tr('Item logs')
+          font-size: 1.1em
+          text-align: center
+          text-offset-y: -2sp
+
+      SquareButtonME
+        id: openInviteLogsButton
+        height: 40sp
+        anchors.top: openItemLogsButton.bottom
+        anchors.left: openItemLogsButton.left
+        anchors.right: openItemLogsButton.right
+        margin-top: 12sp
+        layout: horizontalBox
+          align: center
+          spacing: 15sp
+        @slot onClick: showInviteLogsWindow()
+        @forward-state hover
+        @forward-state pressed
+        @forward-state disabled
+
+        UIWidget.button-transition-icon-color
+          id: icon
+          size: 22sp 22sp
+          icon-source: @FontAwesome-flat-22sp-xf00b
+          phantom: true
+
+        ResizableLabel.button-transition-color
+          id: text
+          !text: tr('Invite logs')
+          font-size: 1.1em
+          text-align: center
+          text-offset-y: -2sp
+
+    Panel
+      @bind self: e_houseContentPanel
+      id: houseContent
+      anchors.top: houseButtons.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8sp
+
+      Panel
+        id: invitesPanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        image-color: pallet-gray-pressed
+        image-source: /assets/images_ui/panel-border
+        image-border: 9
+
+        Panel
+          id: invitesHeader
+          height: 38sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+          Label
+            id: nameHeader
+            !text: tr('Name')
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.horizontalCenter
+            margin-right: -15sp
+            text-offset-x: 15sp
+            text-align: left
+            color: text-highlight-idle
+
+          Label
+            id: accessHeader
+            !text: tr('Access')
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: nameHeader.right
+            anchors.right: parent.right
+            margin-right: 5sp
+            text-offset-x: 15sp
+            text-align: left
+            color: text-highlight-idle
+
+        ScrollablePanel
+          id: invitesContent
+          anchors.top: invitesHeader.bottom
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: next.left
+          margin-top: 2sp
+          margin-right: 5sp
+          padding-left: 6sp
+          font-size: 0.9em
+          color: pallet-disabled
+          text-offset-y: -15sp
+          vertical-scrollbar: invitesContentScroll
+          layout: verticalBox
+            align: top
+            spacing: 3sp
+
+        VerticalScrollBar
+          id: invitesContentScroll
+          anchors.top: invitesHeader.bottom
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          margin-top: 1sp
+          margin-right: 5sp
+          step: 20sp
+
+      Panel
+        id: accessPanel
+        anchors.top: invitesPanel.top
+        anchors.left: invitesPanel.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-left: 10sp
+        image-color: pallet-gray-pressed
+        image-source: /assets/images_ui/panel-border
+        image-border: 9
+
+        Panel
+          id: accessHeader
+          height: 38sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+          Label
+            id: accessHeader
+            !text: tr('Access')
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            text-offset-x: 15sp
+            text-align: left
+            color: text-highlight-idle
+
+        ScrollablePanel
+          id: accessContent
+          anchors.top: accessHeader.bottom
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: next.left
+          margin-top: 2sp
+          margin-right: 5sp
+          padding-left: 6sp
+          font-size: 0.9em
+          color: pallet-disabled
+          text-offset-y: -15sp
+          vertical-scrollbar: accessContentScroll
+          layout: verticalBox
+            align: top
+            spacing: 3sp
+
+        VerticalScrollBar
+          id: accessContentScroll
+          anchors.top: accessHeader.bottom
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 20sp
+
+    Panel
+      @bind self: e_housePendingPanel
+      id: housePending
+      anchors.top: houseButtons.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+      Label
+        id: info
+        !text: tr('Please read the terms and rules before accepting a house invite. After that, confirm and accept the invite.')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-left: 2sp
+        text-vertical-auto-resize: true
+        text-wrap: true
+
+      ScrollablePanel
+        id: termsPanel
+        anchors.top: info.bottom
+        anchors.bottom: confirmCheckBox.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 10sp 18sp 10sp 2sp
+        padding: 5sp 5sp 5sp 5sp
+        vertical-scrollbar: termsScroll
+
+        LabelHtml
+          id: terms
+          !markdown: AcceptTerms
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          page-vertical-auto-resize: true
+          font-size: 0.9em
+
+      VerticalScrollBar
+        id: termsScroll
+        anchors.top: termsPanel.top
+        anchors.bottom: termsPanel.bottom
+        anchors.left: termsPanel.right
+        margin-left: 5sp
+        step: 20sp
+
+      CheckBox
+        id: confirmCheckBox
+        !text: tr('I accept the terms and rules for accepting a house invite')
+        anchors.bottom: next.top
+        anchors.left: info.left
+        margin-bottom: 15sp
+        @slot onCheckedChange: function(self, checked) self:getSiblingWidget('acceptButton'):setEnabled(checked) end
+
+      BlueSmallButton
+        id: acceptButton
+        !text: tr('Accept Invite')
+        anchors.bottom: parent.bottom
+        anchors.right: parent.horizontalCenter
+        margin-bottom: 10sp
+        margin-right: 10sp
+        enabled: false
+        @slot onClick: answerInvite(true)
+
+      SmallButton
+        id: declineButton
+        !text: tr('Decline Invite')
+        anchors.bottom: prev.bottom
+        anchors.left: parent.horizontalCenter
+        margin-left: 10sp
+        @slot onClick: answerInvite(false)
+
+    ResizableLabel
+      @bind self: e_infoLabel
+      id: infoLabel
+      !text: tr('You do not have access to any house')
+      anchors.centerIn: parent
+      font-size: 1.2em
+      color: pallet-disabled
+      visible: false

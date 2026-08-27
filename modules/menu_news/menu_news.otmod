@@ -1,0 +1,6 @@
+Module
+  name: menu_news
+  sandboxed: true
+  scripts: [ menu_news ]
+  @onLoad: init()
+  @onUnload: terminate()

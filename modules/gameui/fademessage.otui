@@ -1,0 +1,7 @@
+FadeMessage < ResizableLabel
+  font-size: 0.9em
+  font-style: rounded
+  text-wrap-width: 30em
+  text-align: center
+  free-position: true
+  visible: false

@@ -1,0 +1,157 @@
+.options-font
+  color: #ccc
+  font-family: Terminus
+  font-size: 12
+  font-style: normal
+
+OptionCheckBox < UICheckBox.hover-hand.options-font
+  height: 16
+  focusable: true
+  text-align: left
+  text-padding-left: 22
+  text-wrap: true
+  @slot onCheckedChange: function(self, checked) return onOptionCheckedChange(self, checked) end
+  @forward-state checked
+
+  $hover:
+    color: white
+  @transition color: 0.2s cubic ease-out
+
+  UIWidget
+    size: 16 16
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-color: black
+    border-color: #888
+    border-width: 1
+    icon-source: @FontAwesome-flat-10px-xf00c
+    icon-align: center
+    icon-color: alpha
+    phantom: true
+    text-align: center
+
+    $checked:
+      border-color: white
+      icon-color: green
+    @transition color: 0.2s cubic ease-out
+
+OptionCountEdit < UIWidget
+  height: 16
+  color: alpha
+
+  UILabel.options-font
+    @inherit-property text
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    text-align: left
+    text-horizontal-auto-resize: true
+
+  UITextEdit.options-font
+    id: countEdit
+    anchors.top: parent.top
+    anchors.left: prev.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 15
+    selection-color: black
+    selection-background-color: white
+    background-color: black
+    border-color: #444
+    border-width: 1
+    text-align: right
+    text-padding: 0 5
+    @slot onSetup: self:setText(self:getParent().defaultValue) self:setValidCharacters('0123456789')
+    @slotRet onEnter: onOptionCountChange(self:getParent()) self:unfocus()
+    @slot onVisibilityChange: onOptionCountChange(self:getParent()) self:unfocus()
+
+    $active:
+      border-color: #888
+      color: white
+
+OptionComboBoxPopupMenuButton < UIButton.options-font
+  color: #ddd
+  size: 50 20
+  text-align: left
+  text-padding: 0 10
+
+  $hover:
+    color: #fff
+
+OptionComboBoxPopupMenu < UIPopupMenu
+  background-color: #000e
+  border-color: #888
+  border-width: 1
+  border-width-top: 0
+  padding: 5 0
+
+OptionComboBox < UIComboBox.hover-hand.options-font
+  color: #ddd
+  size: 150 20
+  text-align: left
+  background-color: #000e
+  border-width: 1
+  border-color: #444
+  text-align: left
+  text-padding: 0 10
+  icon-align: right
+  icon-offset-x: -12
+  icon-source: @FontAwesome-flat-14px-xf0c9
+
+  $on:
+    border-width-bottom: 0
+    border-color: #888
+  $hover:
+    color: #fff
+  @forward-state hover
+
+TerminalOptionsPanel < UIWidget
+  id: terminalOptionsPanel
+  width: 252
+  padding: 10
+  background-color: #000e
+  border-color: #444
+  border-width: 1
+  auto-focus: first
+  layout: verticalBox
+    align: top
+    fit-children: true
+    spacing: 5
+  @slot onFocusChange: function(self, focused) if not focused then hideOptions() end end
+  @slot onMouseDown: function(self, mousePos) onOptionsMouseDown(self, mousePos) end
+
+  OptionCountEdit
+    id: logCount
+    @bind self: e_logCount
+    text: Maximum Logs Count
+    @field defaultValue: 100
+    @field countChangeCallback: changeMaxLogLinesCount
+
+  OptionCheckBox
+    id: phantomMode
+    @bind self: e_phantomMode
+    text: Enable phantom mode when hidden
+    !tooltip: 'Shows a preview of some logs when the terminal is hidden.\nCheck the option below to choose what should show.'
+
+  UIWidget.options-font
+    id: phantomModeDisplayLabel
+    @bind self: e_phantomModeDisplayLabel
+    height: 20
+    text: Phantom logs
+    text-align: left
+    !tooltip: 'Choose what should be shown while hidden.'
+
+    OptionComboBox
+      id: phantomModeDisplay
+      @bind self: e_phantomModeDisplay
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      @slot onOptionEdit: onPhantomModeDisplayEdit(...)
+      @slot onDestroyComboBoxMenu: onDestroyOptionComboBoxMenu()
+
+  OptionCountEdit
+    id: lineCount
+    @bind self: e_lineCount
+    text: Maximum Lines per Label
+    @field defaultValue: 10
+    @field countChangeCallback: changeMaxLineCount

@@ -1,0 +1,161 @@
+BonusConfirmationWindow < MainWindowHeadless
+  id: bonusConfirmationWindow
+  !text: tr('Confirm Bonus Activation')
+  layout: anchor
+    fit-children: true
+  @slot onEscape: function(...) Bonus.cancelBonusConfirmation(...) end
+
+  PlainItem.phantom
+    id: item
+    size: 48sp 48sp
+    anchors.bottom: bonusValue.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 10sp
+
+  ResizableLabel
+    id: bonusValue
+    anchors.bottom: amountSlider.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 10sp
+
+  ArrowHorizontalSlider
+    id: amountSlider
+    width: 230sp
+    anchors.bottom: duration.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 5sp
+    step: 1
+    minimum: 1
+    maximum: 12
+    focusable: true
+    show-value: %d
+    @field onValueChangeCallback: function(...) Bonus.onChangeConfirmationSlider(...) end
+
+  ResizableLabel
+    id: duration
+    anchors.bottom: costPanel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 10sp
+    @field baseText: tr('Duration: %s')
+
+  Panel
+    id: costPanel
+    anchors.bottom: activationWarning.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 10sp
+    layout: anchor
+      fit-children: true
+
+    PlainItem.phantom
+      id: money
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      item-id: 9290
+      item-count: 25
+      item-show-count: false
+
+    ResizableLabel
+      id: moneyValue
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: money.right
+      margin-left: 10sp
+
+  ItalicLabel
+    id: activationWarning
+    anchors.bottom: confirm.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    text-wrap: true
+    text-align: top
+    text-vertical-auto-resize: true
+    @field baseText: tr('This bonus will be activated immediately')
+    @field baseTextExtend: tr('You have already a bonus active and its duration will be extended')
+
+  BlueSmallButton
+    id: confirm
+    !text: tr('Confirm')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 5sp
+    @slot onClick: function(self, ...) Bonus.confirmBonusActivation(self:getParent(), ...) end
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: function(self, ...) Bonus.cancelBonusConfirmation(self:getParent(), ...) end
+
+BonusContent < Panel
+  padding: 10sp
+  image-source: /assets/images_ui/panel-border
+  image-border: 9
+  layout: anchor
+    fit-vertical-children: true
+
+  PlainItem.phantom
+    id: item
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+
+  ResizableLabel
+    id: name
+    anchors.left: item.right
+    anchors.top: parent.top
+    margin-left: 10sp
+
+  Html
+    id: explanation
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: activate.left
+    margin-top: 5sp
+    margin-right: 5sp
+    page-vertical-auto-resize: true
+
+  BlueSmallButton
+    id: activate
+    !text: tr('Activate')
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    @slot onClick: function(...) Bonus.showConfirmation(...) end
+
+BonusItem < PlainItem
+  item-id: 45376
+
+BonusPanel < Panel
+  anchors.fill: parent
+
+  ScrollablePanel
+    id: bonusPanel
+    anchors.fill: parent
+    vertical-scrollbar: bonusPanelScroll
+
+    Panel
+      id: bonusList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      layout: verticalBox
+        fit-children: true
+        spacing: 15sp
+
+    Panel
+      id: bonusInventory
+      anchors.top: bonusList.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 15sp
+      layout: flow
+        fit-children: true
+        spacing: 5sp 5sp
+
+  VerticalScrollBar
+    id: bonusPanelScroll
+    anchors.top: bonusPanel.top
+    anchors.bottom: bonusPanel.bottom
+    anchors.right: bonusPanel.right
+    step: 20sp
+    pixels-scroll: true

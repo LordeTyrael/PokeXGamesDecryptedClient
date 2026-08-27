@@ -1,0 +1,82 @@
+ConversionItemsPanel < ScrollablePanel
+  width: 32sp
+  maximum-height: 115sp
+  focusable: false
+  layout: verticalBox
+    align: top
+    spacing: 3sp
+    fit-children: true
+
+ConversionItem < PlainItem
+  virtual: true
+
+ConversionWindow < MainWindowThin
+  !text: tr('Convert Items')
+  layout: anchor
+    fit-children: true
+  @slotRet onEnter: onConversionConfirm(self)
+  @slot onEscape: onConversionCancel(self)
+
+  Panel
+    id: conversionPanel
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-children: true
+
+    ConversionItemsPanel
+      id: fromItems
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: countSlider.left
+      margin-right: 20sp
+      vertical-scrollbar: fromItemsScrollBar
+
+    VerticalScrollBar
+      id: fromItemsScrollBar
+      anchors.top: fromItems.top
+      anchors.bottom: fromItems.bottom
+      anchors.left: fromItems.right
+      margin-left: 2sp
+      step: 15sp
+
+    CountSlider
+      id: countSlider
+      width: 300sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      @field onValueChangeCallback: function(self, value) onConversionChangeCountSlider(self, value) end
+
+    ConversionItemsPanel
+      id: toItems
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: countSlider.right
+      margin-left: 10sp
+      vertical-scrollbar: toItemsScrollBar
+
+    VerticalScrollBar
+      id: toItemsScrollBar
+      anchors.top: toItems.top
+      anchors.bottom: toItems.bottom
+      anchors.left: toItems.right
+      margin-left: 2sp
+      step: 15sp
+
+  BlueSmallButton
+    id: buttonOk
+    !text: tr('Ok')
+    anchors.top: conversionPanel.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 20sp
+    margin-right: 10sp
+    focusable: false
+    @slot onClick: onConversionConfirm(self:getParent())
+
+  SmallButton
+    id: buttonCancel
+    !text: tr('Cancel')
+    anchors.top: conversionPanel.bottom
+    anchors.left: parent.horizontalCenter
+    margin-top: 20sp
+    margin-left: 10sp
+    focusable: false
+    @slot onClick: onConversionCancel(self:getParent())

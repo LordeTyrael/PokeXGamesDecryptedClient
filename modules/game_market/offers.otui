@@ -1,0 +1,109 @@
+OfferItem < Item
+  virtual: true
+
+OfferButton < IconButton
+  size: 32sp 32sp
+  anchors.centerIn: parent
+  icon-source: @FontAwesome-flat-20sp-xf06e
+  !tooltip: tr('View')
+
+OffersPanel < TabBarPanel
+  id: offers
+  anchors.fill: parent
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-bottom: 10sp
+
+    Label
+      id: offersForYou
+      !text: tr('Offers for you')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      text-auto-resize: true
+      margin-top: 2sp
+
+    MarketLegacyTable
+      id: offersTable
+      anchors.top: offersForYou.bottom
+      anchors.bottom: parent.verticalCenter
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 10sp
+      table-data: offersTableData
+
+    LegacyTableData
+      id: offersTableData
+      anchors.fill: offersTable
+      vertical-scrollbar: offersTableScrollBar
+      auto-focus: none
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: offersTableScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      step: 28sp
+      pixels-scroll: true
+
+    Label
+      id: yourOffers
+      !text: tr('Your offers')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      text-auto-resize: true
+      margin-top: 10sp
+
+    MarketLegacyTable
+      id: offeringTable
+      anchors.top: yourOffers.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      margin-right: 10sp
+      table-data: offeringTableData
+
+    LegacyTableData
+      id: offeringTableData
+      anchors.fill: offeringTable
+      vertical-scrollbar: offeringTableScrollBar
+      auto-focus: none
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: offeringTableScrollBar
+      anchors.top: prev.top
+      anchors.bottom: prev.bottom
+      anchors.right: parent.right
+      step: 28sp
+      pixels-scroll: true
+
+  BlueButton
+    id: clearOffers
+    !text: tr('Clear Expired Offers')
+    anchors.bottom: ignoredPlayers.bottom
+    anchors.right: ignoredPlayers.left
+    margin-right: 10sp
+    @slot onClick: requestClearOffers()
+
+  BlueButton
+    id: ignoredPlayers
+    !text: tr('Ignored Players')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    @slot onClick: requestBanList()
+
+  CheckBox
+    id: filterOnlyOffers
+    !text: tr('Hide offers to items with price')
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: parent.left
+    @slot onCheckedChange: updateOffersPanel()

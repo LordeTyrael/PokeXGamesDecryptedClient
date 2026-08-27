@@ -1,0 +1,69 @@
+Particle
+  name: bgmew2
+  duration: 5.0
+  size: 1 1
+  min-velocity: 0.01
+  max-velocity: 0.06
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  min-scale: 0.01
+  max-scale: 0.03
+  texture: textures/particle_blue
+  blend-mode: add
+Particle
+  name: bgmew
+  duration: 5.0
+  size: 1 1
+  min-velocity: 0.01
+  max-velocity: 0.06
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  min-scale: 0.01
+  max-scale: 0.03
+  texture: textures/particle_purple
+  blend-mode: add
+
+Effect
+  name: background_effect_mew2
+  requires-accel: true
+
+  System
+    incremental-time: true
+    RectangleEmitter
+      min-position: 0.3 -0.4
+      max-position: 1 0.5
+      burst-rate: 40
+      burst-count: 1
+      particle-type: bgmew2
+    DampingAffector
+      damping: 0.9
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0
+        -0.5 ; 0.03
+        -1.0 ; 0
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.5 ; #888888
+        -1.0 ; #000000
+  System
+    incremental-time: true
+    RectangleEmitter
+      min-position: -1 -0.1
+      max-position: -0.5 0.4
+      burst-rate: 20
+      burst-count: 1
+      particle-type: bgmew
+    DampingAffector
+      damping: 0.9
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0
+        -0.5 ; 0.03
+        -1.0 ; 0
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.5 ; #888888
+        -1.0 ; #000000

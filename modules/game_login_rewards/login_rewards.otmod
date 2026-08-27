@@ -1,0 +1,7 @@
+Module
+  name: game_login_rewards
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ const, login_rewards ]
+  @onLoad: init()
+  @onUnload: terminate()

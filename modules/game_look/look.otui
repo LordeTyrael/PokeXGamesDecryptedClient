@@ -1,0 +1,359 @@
+LookLabel < Label
+  anchors.top: prev.bottom
+  font-size: 0.9em
+  text-wrap: true
+  text-vertical-auto-resize: true
+  text-align: center
+  color: text-highlight-idle
+
+  $first:
+    anchors.top: parent.top
+
+LookOutfit < UIOutfit
+  size: 64sp 64sp
+  exact-size: 64
+  fixed-creature-size: true
+
+LookImage < ImageFixed
+  size: 64sp 64sp
+
+LookMainImage < ImageFixed
+  anchors.top: prev.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 10sp
+  image-aspect-ratio: keep
+
+  $first:
+    anchors.top: parent.top
+
+LookProgress < ProgressRect.h6
+  id: progressRect
+  anchors.fill: parent
+  background-color: #00000056
+  font-size: 0.7em
+  text-align: bottom
+  visible: true
+  percent: 100
+
+  $checked:
+    background-color: progress-red
+
+LookItem < PlainItem
+  size: 32sp 32sp
+  fixed-item-size: true
+
+  $on:
+    visible: false
+
+  LookProgress
+
+LookContentPanel < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+LookSeparator < HorizontalSeparator
+  width: 140sp
+  anchors.top: prev.bottom
+  anchors.horizontalCenter: prev.horizontalCenter
+
+ExtraInfosWindow < UIWidget.hover-hand.sound-click-03
+  maximum-height: 160sp
+  height: 45sp
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  text-align: center
+  @slot onClick: onClickExtraInfo(self)
+  @transition height: 0.2s
+  @forward-state on
+
+  $on:
+    height: 180sp
+  $first:
+    anchors.top: parent.top
+
+  UIWidget
+    id: load
+    size: 16sp 16sp
+    anchors.right: title.left
+    anchors.verticalCenter: title.verticalCenter
+    image-source: /assets/images_ui/loading
+    visible: false
+
+  IconButton
+    id: arrow
+    size: 18sp 18sp
+    anchors.left: title.right
+    anchors.verticalCenter: title.verticalCenter
+    margin-left: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf105
+    icon-color: white
+    enabled: true
+    @slot onClick: onClickExtraInfo(self:getParent())
+    @transition rotation: 0.2s
+
+    $on:
+      rotation: 90
+    $!on:
+      rotation: 0
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    font-style: bold
+    text-auto-resize: true
+
+  ScrollablePanel
+    id: content
+    height: 80sp
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    horizontal-scrollbar: contentsScrollBar
+    layout: horizontalBox
+      align: left
+
+    $on:
+      visible: true
+    $!on:
+      visible: false
+
+  HorizontalScrollBar
+    id: contentsScrollBar
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    anchors.right: prev.right
+    margin-top: 5sp
+    step: 10sp
+    pixels-scroll: true
+
+    $on:
+      visible: true
+    $!on:
+      visible: false
+
+ItemInfos < Panel
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-left: 10sp
+  margin-right: 10sp
+  layout: anchor
+    fit-vertical-children: true
+
+  $first:
+    anchors.top: parent.top
+
+  LookLabel
+    id: name
+    width: 2sp
+    anchors.left: parent.left
+    font-style: bold
+    text-auto-resize: true
+    text-align: left
+    color: text-highlight-idle
+
+  Label
+    id: infos
+    anchors.right: next.left
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-right: 5sp
+    margin-left: 10sp
+    text-align: right
+    font-auto-resize: true
+
+    $first:
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      text-align: center
+
+  CopyButton
+    id: copy
+    width: 16sp
+    visible: false
+
+LookCheckBox < Panel
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-left: 10sp
+  margin-right: 10sp
+  layout: anchor
+    fit-vertical-children: true
+
+  $first:
+    anchors.top: parent.top
+
+  LookLabel
+    id: name
+    width: 2sp
+    anchors.left: parent.left
+    text-auto-resize: true
+    text-align: left
+    font-style: bold
+
+  Label
+    id: infos
+    size: 18sp 18sp
+    anchors.right: next.left
+    anchors.verticalCenter: prev.verticalCenter
+    margin-right: 8sp
+
+    $checked:
+      icon-source: @FontAwesome-blackrounded-18sp-xf00c
+      icon-color: success-lighter
+    $!checked:
+      icon-source: @FontAwesome-blackrounded-18sp-xf00d
+      icon-color: danger
+
+  CopyButton
+    id: copy
+    width: 0sp
+
+CopyButton < IconButton
+  !tooltip: tr("Copy")
+  size: 16sp 16sp
+  font-size: 0.9em
+  anchors.top: parent.top
+  anchors.right: parent.right
+  icon-source: @FontAwesome-flat-18sp-xf0c5
+  icon-color: pallet-blue-idle
+  @slot onClick: copy(self.copy)
+
+  $hover:
+    icon-color: pallet-blue-hover
+  $pressed:
+    icon-color: pallet-blue-pressed
+  $disabled:
+    icon-color: pallet-blue-disabled
+
+LookPanel < MainWindowHeadless
+  @bind self: e_lookPanel
+  id: lookWindow
+  size: 300sp 100sp
+  visible: false
+  minimum-width: 250sp
+  anchors.fill: none
+  padding: 20sp
+  layout: anchor
+    fit-vertical-children: true
+  @slot onDragLeave: onDragLeave(self)
+  @slot onClick: onClickLookPanel(self)
+  @slot onEscape: onEscape()
+  @field onFocusBlurGameMap: false
+
+  Label
+    @bind self: e_lockIcon
+    size: 32sp 32sp
+    anchors.horizontalCenter: copy.horizontalCenter
+    anchors.top: next.bottom
+    margin-top: 10sp
+    icon-color: text-highlight-idle
+    icon-align: center
+    icon-source: @FontAwesome-blackrounded-18sp-xf023
+    phantom: false
+    @field baseText: tr("Locked")
+
+    $on:
+      visible: false
+
+    LookProgress
+
+  CopyButton
+    id: copy
+    anchors.right: parent.right
+    anchors.top: pokemon.top
+    width: 18sp
+    @slot onClick: function(self) g_window.setClipboardText(self:getParent().description) end
+
+  Label
+    @bind self: e_pokeImage
+    id: pokemon
+    size: 96sp 96sp
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+    $on:
+      width: 96sp
+    $!on:
+      width: 0sp
+
+  Panel
+    @bind self: e_infosPanel
+    anchors.top: parent.top
+    layout: anchor
+      fit-vertical-children: true
+    @forward-state on
+
+    $on:
+      anchors.top: pokemon.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+    $!on:
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    PlainItem
+      @bind self: e_item
+      id: item
+      size: 32sp 32sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      fixed-item-size: true
+      phantom: true
+      @field baseText: tr("Locked")
+
+    Label
+      @bind self: e_itemName
+      id: itemName
+      font-style: bold
+      text-align: center
+      font-size: 1.1em
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    Label
+      @bind self: e_pokeNick
+      id: pokeNick
+      font-style: bold
+      text-align: center
+      font-size: 1.1em
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    LookLabel
+      @bind self: e_desc
+      anchors.right: parent.right
+      anchors.left: parent.left
+
+  LookSeparator
+    @bind self: e_lookSeparator
+    id: lookSeparator
+    margin-top: 5sp
+
+    $hidden:
+      margin-top: 0
+
+  Panel
+    @bind self: e_panelAnchor
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: prev.bottom
+    margin-top: 5sp
+    layout: anchor
+      fit-vertical-children: true
+
+    $hidden:
+      margin-top: 0
+
+  ItalicLabel.h6
+    @bind self: e_inspectLabel
+    id: tip
+    !text: '[' .. tr('Hold shift to inspect') .. ']'
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    text-auto-resize: true

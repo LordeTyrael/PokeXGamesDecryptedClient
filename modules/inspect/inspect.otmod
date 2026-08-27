@@ -1,0 +1,7 @@
+Module
+  name: inspect
+  sandboxed: true
+  dependencies: [ uilib ]
+  scripts: [ inspect ]
+  @onLoad: init()
+  @onUnload: terminate()

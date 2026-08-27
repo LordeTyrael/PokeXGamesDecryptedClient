@@ -1,0 +1,69 @@
+CrashReportWindow < MainWindow
+  id: crashReportWindow
+  width: 600sp
+  layout: anchor
+    fit-vertical-children: true
+  @slot onEscape: cancelCrashReportComment()
+
+  WindowHeader
+    id: windowHeader
+    !text: tr('Crash Report')
+
+  WindowBody
+    id: windowBody
+    anchors.bottom: none
+    auto-focus: none
+    layout: anchor
+      fit-vertical-children: true
+
+    Label
+      id: description
+      !text: tr('An error occurred and the game closed unexpectedly.\nReporting this error will help us find and fix the issue.')
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.left: parent.left
+      color: pallet-idle
+      text-align: left
+      text-wrap: true
+      text-vertical-auto-resize: true
+
+    Label
+      id: question
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 10sp
+      !text: tr('Please describe what you were doing right before the crash:')
+      text-align: left
+      text-wrap: true
+      text-vertical-auto-resize: true
+
+    TextEdit
+      id: comment
+      @bind self: p_reportComment
+      height: 13em
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      color: white
+      max-length: 1000
+      text-wrap: true
+      image-color: #fffa
+
+    BlueButton
+      id: okButton
+      !text: tr('Send')
+      anchors.top: prev.bottom
+      anchors.right: parent.horizontalCenter
+      margin-top: 10sp
+      margin-right: 5sp
+      @slot onClick: sendCrashReportComment()
+
+    RedButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 5sp
+      @slot onClick: cancelCrashReportComment()

@@ -1,0 +1,7 @@
+Module
+  name: game_catch
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_notification ]
+  scripts: [catch]
+  @onLoad: init()
+  @onUnload: terminate()

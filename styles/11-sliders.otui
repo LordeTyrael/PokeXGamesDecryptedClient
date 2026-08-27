@@ -1,0 +1,303 @@
+SliderProgressBar < UIProgressBar.hover-hand.sound-button-05-click
+  height: 9sp
+  minimum-height: 9
+  image-source: /assets/images_ui/progressbar_thin_bg
+  image-repeated: true
+  image-border-top: 4
+  image-border-bottom: 4
+  image-border-left: 9
+  image-border-right: 9
+  overlay-border-left: 9
+  overlay-border-right: 9
+  progress-overlay: overlay
+  image-color: pallet-idle
+  checked: false
+  @slot onSetup: |
+    local cb = function(self)
+      local mousePos = g_mouse.getCursorPosition()
+      local interpolation = (mousePos.x - self:getX()) / math.max(1, self:getWidth())
+      local parent = self:getParent()
+      local value = math.lerp(parent:getMinimum(), parent:getMaximum(), interpolation)
+      parent:setValue(value)
+    end
+    self:bindMousePress(MouseButton.Left, cb, 50, 50)
+  @forward-state checked
+  @forward-state hover
+
+  $disabled:
+    image-color: pallet-disabled
+  $hover !checked:
+    image-color: pallet-hover
+  @transition image-color: 0.2s cubic ease-out
+
+  Image
+    id: overlay
+    anchors.fill: parent
+    image-source: /assets/images_ui/progressbar_thin_overlay
+    image-align: left
+    image-auto-resize: false
+    image-color: pallet-idle
+
+    $disabled:
+      image-color: pallet-disabled
+    $hover !checked:
+      image-color: pallet-hover
+    @transition image-color: 0.2s cubic ease-out
+
+SliderButton < UIButton.button-transition-image-color.hover-hand.sound-button-05-click
+  size: 30sp 30sp
+  fixed-size: true
+  image-source: /assets/images_ui/elipse_blue
+  opacity: 1
+  checked: false
+  @slot onCheckedChange: |
+    function(self, checked)
+      local progressBar = self:getSiblingWidget('progressBar')
+      if progressBar then
+        progressBar:setChecked(checked)
+      end
+    end
+
+  $pressed:
+    cursor: hand
+    checked: true
+  $disabled:
+    image-color: pallet-disabled
+
+SliderBase < UIScrollBar
+  focusable: true
+  auto-focus: first
+  mouse-scroll: false
+  color: alpha
+  minimum: 0
+  maximum: 100
+  step: 10
+  slider-proportion: 0.1
+  @slot onValueChange: |
+    function(self, value)
+      local progressBar = self:child('progressBar')
+      if not progressBar then return end -- is setup
+
+      local min, max = self:getMinimum(), self:getMaximum()
+      local percent = self.value - min <= 0 and 0 or math.floor((self.value - min) / (max - min) * 100)
+      progressBar:setPercent(percent)
+
+      value = self.roundValue and math.round(self.value) or value
+      local spinBox = self:child('spinBox')
+      if spinBox then
+        if min ~= spinBox:getMinimum() or max ~= spinBox:getMaximum() then
+          spinBox:setMinimum(min)
+          spinBox:setMaximum(max)
+          spinBox.step = self:getStep()
+        end
+
+        local oldCb = spinBox.onValueChange
+        spinBox.onValueChange = nil
+        spinBox:setValue(value)
+        spinBox.onValueChange = oldCb
+      end
+
+      if self.onValueChangeCallback then
+        self.onValueChangeCallback(self, value)
+      end
+    end
+  @slot onMinimumChange: |
+    function(self, min)
+      local spinBox = self:child('spinBox')
+      if spinBox then
+        spinBox:setMinimum(min)
+      end
+    end
+  @slot onMaximumChange: |
+    function(self, max)
+      local spinBox = self:child('spinBox')
+      if spinBox then
+        spinBox:setMaximum(max)
+      end
+    end
+  @slot onVisibilityChange: |
+    function(self, visible)
+      if visible then
+        emit(self, 'onValueChange', self:getValue())
+      end
+    end
+
+DecrementButton < IconButton
+  id: decrementButton
+  size: 16sp 16sp
+  icon-source: @FontAwesome-blackrounded-16sp-xf053
+
+IncrementButton < IconButton
+  id: incrementButton
+  size: 16sp 16sp
+  icon-source: @FontAwesome-blackrounded-16sp-xf054
+
+MinimumButton < IconButton
+  id: minimumButton
+  size: 16sp 16sp
+  icon-source: @FontAwesome-blackrounded-16sp-xf323
+
+MaximumButton < IconButton
+  id: maximumButton
+  size: 16sp 16sp
+  icon-source: @FontAwesome-blackrounded-16sp-xf324
+
+HorizontalSlider < SliderBase
+  orientation: horizontal
+  size: 120sp 31sp
+  text-align: right
+  padding-right: 40sp
+  font-size: 0.8em
+  color: white
+  focusable: false
+  @slot onMouseWheel: |
+    function(self, ...)
+      if not self.mouseScroll then return end
+      local spinBox = self:child('spinBox')
+      if spinBox then
+        emit(spinBox, 'onMouseWheel', ...)
+      end
+    end
+
+  $disabled:
+    color: pallet-disabled
+
+  UISpinBox
+    id: spinBox
+    anchors.fill: next
+    phantom: true
+    focusable: true
+    color: alpha
+    @inherit-property step
+    @inherit-property minimum
+    @inherit-property maximum
+    @field onMouseWheel: |
+      function(self, mousePos, direction)
+        if direction == MouseWheelDirection.Up then
+          self:getParent():forwardTransitions()
+          self:up(true)
+        elseif direction == MouseWheelDirection.Down then
+          self:getParent():forwardTransitions()
+          self:down(true)
+        end
+        return true
+      end
+    @field onValueChange: function(self, value) self:getParent():applyTransition('value', value, '100ms') end
+    @slot onSetup: |
+      self:bindKeyPress("Up", function() self:getParent():forwardTransitions() self:up() end)
+      self:bindKeyPress("Down", function() self:getParent():forwardTransitions() self:down() end)
+      self:bindKeyPress("Left", function() self:getParent():forwardTransitions() self:setValue(self:getValue() - 1) end)
+      self:bindKeyPress("Right", function() self:getParent():forwardTransitions() self:setValue(self:getValue() + 1) end)
+      self:bindKeyPress("Shift+Left", function() self:setValue(self:getMinimum()) end)
+      self:bindKeyPress("Shift+Right", function() self:setValue(self:getMaximum()) end)
+
+  SliderProgressBar
+    id: progressBar
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4sp
+
+  SliderButton
+    id: sliderButton
+    size: 15sp 15sp
+    anchors.centerIn: prev
+
+ArrowHorizontalSlider < HorizontalSlider
+  step: 1
+  @slot onSetup: self:child('progressBar'):setMarginHorizontal('20sp')
+
+  DecrementButton
+    anchors.right: progressBar.left
+    anchors.verticalCenter: progressBar.verticalCenter
+    margin-right: 4sp
+
+  IncrementButton
+    anchors.left: progressBar.right
+    anchors.verticalCenter: progressBar.verticalCenter
+    margin-left: 4sp
+
+CountSlider < SliderBase
+  orientation: horizontal
+  height: 64sp
+  padding-left: 10sp
+  padding-right: 10sp
+  step: 1
+  minimum: 1
+  maximum: 100
+  @field roundValue: true
+  @slot onSetup: self:setShowValue(function(value) return string.format('%.2d', math.round(value)) end)
+  @slot onMouseWheel: function(self, ...) local spinBox = self:child('spinBox') if spinBox then emit(spinBox, 'onMouseWheel', ...) end end
+
+  UISpinBox
+    id: spinBox
+    anchors.fill: parent
+    phantom: true
+    focusable: true
+    color: alpha
+    @inherit-property step
+    @inherit-property minimum
+    @inherit-property maximum
+    @field onMouseWheel: |
+      function(self, mousePos, direction)
+        if direction == MouseWheelDirection.Up then
+          self:getParent():forwardTransitions()
+          self:up(true)
+        elseif direction == MouseWheelDirection.Down then
+          self:getParent():forwardTransitions()
+          self:down(true)
+        end
+        return true
+      end
+    @field onValueChange: function(self, value) self:getParent():applyTransition('value', value, '100ms') end
+    @slot onSetup: |
+      self:bindKeyPress("Up", function() self:getParent():forwardTransitions() self:setValue(self:getValue() + math.max(1, self:getMaximum()/10)) end)
+      self:bindKeyPress("Down", function() self:getParent():forwardTransitions() self:setValue(self:getValue() - math.max(1, self:getMaximum()/10)) end)
+      self:bindKeyPress("Left", function() self:getParent():forwardTransitions() self:down() end)
+      self:bindKeyPress("Right", function() self:getParent():forwardTransitions() self:up() end)
+      self:bindKeyPress("Shift+Left", function() self:setValue(self:getMinimum()) end)
+      self:bindKeyPress("Shift+Right", function() self:setValue(self:getMaximum()) end)
+
+  SliderProgressBar
+    id: progressBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 40sp 13sp 40sp
+
+  SliderButton
+    id: sliderButton
+    anchors.centerIn: prev
+
+  Label
+    id: valueLabel
+    size: 40sp 28sp
+    anchors.bottom: prev.top
+    anchors.horizontalCenter: prev.horizontalCenter
+    margin-bottom: 2sp
+    image-source: /assets/images_ui/bubble_blue
+    image-color: #fff6
+    font-auto-resize: true
+    text-align: center
+    text-padding: 4sp 5sp 9sp 5sp
+    @inherit-property text
+
+  MinimumButton
+    anchors.right: decrementButton.left
+    anchors.verticalCenter: decrementButton.verticalCenter
+    margin-right: 4sp
+
+  DecrementButton
+    anchors.right: progressBar.left
+    anchors.verticalCenter: progressBar.verticalCenter
+    margin-right: 4sp
+
+  IncrementButton
+    anchors.left: progressBar.right
+    anchors.verticalCenter: progressBar.verticalCenter
+    margin-left: 4sp
+
+  MaximumButton
+    anchors.left: incrementButton.right
+    anchors.verticalCenter: incrementButton.verticalCenter
+    margin-left: 4sp

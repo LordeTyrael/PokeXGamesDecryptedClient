@@ -1,0 +1,27 @@
+Particle
+  name: aura-particle
+  duration: 0.75
+  texture: textures/particle
+
+Effect
+  name: aura-effect
+  layer: below
+  type: outfit
+
+  System
+    position: 32 32
+    start-time: 0.75
+
+    PointsEmitter
+      duration: -1
+      burst-rate: 2
+      burst-count: 1
+      particle-type: aura-particle
+    ColorInterpolatorAffector
+      steps:
+        - 0.00 ; #ffffff00
+        - 0.50 ; #ffffff22
+        - 0.75 ; #ffffff00
+    ScaleInterpolatorAffector
+      steps:
+        - 0.00 ; 5.5

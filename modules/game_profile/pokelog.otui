@@ -1,0 +1,697 @@
+PokelogBottomPanel < Panel
+  @bind self: e_bottomPanel
+  id: infosPanel
+  height: 130sp
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+  ToggleHandButton
+    @bind self: e_claimAllButton
+    id: claimAllButton
+    !text: tr('Claim All')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 40sp
+    icon-align: left
+    icon-source: @FontAwesome-blackglowed-16sp-xf32d
+    icon-color: pallet-green-idle
+    text-padding-left: 25sp
+    text-auto-resize: true
+    color: pallet-green-idle
+    @slot onClick: Pokelog.claimAll()
+
+    $hover:
+      color: pallet-green-hover
+      icon-color: pallet-green-hover
+    $pressed:
+      color: pallet-green-pressed
+      icon-color: pallet-green-pressed
+
+  ImageFixed
+    id: pointsIcon
+    size: 42sp 42sp
+    !tooltip: tr('Pokélog Points')
+    anchors.top: pointsLabel.bottom
+    anchors.right: pokelogPoints.left
+    margin-top: 5sp
+    image-source: images/pokelogPoints
+
+  ResizableLabel
+    @bind self: e_pokelogPoints
+    id: pokelogPoints
+    anchors.top: pointsLabel.bottom
+    anchors.horizontalCenter: pointsLabel.horizontalCenter
+    margin-top: 5sp
+    font-size: 1.7em
+    font-style: rounded
+    color: #fefe98
+
+    $changed:
+      color: pallet-red-idle
+
+  ResizableLabel
+    id: pointsLabel
+    !text: tr('Pokélog Points')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 50sp
+    margin-right: 40sp
+    font-size: 0.8em
+    font-style: rounded
+    text-align: right
+
+  UIWidget
+    @bind self: e_pokelogPointNegativeIcon
+    id: pokelogPointNegativeIcon
+    size: 16sp 16sp
+    !tooltip: tr('Your Pokélog Points are negative due to a balance change in the points earned from certain Pokémon.')
+    anchors.verticalCenter: pointsLabel.verticalCenter
+    anchors.left: pointsLabel.right
+    margin-left: 5sp
+    icon-source: @FontAwesome-normal-16sp-xf071
+    icon-color: pallet-red-idle
+    visible: false
+
+  Panel
+    @bind self: e_runesPanel
+    id: runesPanel
+    size: 360sp 100sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    layout: horizontalBox
+      spacing: 30sp
+
+  ResizableLabel
+    id: runesTitle
+    !text: tr('Runes')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font-size: 1.2em
+    font-style: rounded
+
+PokelogPokemonListPanel < Panel
+  @bind self: e_pokemonListPanel
+  id: mainPanel
+  anchors.fill: parent
+  margin-bottom: 16sp
+  visible: false
+
+  IconButton
+    id: back
+    size: 28sp 28sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 5sp
+    icon-source: @FontAwesome-rounded-28sp-xf053
+    @slot onClick: Pokelog.toCategoriesPanel()
+
+  SearchEdit
+    @bind self: e_searchPokelog
+    id: search
+    width: 250sp
+    anchors.top: parent.top
+    anchors.right: pokemonListPanel.right
+    max-length: 50
+    @slot onTextChange: Pokelog.updateList()
+
+  IconButton
+    @bind self: e_toggleReward
+    id: toggleRewardAvailable
+    size: 32sp 32sp
+    !tooltip: tr('Show all')
+    anchors.verticalCenter: search.verticalCenter
+    anchors.right: search.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-glowed-25sp-xf723
+    on: true
+    @slot onClick: Pokelog.toggleOnlyRewardReady(self)
+
+    $hover:
+      icon-source: @FontAwesome-glowed-25sp-xf723
+    $!on:
+      !tooltip: tr('Show only reward ready')
+    $!on !hover:
+      icon-source: @FontAwesome-blackglowed-25sp-xf723
+      icon-color: #666
+
+  IconButton
+    @bind self: e_toggleUnknowns
+    id: toggleUnknowns
+    size: 32sp 32sp
+    !tooltip: tr('Hide unknowns')
+    anchors.verticalCenter: search.verticalCenter
+    anchors.right: toggleRewardAvailable.left
+    margin-right: 10sp
+    icon-source: @FontAwesome-glowed-25sp-xf070
+    on: true
+    @slot onClick: Pokelog.toggleUnknowns(self)
+
+    $hover:
+      icon-source: @FontAwesome-glowed-25sp-xf070
+    $!on:
+      !tooltip: tr('Show unknowns')
+    $!on !hover:
+      icon-source: @FontAwesome-blackglowed-25sp-xf070
+      icon-color: #666
+
+  ScrollablePanel
+    @bind self: e_pokemonList
+    id: pokemonListPanel
+    anchors.fill: parent
+    margin-top: 60sp
+    margin-bottom: 130sp
+    margin-right: 15sp
+    padding: 1sp
+    vertical-scrollbar: pokemonListScroll
+    layout: flow
+      align: top
+      spacing: 5sp 10sp
+
+  VerticalScrollBar
+    @bind self: e_pokemonListScroll
+    id: pokemonListScroll
+    height: 86sp
+    anchors.top: pokemonListPanel.top
+    anchors.bottom: pokemonListPanel.bottom
+    anchors.left: pokemonListPanel.right
+    margin-left: 5sp
+    step: 50sp
+    pixels-scroll: true
+
+PokelogInfoPanel < Panel
+  @bind self: e_infoPanel
+  id: infoPanel
+  anchors.fill: parent
+  visible: false
+
+  IconButton
+    id: back
+    size: 28sp 28sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 5sp
+    margin-left: 5sp
+    icon-source: @FontAwesome-rounded-28sp-xf053
+    @slot onClick: Pokelog.toPokemonListPanel(true)
+
+  UIWidget
+    id: experienceRewardInfo
+    size: 24sp 24sp
+    !tooltip: tr('The experience you earn from defeating Pokémon is tracked by region. If you haven\'t finished your Johto journey yet, claiming Pokélog rewards in Johto will split the experience between Johto and Kanto. However, if you claim rewards in Kanto, all the experience goes to that region only.')
+    anchors.verticalCenter: tracker.verticalCenter
+    anchors.right: tracker.left
+    margin-right: 8sp
+    icon-source: @FontAwesome-regularblackrounded-24sp-xf059
+    icon-color: pallet-idle
+    @transition icon-color: 0.2s cubic ease-out
+
+    $hover:
+      icon-color: pallet-hover
+
+  FavoriteButton
+    id: tracker
+    size: 24sp 24sp
+    !tooltip: tr('Add to your tracker')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 5sp
+    margin-left: 5sp
+    icon-source: @FontAwesome-regularblackrounded-24sp-xf02e
+    icon-color: pallet-idle
+    @slot onClick: Pokelog.addTracker(self)
+
+    $checked:
+      !tooltip: tr('Remove from your tracker')
+      icon-source: @FontAwesome-blackrounded-24sp-xf02e
+      icon-color: pallet-blue-idle
+
+  ImageFixed
+    id: pokeImage
+    size: 128sp 128sp
+    anchors.top: back.bottom
+    anchors.left: parent.left
+    margin-top: 10sp
+    margin-left: 50sp
+    margin-right: 20sp
+
+  ResizableLabel
+    id: defeatedLabel
+    !text: tr('Total Defeated')
+    anchors.top: pokeImage.bottom
+    anchors.horizontalCenter: pokeImage.horizontalCenter
+    margin-top: 3sp
+    font-size: 0.85em
+    font-style: rounded
+    color: #888888
+
+  ImageFixed
+    id: defeatedOverlay
+    height: 31px
+    minimum-width: 35sp
+    anchors.top: defeatedLabel.bottom
+    anchors.horizontalCenter: defeatedLabel.horizontalCenter
+    margin-top: 3sp
+    image-border-left: 14
+    image-border-right: 14
+    image-source: images/defeatedOverlay
+    image-repeated: true
+
+  ResizableLabel
+    id: defeatedAmount
+    anchors.centerIn: defeatedOverlay
+    font-style: rounded
+    font-size: 0.95em
+
+  Panel
+    id: elements
+    size: 24sp 48sp
+    anchors.verticalCenter: pokeImage.top
+    anchors.right: pokeImage.left
+    margin-top: 40sp
+    layout: verticalBox
+      align: center
+      spacing: 4sp
+
+    PokemonElement
+      @bind self: e_firstElement
+      id: firstElement
+
+    PokemonElement
+      @bind self: e_secondElement
+      id: secondElement
+      visible: false
+
+  ResizableLabel
+    id: pokemonName
+    anchors.top: pokeImage.top
+    anchors.left: pokeImage.right
+    margin-left: 30sp
+    font-size: 1.4em
+    font-style: rounded
+
+  ResizableLabel
+    id: pokedexNumber
+    anchors.bottom: pokemonName.bottom
+    anchors.left: pokemonName.right
+    margin-left: 4sp
+    font-style: rounded
+    font-size: 0.8em
+    color: text-dark-idle
+
+  ScrollablePanel
+    id: descriptionPanel
+    anchors.top: pokemonName.bottom
+    anchors.bottom: pokeImage.bottom
+    anchors.left: pokeImage.right
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-left: 30sp
+    margin-right: 30sp
+    vertical-scrollbar: scrollBar
+
+    Label
+      id: description
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-size: 1em
+      font-style: rounded
+      text-align: topJustify
+      color: text-dark-idle
+      text-wrap: true
+      text-vertical-auto-resize: true
+      @field baseText: tr('Level: %s\nDescription: %s')
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: descriptionPanel.top
+    anchors.bottom: descriptionPanel.bottom
+    anchors.left: descriptionPanel.right
+    margin-right: 5sp
+    pixels-scroll: true
+    step: 14
+
+  Panel
+    @bind self: e_progressPanel
+    id: progressPanel
+    height: 90sp
+    anchors.top: pokeImage.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 85sp
+    margin-left: 35sp
+    margin-right: 35sp
+
+    UIWidget.phantom
+      id: progressOverlay
+      size: 543sp 26px
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      image-source: images/stepBackground
+      image-align: left
+      image-border-left: 13
+      image-border-right: 13
+      image-repeated: true
+
+    RewardPanel
+      id: rewardPanel1
+      anchors.bottom: progressOverlay.bottom
+      anchors.left: progressOverlay.left
+      margin-left: 4sp
+
+    RewardPanel
+      id: rewardPanel2
+      anchors.bottom: progressOverlay.bottom
+      anchors.left: rewardPanel1.right
+      margin-left: 4sp
+
+    RewardPanel
+      id: rewardPanel3
+      anchors.bottom: progressOverlay.bottom
+      anchors.left: rewardPanel2.right
+      margin-left: 4sp
+
+PokelogCategoryWidget < UIButton.hover-hand.sound-click-01
+  size: 80sp 110sp
+  @slot onClick: Pokelog.requestPokelogInfo(self.categoryId)
+  @forward-state hover
+  @forward-state on
+
+  ImageFixed
+    id: bg
+    size: 79sp 66sp
+    anchors.centerIn: elementIcon
+    image-source: images/bgElements
+    image-size: 79sp 66sp
+    opacity: 0
+    @transition opacity: 0.4s cubic
+
+    $hover:
+      opacity: 0.8
+
+  PokemonElement
+    id: elementIcon
+    size: 48sp 48sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 10sp
+    phantom: true
+    @transition opacity: 0.4s cubic
+
+  Label
+    id: name
+    anchors.top: elementIcon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    !font-size: math.min(22, dpunittopixels('0.95em'))
+    text-align: center
+    color: pallet-gray-idle
+    @transition color: 0.4s cubic
+
+    $hover:
+      color: white
+
+  ImageFixed
+    id: completedBorder
+    size: 60sp 19px
+    anchors.top: name.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4sp
+    image-source: images/bgNumbers
+    image-align: left
+    image-repeated: true
+    image-border-left: 9
+    image-border-right: 9
+    opacity: 0.5
+    @transition opacity: 0.4s cubic
+
+    $hover:
+      opacity: 1
+
+  Label
+    id: completedAmount
+    anchors.centerIn: completedBorder
+    !font-size: math.min(15, dpunittopixels('0.7em'))
+    text-align: center
+    text-horizontal-auto-resize: true
+    color: pallet-gray-idle
+    @field baseText: '%s | %s'
+    @transition color: 0.4s cubic
+
+    $hover:
+      color: white
+
+  UIWidget.phantom
+    id: rewardAvailableIcon
+    size: 12sp 12sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 8sp
+    margin-right: 8sp
+    icon-source: @FontAwesome-flat-12sp-xf111
+    icon-color: notification-idle
+    @transition icon-color: 0.2s cubic ease-out
+
+    $hover:
+      icon-color: notification-hover
+
+RewardPanel < Panel
+  size: 176sp 80sp
+  @forward-state changed
+
+  UIWidget
+    id: rewardAvailable
+    height: 65sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 8sp
+    visible: false
+    @forward-state changed
+
+    $changed:
+      visible: true
+
+    ImageButton
+      !tooltip: tr('Click to collect')
+      anchors.fill: parent
+      image-source: images/yellowGlow
+      @slot onClick: Pokelog.onCollectReward()
+
+    ResizableLabel
+      !text: tr('Reward Available')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 15sp
+      font-size: 0.8em
+      font-style: rounded
+      color: pallet-yellow-idle
+
+  Panel
+    id: rewardPanel
+    height: 32sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 20sp
+    layout: flow
+      align: top
+      spacing: 4sp 4sp
+
+    $changed:
+      margin-top: 0
+
+  UIWidget
+    id: progressBarPanel
+    size: 176sp 18px
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 3sp
+
+    UIProgressBar
+      id: progressBar
+      size: 176sp 18px
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      image-border-left: 15
+      image-border-right: 15
+      image-repeated: true
+      overlay-clipping: false
+      progress-overlay: overlay
+
+      UIWidget.phantom
+        id: overlay
+        anchors.fill: parent
+        image-source: images/fillBlueMedium
+        image-align: left
+        image-repeated: true
+        image-border-left: 11
+        image-border-right: 11
+
+        $changed:
+          image-source: images/fillGreenMedium
+
+    ResizableLabel
+      id: amountLabel
+      anchors.verticalCenter: progressBar.verticalCenter
+      anchors.horizontalCenter: progressBar.horizontalCenter
+      !font-size: math.min(20, dpunittopixels('1em'))
+      phantom: false
+
+ListStepPanel < UIWidget.phantom
+  size: 40sp 10sp
+
+  UIProgressBar.phantom
+    id: progressBar
+    size: 40sp 8px
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    overlay-clipping: false
+    progress-overlay: overlay
+
+    UIWidget.phantom
+      id: overlay
+      anchors.fill: parent
+      image-source: images/fillBlueSmall
+      image-align: left
+      image-repeated: true
+      image-border-left: 5
+      image-border-right: 5
+
+      $changed:
+        image-source: images/fillGreenSmall
+
+  ResizableLabel
+    id: amountLabel
+    anchors.verticalCenter: progressBar.verticalCenter
+    anchors.horizontalCenter: progressBar.horizontalCenter
+    phantom: false
+
+PokelogPokemonWidgetPlaceholder < UIButton.hover-hand.sound-click-01
+  size: 145sp 155sp
+  @slot onFirstDraw: Pokelog.onFirstDraw(self)
+  @slot onClick: Pokelog.requestPokemonInfo(self.name)
+
+PokelogPokemonWidget < UIButton.hover-hand.sound-click-01
+  size: 145sp 155sp
+  background-color: alpha
+  @forward-state hover
+  @slot onClick: Pokelog.requestPokemonInfo(self.name)
+  @transition background-color: 0.2s cubic ease-out
+
+  $hover on:
+    background-color: textlist-row-bg-hover
+
+  UIParticles.phantom
+    id: rewardParticle
+    anchors.fill: pokeImage
+    effect: background_nightmare_brotherhood
+
+  Label
+    id: pokeName
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 5sp
+    text-align: center
+    font-style: rounded
+    font-auto-resize: true
+
+  Panel.phantom
+    id: stepsPanel
+    height: 20sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 5sp
+
+    UIWidget.phantom
+      id: progressOverlay
+      size: 129sp 12sp
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      image-source: images/progress_overlay
+      image-align: left
+
+    ListStepPanel
+      id: stepPanel1
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: progressOverlay.left
+      margin-left: 3sp
+
+    ListStepPanel
+      id: stepPanel2
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: stepPanel1.right
+      margin-left: 2sp
+
+    ListStepPanel
+      id: stepPanel3
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: stepPanel2.right
+      margin-left: 2sp
+
+  UIWidget.phantom
+    id: pokeImage
+    size: 80sp 80sp
+    anchors.centerIn: parent
+    image-color: white
+    post-effect: none
+    post-effect-level: 0.2
+    on: true
+    @transition size: 0.2s cubic
+
+    $!on:
+      image-color: black
+      post-effect: blur
+
+    $hover on:
+      size: 90sp 90sp
+
+PokelogPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  ImageFixed
+    @bind self: e_loadingImage
+    id: loading
+    size: 128sp 128sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/loading
+    visible: false
+
+  Panel
+    @bind self: e_mainPanel
+    id: mainPanel
+    anchors.fill: parent
+
+    PokelogBottomPanel
+
+    PokelogPokemonListPanel
+
+    PokelogInfoPanel
+
+    ScrollablePanel
+      @bind self: e_categoriesPanel
+      id: categoriesListPanel
+      anchors.fill: parent
+      margin-bottom: 130sp
+      margin-right: 15sp
+      vertical-scrollbar: categoriesListScroll
+      layout: flow
+        align: center
+        spacing: 20sp 5sp
+
+    VerticalScrollBar
+      id: categoriesListScroll
+      height: 86sp
+      anchors.top: categoriesListPanel.top
+      anchors.bottom: categoriesListPanel.bottom
+      anchors.left: categoriesListPanel.right
+      margin-left: 5sp
+      step: 50sp
+      pixels-scroll: true

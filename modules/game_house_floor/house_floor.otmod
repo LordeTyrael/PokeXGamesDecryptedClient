@@ -1,0 +1,7 @@
+Module
+  name: game_house_floor
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ house_floor ]
+  @onLoad: init()
+  @onUnload: terminate()

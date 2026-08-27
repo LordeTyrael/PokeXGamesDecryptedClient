@@ -1,0 +1,83 @@
+ConfirmSellWindow < MainWindowHeadless
+  !text: tr('Confirm Sell')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEnter: requestSellItem() return true
+  @slot onEscape: |
+    closeConfirmSellWindow()
+    showCreateSellWindow()
+
+  PlainItem
+    id: item
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    focusable: false
+    virtual: true
+
+  ItalicLabel
+    id: itemName
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    text-wrap: true
+
+  Panel
+    id: sellInformationPanel
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    layout: verticalBox
+      align: top
+      spacing: 2sp
+      fit-children: true
+
+    SellInformation
+      id: price
+      @slot onSetup: self:child('name'):setText(tr('Unit price'))
+
+    SellInformation
+      id: totalPrice
+      @slot onSetup: |
+        self:child('name'):setText(tr('Total price'))
+        self:child('name'):setTooltip(tr('It\'s the result of unit price times item amount.'))
+
+    SellInformation
+      id: fee
+      @slot onSetup: |
+        self:child('name'):setText(tr('Fee'))
+        self:child('name'):setTooltip(tr('The maximum fee is 1kk.\nYou\'ll be charged when confirming this sell.\nThe fee will be refunded to the player if they are unable to sell the item.'))
+
+    SellInformation
+      id: profit
+      @slot onSetup: |
+        self:child('name'):setText(tr('Expected profit'))
+        self:child('name'):setTooltip(tr('The expected profit is calculated using the total price minus the fee. It considers that you\'ll sell all your items.'))
+
+    SellInformation
+      id: message
+      visible: false
+      @slot onSetup: self:child('name'):setText(tr('Message'))
+
+    SellInformation
+      id: duration
+      @slot onSetup: |
+        self:child('name'):setText(tr('Duration'))
+
+  CurrencyBlueSmallButton
+    id: sell
+    !text: tr('Sell')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    @slot onClick: modules.game_market.requestSellItem()
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

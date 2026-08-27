@@ -1,0 +1,38 @@
+TGTitleLabel < ResizableLabel
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: 15sp
+  color: table-header-text-idle
+  font-size: 1.3em
+
+TGHeldItem < PlainItem.hover-parent-on
+  padding-right: 3sp
+  @field hideLook: true
+
+TGTableRow < UIWidget.hover-on
+  height: 53sp
+  cursor: hand
+  @forward-state focus
+
+  $!on !hover:
+    cursor: none
+
+TGTableHeader < Panel
+  height: 40sp
+  focusable: false
+
+TGTableLabel < Label.hover-parent-on
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  color: text-light-idle
+  font-size: 1.2em
+  font-style: normal
+  text-align: center
+  phantom: false
+
+  $on:
+    color: text-light-hover
+
+TGTableHeaderLabel < TGTableLabel
+  color: table-header-text-idle
+  font-size: 1.3em

@@ -1,0 +1,167 @@
+PokemonHeld < UIItem
+  size: 12sp 12sp
+  virtual: true
+  @field forceLook: true
+
+PokemonSlot < UIWidget
+  anchors.top: parent.top
+  anchors.left: parent.left
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.left: prev.right
+    margin-left: 3sp
+
+  ImageFixed
+    id: pokemon
+    size: 24sp 24sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    phantom: false
+
+  PokemonHeld
+    id: held1
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+
+  PokemonHeld
+    id: held2
+    anchors.top: prev.top
+    anchors.left: prev.right
+
+ControlIconButton < IconButton
+  size: 24sp 24sp
+  anchors.top: prev.top
+  anchors.left: prev.right
+  margin-left: 5sp
+
+ControlWindow < MDIWindow
+  height: 100sp
+  visible: false
+  savable: true
+
+  MDIWindowHeader
+    !text: tr('Channel Control')
+
+    UIItem
+      id: itemId
+      size: 18sp 18sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2sp
+      virtual: true
+      phantom: true
+
+  MDIWindowBody
+    Label
+      id: name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-style: rounded
+      text-vertical-auto-resize: true
+      text-align: center
+      text-wrap: true
+
+    Panel
+      id: pokemons
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      layout: anchor
+        fit-children: true
+
+    Label
+      id: info
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-style: rounded
+      text-auto-resize: true
+      text-align: center
+      text-wrap: true
+
+    Panel
+      id: hostPanel
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      visible: false
+      layout: anchor
+        fit-children: true
+
+      ControlIconButton
+        id: spectators
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font-style: rounded
+        text-padding-left: 26sp
+        text-horizontal-auto-resize: true
+        text-align: right
+        icon-source: @FontAwesome-blackrounded-18sp-xf06e
+        icon-align: left
+        margin-top: 5sp
+        margin-left: 0
+        !tooltip: tr('Spectators')
+        @slot onClick: g_game.talk("!listtv")
+
+      ControlIconButton
+        !tooltip: tr('Change Name')
+        icon-source: @FontAwesome-blackrounded-18sp-xf303
+        @slot onClick: changeName()
+
+      ControlIconButton
+        !tooltip: tr('Change Password')
+        icon-source: @FontAwesome-blackrounded-18sp-xf084
+        @slot onClick: changePassword()
+
+      ControlIconButton
+        !tooltip: tr('Ban List')
+        icon-source: @FontAwesome-blackrounded-18sp-xf05e
+        @slot onClick: requestBanList()
+
+      ControlIconButton
+        id: showPokemon
+        !tooltip: tr('Show Pokemon')
+        icon-source: /assets/images_ui/pokeball
+        icon-size: 24sp 24sp
+        @slot onClick: changeShowPokemon()
+
+        $!on:
+          icon-source: /assets/images_ui/pokeball_empty
+
+    Panel
+      id: spectatorPanel
+      anchors.top: prev.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      visible: false
+      layout: anchor
+        fit-children: true
+
+      Panel
+        id: spectatorControlPanel
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        layout: anchor
+          fit-children: true
+
+        ControlIconButton
+          id: previousButton
+          !tooltip: tr('Previous')
+          anchors.top: parent.top
+          anchors.left: parent.left
+          icon-source: @FontAwesome-blackrounded-18sp-xf060
+          @slot onClick: previousChannel()
+
+        ControlIconButton
+          id: nextButton
+          !tooltip: tr('Next')
+          icon-source: @FontAwesome-blackrounded-18sp-xf061
+          @slot onClick: nextChannel()
+
+        ControlIconButton
+          !tooltip: tr('Channel List')
+          icon-source: @FontAwesome-blackrounded-18sp-xf0c9
+          @slot onClick: channelList()

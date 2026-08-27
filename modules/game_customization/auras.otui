@@ -1,0 +1,224 @@
+AuraEffect < UIButton.sound-drop-02-click.hover-hand
+  size: 70sp 64sp
+  icon-source: @FontAwesome-flat-80sp-xf0c8
+  icon-color: #4444
+  icon-align: center
+  focusable: true
+  phantom: false
+  @custom-state clean false
+  @forward-state clean
+  @forward-state checked
+  @forward-state changed
+  @forward-state on
+
+  $checked:
+    icon-color: pallet-blue-focus
+  $changed !checked:
+    icon-color: #0008
+
+  Panel
+    anchors.fill: parent
+    !icon-source: '@FontAwesome-flat-' .. (dpunittopixels('80sp') - 7) .. '-xf0c8'
+    icon-color: #0004
+    icon-align: center
+
+    $checked:
+      icon-color: #000
+    $changed:
+      icon-color: #0008
+
+  UIEffect
+    id: auraEffect
+    size: 64sp 64sp
+    anchors.centerIn: parent
+    effect-id: 1341
+    icon-color: alpha
+    image-color: white
+    phantom: true
+    @custom-state clean false
+
+    $clean:
+      icon-source: @FontAwesome-flat-35sp-xf656
+      icon-color: #4444
+      effect-id: 0
+    $on:
+      image-color: #666
+
+  ImageFixed
+    id: locked
+    size: 16sp 16sp
+    anchors.top: auraEffect.top
+    anchors.left: auraEffect.left
+    margin-left: 2sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    @field baseText: tr('You need to unlock this %s to use it')
+    @field baseLightningAuraText: tr('Your Pokémon needs to be +50 to unlock %s')
+
+PremierColorCategory < UICheckBox.sound-click-03
+  size: 32sp 32sp
+  text-align: center
+  font-style: rounded
+  font-size: 1.0em
+  icon-size: 24sp 24sp
+  icon-source: @FontAwesome-regular-24sp-xf111
+  $checked:
+    icon-source: @FontAwesome-flat-24sp-xf111
+
+SelectorColorBox < UICheckBox
+  size: 12sp 12sp
+  image-color: #00000000
+  image-source: images/colorbox
+  $checked:
+    image-color: white
+
+AurasPanel < Panel
+  id: contentHolder
+  anchors.fill: parent
+
+  Panel
+    id: aurasPanel
+    anchors.fill: parent
+    margin-left: 20sp
+
+    Panel
+      id: effectPanel
+      height: 150sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      opacity: 0.4
+      @slot onFocusChange: function(...) _onChangeEffectPanelFocus(...) end
+
+      $focus:
+        opacity: 1.0
+
+      Label
+        id: effectAurasLabel
+        !text: tr('Auras')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font-size: 1.2em
+        text-align: center
+        text-auto-resize: true
+
+      Panel
+        id: effectAurasPanel
+        height: 70sp
+        margin-top: 10sp
+        margin-left: 10sp
+        margin-right: 20sp
+        anchors.top: effectAurasLabel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        auto-focus: none
+        @slot onChildFocusChange: function(...) _onChangeEffectFocus(...) end
+        layout: horizontalBox
+          spacing: 5sp
+          align: left
+
+      PageNavPanel
+        id: pageNavPanel
+        anchors.top: effectAurasPanel.bottom
+        anchors.horizontalCenter: effectAurasPanel.horizontalCenter
+        margin-top: 10sp
+        layout: anchor
+          fit-horizontal-children: true
+        @field onNavCallback: function(str) changePage(str, AURAS_IDENTIFIER) end
+
+    Panel
+      id: particlePanel
+      height: 100sp
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 10sp
+      opacity: 0.4
+
+      $focus:
+        opacity: 1.0
+
+      Label
+        id: particleAurasLabel
+        !text: tr('Particles')
+        margin-top: 10sp
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font-size: 1.2em
+        text-auto-resize: true
+
+      ImageFixed
+        @bind self: e_particleLocked
+        id: lockedIcon
+        size: 32sp 32sp
+        icon-source: @FontAwesome-flat-16sp-xf023
+        anchors.verticalCenter: prev.verticalCenter
+        anchors.left: prev.right
+        margin-left: 5sp
+        phantom: false
+        @field baseText: tr('You need to unlock %s to use it')
+
+      TextScrollComboBox
+        id: particleAuraName
+        width: 370sp
+        anchors.top: particleAurasLabel.bottom
+        anchors.left: parent.left
+        margin-top: 20sp
+        icon-size: 32p 32sp
+        font-size: 1.5em
+        text-align: center
+        mouse-scroll: true
+        @slot onOptionEdit: onChangeParticleAura()
+
+      Panel
+        id: premierUpgradePanel
+        anchors.top: prev.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 10sp
+        visible: false
+
+        Label
+          id: premierUpgradeLabel
+          !text: tr('Customize Particle')
+          margin-top: 10sp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          font-size: 1.2em
+          text-align: center
+          text-auto-resize: true
+
+        Panel
+          id: colorCategoryPane
+          @bind self: e_colorCategoryPanel
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          margin-top: 10sp
+          margin-left: 20sp
+          size: 32sp 96sp
+          layout: verticalBox
+
+          PremierColorCategory
+            text: 1
+            @field categoryId: 1
+
+          PremierColorCategory
+            text: 2
+            @field categoryId: 2
+
+          PremierColorCategory
+            text: 3
+            @field categoryId: 3
+
+        Panel
+          id: colorBoxPanel
+          @bind self: e_colorBoxPanel
+          !width: 19 * math.ceil(dpunittopixels('12sp')) + 1
+          anchors.verticalCenter: prev.verticalCenter
+          anchors.left: prev.right
+          margin-left: 20sp
+          layout: flow
+            align: top
+            spacing: 0 0
+            fit-children: true

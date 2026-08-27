@@ -1,0 +1,88 @@
+TextWindow < MainWindowThin
+  id: textWindow
+  width: 320sp
+  layout: anchor
+    fit-vertical-children: true
+
+  PlainItem
+    id: textItem
+    virtual: true
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    on: true
+
+    $!on:
+      height: 0
+
+  ResizableLabel
+    id: description
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: prev.horizontalCenter
+    text-align: center
+    text-wrap: true
+
+  TextEdit
+    id: text
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10sp
+    margin-right: 13sp
+    minimum-height: 100sp
+    maximum-height: 200sp
+    vertical-scrollbar: textScroll
+    color: white
+    text-vertical-auto-resize: true
+    text-wrap: true
+
+    $checked:
+      margin-top: 5sp
+
+  VisibleVerticalScrollBar
+    id: textScroll
+    anchors.top: prev.top
+    anchors.right: parent.right
+    anchors.bottom: prev.bottom
+    step: 16
+    pixels-scroll: true
+
+  ResizableLabel
+    id: textLimit
+    !tooltip: tr('If the text has more characters than allowed, the changes will be discarded. Also, if the text has exactly the same length as the maximum characters, it will become permanent.')
+    anchors.top: text.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    icon-source: @FontAwesome-flat-15sp-xf059
+    icon-align: left
+    text-align: center
+    text-wrap: true
+    text-padding-left: 18sp
+    phantom: false
+    @field baseText: tr('Character limit: %s/%s')
+
+    $hidden:
+      margin-top: 0
+
+    $changed:
+      color: danger-lighter
+
+  BlueSmallButton
+    id: okButton
+    !text: tr('Ok')
+    anchors.top: textLimit.bottom
+    anchors.horizontalCenter: none
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+
+    $checked:
+      anchors.right: none
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-right: 0
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.top: prev.top
+    anchors.left: parent.horizontalCenter
+    margin-left: 5sp

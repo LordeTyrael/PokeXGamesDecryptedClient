@@ -1,0 +1,110 @@
+NumberButton < TextHandButton.h4
+  size: 3em 3em
+  background-color: pallet-a-4-heavy
+  border-color: #444
+  border-width: 1
+
+  $hover:
+    background-color: pallet-a-3-heavy
+    border-color: pallet-hover
+  $pressed:
+    background-color: #000c
+    border-color: pallet-pressed
+  @transition background-color: 0.2s cubic ease-out
+  @transition border-color: 0.2s cubic ease-out
+
+RedScreen < UIWidget
+  id: redscreen
+  anchors.fill: parent
+  phantom: true
+
+PasswordWindow < MainWindowHeadless
+  id: passwordWindow
+  padding-top: 22sp
+  focusable: true
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: hide() return true
+
+  Panel
+    id: numbersPanel
+    width: 10.5em
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: flow
+      fit-children: true
+      spacing: 0.5em 0.5em
+
+    NumberButton
+      text: 7
+      @slot onClick: onClickButton(7)
+
+    NumberButton
+      text: 8
+      @slot onClick: onClickButton(8)
+
+    NumberButton
+      text: 9
+      @slot onClick: onClickButton(9)
+
+    NumberButton
+      text: 4
+      @slot onClick: onClickButton(4)
+
+    NumberButton
+      text: 5
+      @slot onClick: onClickButton(5)
+
+    NumberButton
+      text: 6
+      @slot onClick: onClickButton(6)
+
+    NumberButton
+      text: 1
+      @slot onClick: onClickButton(1)
+
+    NumberButton
+      text: 2
+      @slot onClick: onClickButton(2)
+
+    NumberButton
+      text: 3
+      @slot onClick: onClickButton(3)
+
+  PanelBordered
+    id: panel
+    @bind self: e_passwordPanel
+    height: 2em
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 15sp
+    margin-right: 2em
+    margin-left: 2em
+
+  IconButton
+    id: resetButton
+    @bind self: e_resetButton
+    !tooltip: tr("Reset")
+    size: 1.5em 1.5em
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-left: 0.3em
+    opacity: 1
+    icon-source: @FontAwesome-blackglowed-1.5em-xf0e2
+    @slot onClick: resetPassword()
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1.5em-xf0e2
+    $hidden:
+      opacity: 0
+    @transition opacity: 0.5s cubic
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr("Confirm")
+    anchors.top: panel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 15sp
+    @slot onClick: onClickOkButton()

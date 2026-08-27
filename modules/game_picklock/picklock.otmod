@@ -1,0 +1,7 @@
+Module
+  name: game_picklock
+  sandboxed: true
+  dependencies: [ menu_game ]
+  scripts: [picklock]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,145 @@
+AssignWindow < MainWindowHeadless
+  id: assignWindow
+  !text: tr('Hotkey Assign')
+  width: 500sp
+  visible: false
+  text-padding: 0 10sp
+  layout: anchor
+    fit-vertical-children: true
+  @slot onVisibilityChange: |
+    function(self, visible)
+      if not visible then
+        self.oldInfo = nil
+      end
+    end
+  @custom-state isCustom false
+  @forward-state isCustom
+
+  $isCustom:
+    size: 400sp 225sp
+
+  LineEdit
+    id: assignText
+    @bind self: e_assignText
+    height: 48sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    max-length: 255
+    visible: false
+    @custom-state isCustom false
+
+    $isCustom:
+      visible: true
+
+  CheckBox
+    id: autoSendBox
+    @bind self: e_autoSendBox
+    !text: tr("Send Automatically")
+    height: 0
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    margin-top: -52sp
+    padding-top: 7sp
+    padding-bottom: 8sp
+    checked: true
+    @custom-state isCustom false
+
+    $isCustom:
+      height: 44sp
+      margin-top: 4sp
+
+  CheckBox
+    id: testServerBox
+    @bind self: e_testServerBox
+    !text: tr('Test Server only')
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    checked: true
+    visible: false
+    @custom-state isCustom false
+
+    $!isCustom:
+      height: 0
+    $hidden:
+      height: 0
+
+  ResizableLabel
+    !text: tr('Please, press the hotkey you wish to assign:')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    opacity: 1
+    @custom-state isCustom false
+
+    $isCustom:
+      opacity: 0
+
+  ResizableLabel
+    id: comboPreview
+    !text: tr('<waiting>')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 7sp
+    opacity: 1
+    color: white
+    @custom-state isCustom false
+
+    $checked:
+      color: #67FF1C
+    $isCustom:
+      opacity: 0
+
+  ResetButton
+    id: comboRestore
+    @bind self: e_comboRestore
+    !tooltip: tr('Restore default hotkey')
+    anchors.left: prev.right
+    anchors.verticalCenter: prev.verticalCenter
+    margin-left: 10sp
+    icon-source: @FontAwesome-normal-1em-xf0e2
+    visible: false
+
+  Html
+    id: comboWarning
+    @bind self: e_comboWarning
+    anchors.top: comboPreview.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: -25sp
+    page-vertical-auto-resize: false
+    phantom: true
+    focusable: false
+    @custom-state isCustom false
+    @slot onVisibilityChange: self:unchange() self:setMarkdown('') emit(self, 'onChangeChange', false)
+    @slot onChangeChange: |
+      function(self, changed)
+        local height = changed and '100sp' or (not self:hasCustomState('isCustom') and '55sp') or 0
+        self:setHeight(height)
+      end
+
+    $changed !isCustom:
+      page-vertical-auto-resize: true
+
+  BlueSmallButton
+    id: confirmButton
+    !text: tr('Ok')
+    anchors.top: prev.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: -15sp
+    margin-right: 10sp
+    @custom-state isCustom false
+    @slot onClick: assignConfirm()
+
+    $isCustom:
+      !text: tr('Confirm')
+
+  SmallButton
+    id: cancelButton
+    !text: tr('Cancel')
+    anchors.top: comboWarning.bottom
+    anchors.left: parent.horizontalCenter
+    margin-top: -15sp
+    margin-left: 10sp
+    @slot onClick: assignCancel()

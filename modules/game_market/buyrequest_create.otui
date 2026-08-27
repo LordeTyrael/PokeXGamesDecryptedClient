@@ -1,0 +1,282 @@
+ItemWidget < Panel
+  size: 40sp 40sp
+  border-color: pallet-gray-pressed
+  border-width: 1sp
+  background-color: #000000dd
+  phantom: false
+  @slot onFocusChange: function(self, focused) _onBuyRequestChange(self.itemIndex, focused) end
+
+  PlainItem
+    id: itemId
+    anchors.centerIn: parent
+    focusable: false
+    virtual: true
+    phantom: true
+    @field hideLook: true
+
+  $hover:
+    border-color: pallet-blue-hover
+    background-color: #aaaaaa11
+
+  $focus:
+    border-color: pallet-blue-idle
+    background-color: #aaaaaa11
+
+CreateNavPanel < Panel
+  height: 1.8em
+  layout: anchor
+
+  ResizableLabel
+    id: page
+    !text: tr('Page: %d / %d', 1, 1)
+    anchors.centerIn: parent
+    text-align: center
+    @field baseText: tr('Page: %d / %d')
+    @slot onSetup: self:setFontSize(self:getParent():getHeight() * 0.55)
+    @slot onClick: function(self) self:setVisible(false) e_searchPageLabel:setVisible(true) e_searchPageLabel:focus() end
+    phantom: false
+
+  PageNavButton
+    id: prevPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: page.left
+    margin-right: 5sp
+    @field unicode: 'xf104'
+
+  PageNavButton
+    id: firstPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: prev.left
+    @field unicode: 'xf100'
+
+  PageNavButton
+    id: nextPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: page.right
+    margin-left: 5sp
+    @field unicode: 'xf105'
+
+  PageNavButton
+    id: lastPage
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: prev.right
+    @field unicode: 'xf101'
+
+CreateBuyRequestWindow < MainWindowHeadless
+  size: 670sp 442sp
+  !text: tr('Create Purchase Request')
+  visible: false
+  @slot onEnter: createBuyRequest() return true
+  @slot onEscape: onEscapeBuyRequestWindow()
+
+  Label
+    id: loadingLabel
+    @bind self: e_loadingLabel
+    !text: tr('Loading data') .. '...'
+    !height: math.max(dpunittopixels('50sp'), dpunittopixels('2em'))
+    anchors.centerIn: parent
+    color: text-light-placeholder
+    font-size: 1.5em
+    icon-source: @FontAwesome-normal-1.5em-xf110
+    icon-align: left
+    icon-color: text-light-placeholder
+    icon-size: 1.5em 1.5em
+    text-align: right
+    text-horizontal-auto-resize: true
+    text-padding-left: 2em
+    opacity: 1
+    $!on:
+      opacity: 0
+
+  Panel
+    id: buyRequestSearchPanel
+    @bind self: e_itemSearchPanel
+    width: 42%
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+
+    SearchEdit
+      id: search
+      @bind self: e_createSearch
+      !placeholder: tr('Search...')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @slot onTextChange: onSearchBuyRequestTextChange(self:getText())
+
+    TextComboBox
+      id: category
+      @bind self: e_categoryComboBox
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      margin-top: 5sp
+      @slot onOptionEdit: onSearchBuyRequestTextChange(e_createSearch:getText(), 1)
+
+    ScrollablePanel
+      id: itemsPanel
+      @bind self: e_itemsCategory
+      anchors.top: prev.bottom
+      anchors.right: parent.right
+      anchors.left: parent.left
+      anchors.bottom: pageNavPanel.top
+      margin: 20sp 15sp 15sp 15sp
+      vertical-scrollbar: vScrollBar
+
+      layout: flow
+        align: topLeft
+        spacing: 2sp 2sp
+
+      @repeat 30 ItemWidget
+
+    VerticalScrollBar
+      id: vScrollBar
+      anchors.top: itemsPanel.top
+      anchors.right: itemsPanel.right
+      anchors.bottom: itemsPanel.bottom
+      step: 15sp
+      pixels-scroll: true
+
+    CreateNavPanel
+      id: pageNavPanel
+      @bind self: e_pageNavPanel
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 5sp
+      layout: anchor
+        fit-horizontal-children: true
+      @field onNavCallback: function(...) changePage(...) end
+
+    LabelEdit
+      @bind self: e_searchPageLabel
+      size: 90sp 20sp
+      !placeholder: tr("Search...")
+      anchors.horizontalCenter: pageNavPanel.horizontalCenter
+      anchors.verticalCenter: pageNavPanel.verticalCenter
+      max-length: 3
+      text-padding: 0 5
+      text-align: center
+      visible: false
+      @slot onEnter: function(self) searchBuyRequestPage(self) end
+      @slot onFocusChange: function(self, focused) onChangeFocusOnSearchPage(self, focused) end
+
+  Panel
+    id: itemInfoPanel
+    @bind self: e_itemInfoPanel
+    anchors.top: parent.top
+    anchors.left: buyRequestSearchPanel.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 30sp
+
+    ItalicLabel
+      id: itemName
+      height: 45sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-auto-resize: true
+      text-align: center
+
+    PlainItem
+      id: item
+      size: 48sp 48sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 20sp
+      focusable: false
+      virtual: true
+      @field forceLook: true
+
+    TextComboBox
+      id: requestDurationComboBox
+      @bind self: e_requestDurationComboBox
+      height: 30sp
+      !text: tr('Request Duration')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 28sp
+
+    Label
+      !text: tr('Amount')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      text-auto-resize: true
+
+    ArrowHorizontalSlider
+      id: count
+      width: 230sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 2sp
+      step: 1
+      minimum: 1
+      maximum: 10000
+      focusable: true
+      show-value: %d
+      @field onValueChangeCallback: function(self, value) self:getParent():getChildById('item'):setItemCount(self:getValue()) end
+
+    Label
+      id: priceLabel
+      !text: tr('Price per unit')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 15sp
+      text-auto-resize: true
+
+    UIWidget
+      id: statistics
+      size: 18sp 18sp
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 5sp
+      icon-source: @FontAwesome-flat-18sp-xf688
+      icon-color: pallet-gray-idle
+      tooltip-delay: 200
+      visible: false
+      focusable: false
+
+    UIWidget
+      id: priceOverview
+      @bind self: e_priceOverview
+      width: 100sp
+      anchors.verticalCenter: priceLabel.verticalCenter
+      anchors.right: parent.right
+      margin-left: 5sp
+      text-align: left
+      text-auto-resize: true
+
+    LineEdit
+      id: price
+      height: 40sp
+      anchors.top: priceLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      text-padding-left: 15sp
+      max-length: 10
+      @slot onTextChange: function(...) onBuyRequestPriceChange(...) end
+
+    BlueSmallButton
+      id: buyRequestButton
+      !text: tr('Create Request')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.horizontalCenter
+      margin-right: 5sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEnter')
+
+    SmallButton
+      id: cancel
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 5sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEscape')

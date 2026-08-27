@@ -1,0 +1,12 @@
+Module
+  name: menu_game
+  sandboxed: true
+  scripts: [ const, menu_game ]
+  dependencies:
+    - gamelib
+    - gameui
+    - uikit
+    - menu_options
+    - menu_status
+  @onLoad: init()
+  @onUnload: terminate()

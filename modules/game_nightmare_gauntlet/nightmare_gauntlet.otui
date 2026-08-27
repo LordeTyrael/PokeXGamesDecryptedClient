@@ -1,0 +1,70 @@
+GemSlotWidget < Item
+  size: 32sp 32sp
+  image-source: images/empty_slot
+  virtual: true
+  @field showDrag: true
+
+NightmareGauntletWindow < MDIWindow
+  id: nightmareGauntletWindow
+  height: 190
+  visible: false
+  savable: true
+
+  MDIWindowHeader
+    !text: tr('Gauntlet')
+    icon-source: images/icon
+
+  MDIWindowBody
+    Label
+      id: infoLabel
+      size: 20sp 20sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 5sp
+      icon-source: @FontAwesome-regularblackrounded-18sp-xf059
+      phantom: false
+
+    ResizableLabel
+      !text: tr('Primary')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      font-style: rounded
+
+    GemSlotWidget
+      id: mainSlot
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 2sp
+
+    ResizableLabel
+      !text: tr('Secondary')
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      font-style: rounded
+
+    Panel
+      width: 101sp
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      layout: flow
+        spacing: 2sp 2sp
+        fit-children: true
+
+      GemSlotWidget
+        id: secondSlot
+        @field slot: 2
+      GemSlotWidget
+        id: thirdSlot
+        @field slot: 3
+      GemSlotWidget
+        @field slot: 4
+        id: fourthSlot
+      GemSlotWidget
+        id: fifthSlot
+        @field slot: 5
+      GemSlotWidget
+        id: sixthSlot
+        @field slot: 6

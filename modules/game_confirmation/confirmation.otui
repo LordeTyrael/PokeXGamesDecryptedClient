@@ -1,0 +1,37 @@
+ConfirmationMessageBox < MessageBox
+  padding-top: 40sp
+  text-padding: 40sp 35sp 100sp 105sp
+  $!on:
+    icon-color: whiteAlpha
+    opacity: 1e-12
+
+ConfirmationClock < UIWidget
+  size: 54sp 54sp
+  anchors.fill: none
+  margin-left: 40sp
+  margin-bottom: 30sp
+  phantom: true
+  focusable: false
+  icon-source: @FontAwesome-normal-18sp-xf071
+  icon-align: center
+  icon-color: warning
+  opacity: 0
+
+  $on:
+    opacity: 1
+  @transition opacity: 0.2s,0.5s
+  @field strokeWidth: 10
+  @forward-state on
+
+  TimeoutCircle
+    id: timeConfirmation
+    anchors.fill: parent
+    percent: 100
+    @slot onSetup: self.strokeWidth = self:getParent().strokeWidth
+
+InputBoxConfirmationClock < ConfirmationClock
+  size: 27sp 27sp
+  margin: 11sp
+  icon-source: @FontAwesome-normal-9sp-xf071
+  @field strokeWidth: 5
+  @transition opacity: 1ms

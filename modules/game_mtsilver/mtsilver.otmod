@@ -1,0 +1,7 @@
+Module
+  name: game_mtsilver
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [ mtsilver ]
+  @onLoad: init()
+  @onUnload: terminate()

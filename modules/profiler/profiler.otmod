@@ -1,0 +1,9 @@
+Module
+  name: profiler
+  sandboxed: true
+  scripts:
+    -callgrind
+    -profiler
+    -profilerfunction
+    -profilercall
+  @onUnload: g_profiler.stop()

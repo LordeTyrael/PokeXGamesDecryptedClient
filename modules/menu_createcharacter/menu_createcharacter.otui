@@ -1,0 +1,319 @@
+CreateEditValidable < LineEditValidable
+  width: 300sp
+
+CreateValidationLabel < ValidationLabel
+
+ComboBoxCreate < ScrollComboBox
+  size: 300sp 3em
+
+ComboBoxCreatePopupMenu < ScrollComboBoxPopupMenu
+ComboBoxCreatePopupMenuButton < ScrollComboBoxPopupMenuButton
+
+ComboBoxWorld < ComboBoxCreate
+ComboBoxWorldPopupMenuButton < ScrollComboBoxPopupMenuButton
+ComboBoxWorldPopupMenuShortcutLabel < ComboBoxPopupMenuShortcutLabel
+  icon-source: @FontAwesome-blackglowed-24sp-xf0c0
+  icon-align: right
+  icon-size: 24sp 24sp
+  text-padding-right: 30sp
+ComboBoxWorldPopupMenu < ScrollComboBoxPopupMenu
+  @slot onSetup: self:child('scrollArea'):setMaximumHeight(dpunittopixels('228sp'))
+
+ComboBoxTown < ComboBoxCreate
+ComboBoxTownPopupMenuButton < ScrollComboBoxPopupMenuButton
+ComboBoxTownPopupMenuShortcutLabel < ComboBoxPopupMenuShortcutLabel
+ComboBoxTownPopupMenu < ScrollComboBoxPopupMenu
+  @slot onSetup: self:child('scrollArea'):setMaximumHeight(dpunittopixels('144sp'))
+
+ComboBoxPoke < ComboBoxCreate
+ComboBoxPokePopupMenu < ComboBoxTownPopupMenu
+ComboBoxPokePopupMenuButton < ScrollComboBoxPopupMenuButton
+ComboBoxPokePopupMenuShortcutLabel < ComboBoxPopupMenuShortcutLabel
+
+CreateExplanationLabel < Label
+  anchors.top: prev.bottom
+  anchors.left: prev.left
+  anchors.right: prev.right
+  margin-top: 3sp
+  color: text-light-inactive
+  font-size: 0.8em
+  text-wrap: true
+  text-vertical-auto-resize: true
+
+CreateRowPanel < Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 0
+  layout: anchor
+    fit-children: true
+
+  $!first:
+    anchors.top: prev.bottom
+    margin-top: 10sp
+
+Menu < TransitionableMenu.sound-transition-01-on-out
+  id: menu_createcharacter
+  *!mobile anchors.top: menu_navbar.bottom
+
+  HeadPanel
+    id: createPanel
+    anchors.centerIn: parent
+    padding: 0 20sp 20sp 20sp
+    layout: anchor
+      fit-children: true
+
+    ResizableLabel
+      id: title
+      !text: tr('Create Character')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 20sp
+      font-size: 1.25em
+      font-style: rounded
+
+    HorizontalSeparator
+      id: headerSeparator
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 10sp
+
+    Panel
+      id: contentPanel
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10sp
+      layout: anchor
+        fit-children: true
+
+      CreateRowPanel
+        id: nameAndGenderRow
+
+        ResizableLabel
+          id: nameLabel
+          !text: tr('Name')
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+        CreateEditValidable
+          id: name
+          height: 3em
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          @slot onSetup: |
+            self:child('validationState1'):setMarginRight('55sp')
+            self:child('validationState2'):setMarginRight('55sp')
+
+          IconButton
+            id: suggestNameBtn
+            size: 32sp 32sp
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            margin-right: 15sp
+            icon-source: @FontAwesome-blackglowed-32sp-xf522
+            icon-color: #ddd
+            rotation: 0
+            @slot onClick: querySuggestName(true)
+
+            $hover:
+              icon-source: @FontAwesome-glowed-32sp-xf522
+            $pressed:
+              rotation: 1
+              *accelerated @animation rotation: 100ms -1 alternate
+                - -15
+                - 15
+
+        CreateValidationLabel
+          height: 1em
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          text-horizontal-auto-resize: true
+
+        ResizableLabel
+          !text: tr('Gender')
+          anchors.top: parent.top
+          anchors.left: name.right
+          margin-left: 15sp
+
+        ComboBoxCreate
+          id: sex
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          icon-offset-x: 18sp
+          icon-offset-y: 0
+          text-padding-left: 50sp
+
+          $changed:
+            icon-offset-y: 1sp
+
+      CreateRowPanel
+        id: worldRow
+
+        ResizableLabel
+          id: worldLabel
+          !text: tr('World')
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+        ComboBoxWorld
+          id: world
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          icon-source: @FontAwesome-blackglowed-30sp-xf0ac
+          text-padding-left: 50sp
+
+        CreateExplanationLabel
+          id: worldExplanation
+          !text: tr('This server hasn\'t launched yet. You will be able to freely transfer your character between new servers as long as there\'s more than 30 minutes left for their opening.')
+          visible: false
+
+        ResizableLabel
+          id: regionLabel
+          !text: tr('Region')
+          anchors.top: parent.top
+          anchors.left: world.right
+          margin-left: 15sp
+
+        Label
+          id: region
+          size: 300sp 3em
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          font-size: 1.2em
+          text-align: left
+
+        CreateExplanationLabel
+          id: regionExplanation
+          !text: tr('The selected world has some limitations to its starter towns. You will only be able to choose between towns from this region.')
+          visible: false
+
+      CreateRowPanel
+        id: townAndPokemonRow
+        @custom-state beginner
+        @custom-state tutorial
+        @forward-state beginner
+        @forward-state tutorial
+
+        ResizableLabel
+          id: townLabel
+          !text: tr('Town')
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+        ComboBoxTown
+          id: town
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          icon-source: @FontAwesome-blackglowed-30sp-xf015
+          text-padding-left: 50sp
+          enabled: true
+          @custom-state beginner
+          @custom-state tutorial
+
+        Panel
+          id: townExplanation
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          anchors.right: prev.right
+          margin-top: 3sp
+          visible: false
+          layout: anchor
+            fit-vertical-children: true
+          @custom-state beginner
+          @custom-state tutorial
+
+          $beginner tutorial:
+            visible: true
+
+          Panel
+            id: content
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            layout: anchor
+              fit-vertical-children: true
+
+            Label
+              id: text
+              anchors.top: parent.top
+              anchors.left: parent.left
+              anchors.right: parent.right
+              text-padding-left: 22sp
+              color: text-highlight-idle
+              font-size: 0.8em
+              text-wrap: true
+              text-vertical-auto-resize: true
+
+            UIWidget
+              id: icon
+              size: 14sp 14sp
+              anchors.left: parent.left
+              anchors.verticalCenter: parent.verticalCenter
+              icon-source: @FontAwesome-flat-14sp-xf071
+              icon-color: warning
+              focusable: false
+
+        ResizableLabel
+          id: pokeLabel
+          !text: tr('Pokémon')
+          anchors.top: parent.top
+          anchors.left: town.right
+          margin-left: 15sp
+          visible: true
+          @custom-state beginner
+          @custom-state tutorial
+
+          $tutorial:
+            visible: false
+
+        ComboBoxPoke
+          id: poke
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          icon-size: 32sp 32sp
+          text-padding-left: 50sp
+          visible: true
+          @custom-state beginner
+          @custom-state tutorial
+
+          $tutorial:
+            visible: false
+
+        CreateExplanationLabel
+          id: pokeExplanation
+          !text: tr('You must choose your starter Pokémon because the selected world does not have a tutorial.')
+          visible: true
+          @custom-state beginner
+          @custom-state tutorial
+
+          $tutorial:
+            visible: false
+
+    HorizontalSeparator
+      id: footerSeparator
+      anchors.top: prev.bottom
+      anchors.horizontalCenter: prev.horizontalCenter
+      margin-top: 15sp
+
+    Panel
+      id: buttons
+      anchors.top: footerSeparator.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15sp
+      layout: anchor
+        fit-children: true
+
+      BlueButton.h5
+        id: createButton
+        !text: tr('Submit')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.horizontalCenter
+        margin-right: 5sp
+        @slot onClick: createCharacter()
+
+      RedButton.h5
+        id: cancelButton
+        !text: tr('Cancel')
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: parent.horizontalCenter
+        margin-left: 5sp
+        @slot onClick: g_states:pushState('menu_characters')

@@ -1,0 +1,376 @@
+.button-transition-color
+  *!mobile color: pallet-idle
+  *mobile color: pallet-hover
+  $hover:
+    color: pallet-hover
+  $pressed:
+    color: pallet-pressed
+  $disabled:
+    color: pallet-disabled
+  @transition color: 0.2s cubic ease-out
+
+.button-transition-icon-color
+  *!mobile icon-color: pallet-idle
+  *mobile icon-color: pallet-hover
+  $hover:
+    icon-color: pallet-hover
+  $pressed:
+    icon-color: pallet-pressed
+  $disabled:
+    icon-color: pallet-disabled
+  @transition icon-color: 0.2s cubic ease-out
+
+.button-transition-image-color
+  *!mobile image-color: pallet-idle
+  *mobile image-color: pallet-hover
+  $hover:
+    image-color: pallet-hover
+  $pressed:
+    image-color: pallet-pressed
+  $disabled:
+    image-color: pallet-disabled
+  @transition image-color: 0.2s cubic ease-out
+
+HandButtonBase < UIButton.hover-hand
+  font-size: 0.9em
+  font-family: Lato
+  font-style: normal
+
+Button < HandButtonBase.button-transition-color.button-transition-image-color
+  color: pallet-idle
+  size: 106sp 24sp
+  text-offset: 0em 0em
+  icon-offset: 0em 0em
+  text-padding-left: 0.75em
+  text-padding-right: 0.75em
+  text-horizontal-auto-resize: true
+  padding: 5sp 10sp 5sp 10sp
+  image-source: /assets/images_ui/button_square_blue
+
+HandButton < HandButtonBase.sound-click-01.button-transition-color
+
+TextHandButton < HandButton
+
+ToggleHandButton < HandButtonBase.sound-drop-03-click
+
+CategoryButton < ToggleHandButton
+  height: 30sp
+  focusable: true
+  phantom: false
+  text-align: left
+  text-padding: 0sp 35sp
+  font-size: 1em
+  color: text-light-inactive
+  $on:
+    color: text-light-active
+  $hover:
+    color: text-light-hover
+  @transition color: 0.2s cubic ease-out
+  @forward-state on
+  @forward-state hover
+
+  UIWidget
+    id: icon
+    size: 30sp 30sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 5sp
+    phantom: true
+    focusable: false
+    icon-align: center
+    icon-color: pallet-inactive
+    icon-source: @FontAwesome-blackglowed-30sp-xf0da
+    rotation: 0
+    $on:
+      icon-color: pallet-active
+      rotation: 90
+    $hover:
+      icon-color: pallet-hover
+    @transition rotation: 0.2s cubic ease-out
+
+LightHandButton < HandButton.button-transition-color
+  font-size: 1.1em
+  font-family: Lato
+  font-style: light
+  text-horizontal-auto-resize: true
+  text-vertical-auto-resize: true
+
+HeadButton < HandButton
+  size: 500sp 500sp
+  image-source: /assets/images_ui/gwindow
+  image-border-top: 15sp
+  image-border-left: 1sp
+  image-border-right: 1sp
+  image-border-bottom: 1sp
+  font-size: 1.8em
+  text-align: top
+  text-padding: 20sp
+  $disabled:
+    image-color: #10192388
+
+ThinHeadButton < HeadButton
+  image-clip: 0 7 677 706
+
+RedButton < HandButtonBase.sound-button-02-click.button-transition-color.button-transition-image-color
+  size: 198sp 57sp
+  font-auto-resize: true
+  font-size: 1.1em
+  text-padding: 0sp 10sp
+  image-source: /assets/images_ui/button_red
+
+RedLongButton < RedButton
+  size: 222sp 63sp
+
+SmallButton < RedButton
+  size: 132sp 38sp
+  font-size: 1em
+
+BlueButtonBase < HandButtonBase.button-transition-color.button-transition-image-color
+  size: 198sp 57sp
+  font-auto-resize: true
+  font-size: 1.1em
+  text-padding: 0sp 10sp
+  image-source: /assets/images_ui/button_blue
+
+BlueButton < BlueButtonBase.sound-click-01
+
+BlueSmallButtonBase < BlueButtonBase
+  size: 132sp 38sp
+  font-size: 1em
+
+BlueSmallButton < BlueSmallButtonBase.sound-click-01
+
+BlueLongButton < BlueButton
+  size: 222sp 63sp
+
+CheckableSmallButton < HandButtonBase.button-transition-color.button-transition-image-color
+  size: 132sp 38sp
+  font-auto-resize: true
+  font-size: 1em
+  text-padding: 0sp 10sp
+  image-source: /assets/images_ui/button_blue
+
+  $checked:
+    image-source: /assets/images_ui/button_red
+  $disabled:
+    image-color: pallet-disabled-light
+  @transition image-color: 0.2s cubic ease-out
+
+  UIWidget
+    id: loading
+    anchors.fill: parent
+    image-source: /assets/images_ui/button_blue_loading
+    phantom: true
+    visible: false
+
+    $disabled:
+      visible: true
+
+CurrencyBlueSmallButton < BlueSmallButtonBase.sound-coins-01-click
+
+ImageButton < HandButton
+  image-auto-resize: true
+  image-auto-resize-unit: sp
+
+SquareButtonBase < HandButtonBase.button-transition-color.button-transition-image-color
+  size: 200sp 44sp
+  image-source: /assets/images_ui/button_square_blue
+  font-size: 1.1em
+
+SquareButton < SquareButtonBase.sound-click-01
+
+RedSquareButton < SquareButtonBase.sound-button-02-click
+  image-source: /assets/images_ui/button_square_red
+
+LongSquareButton < SquareButton
+  size: 351sp 56sp
+  image-source: /assets/images_ui/button_square_blue
+  font-size: 1.25em
+  $disabled:
+    image-source: /assets/images_ui/button_square_gray
+
+RedLongSquareButton < RedSquareButton
+  size: 351sp 56sp
+  font-size: 1.25em
+
+BlueBorderButton < SquareButton
+  size: 187sp 57
+  image-source: /assets/images_ui/gbutton_border_blue_big
+  image-border: 28
+  image-repeated: true
+  font-size: 1em
+  text-align: center
+
+SmallBlueBorderButton < BlueBorderButton
+  size: 94sp 29sp
+  image-source: /assets/images_ui/gbutton_border_blue_small
+  image-border: 14
+  font-size: 0.75em
+
+GreenSmallButton < BlueSmallButton
+  image-source: /assets/images_ui/button_green
+
+IconButtonBase < HandButtonBase.button-transition-icon-color
+  size: 24sp 24sp
+  icon-align: center
+
+IconButton < IconButtonBase.sound-drop-02-click
+
+CircleButtonBase < IconButtonBase.button-transition-image-color
+  !width: math.round(dpunittopixels('15sp')) * 2
+  !height: math.round(dpunittopixels('15sp')) * 2
+  image-source: /assets/images_ui/elipse_black_small
+
+CircleButton < CircleButtonBase.sound-drop-02-click
+
+ToggleCircleButton < CircleButtonBase.sound-click-03
+
+TextIconButton < IconButton.button-transition-color
+
+ToggleIconButton < IconButtonBase.sound-click-03
+
+ClearButton < IconButtonBase.sound-click-03
+
+CloseIconButton < IconButtonBase.sound-button-02-click
+
+FavoriteButton < IconButtonBase.sound-drop-03-click
+
+OptionButton < IconButtonBase.sound-button-03-click
+  size: 40sp 40sp
+
+RefreshButton < IconButtonBase.sound-refresh-02-click
+
+ResetButton < IconButtonBase.sound-refresh-01-click
+
+TextResetButton < ResetButton.button-transition-color
+
+VisiblePaginationButton < IconButtonBase.sound-button-01-click
+
+PaginationButton < VisiblePaginationButton
+  $disabled:
+    icon-color: alpha
+
+SelectButton < IconButtonBase.sound-select-01-click
+
+TextPaginationButton < PaginationButton.button-transition-color
+
+SemiCircleButton < IconButtonBase.sound-button-01-click
+  image-color: panel-image-idle
+  image-repeated: true
+
+  $hover:
+    image-color: panel-image-hover
+  $pressed:
+    image-color: panel-image-pressed
+  $disabled:
+    image-color: panel-image-disabled
+  @transition image-color: 0.2s cubic ease-out
+
+LeftSemiCircleButton < SemiCircleButton
+  icon-source: @FontAwesome-normal-36sp-xf054
+  image-source: /assets/images_ui/trapeze_vertical
+  image-border: 44 44 44 5
+
+  $checked:
+    icon-source: @FontAwesome-normal-36sp-xf053
+
+RightSemiCircleButton < SemiCircleButton
+  icon-source: @FontAwesome-normal-36sp-xf053
+  image-source: /assets/images_ui/trapeze_vertical_mirrored
+  image-border: 44 5 44 44
+
+  $checked:
+    icon-source: @FontAwesome-normal-36sp-xf054
+
+BottomSemiCircleButton < SemiCircleButton
+  icon-source: @FontAwesome-normal-36sp-xf077
+  image-source: /assets/images_ui/trapeze
+  image-border: 44 44 5 44
+
+  $checked:
+    icon-source: @FontAwesome-normal-36sp-xf077
+
+IconSquare < HandButtonBase.sound-drop-03-click
+  size: 34sp 34sp
+  focusable: true
+  image-source: /assets/images_ui/square_border
+  image-border: 2px
+  image-repeated: true
+  icon-align: center
+  icon-size: 20sp 20sp
+  border-width: 1
+  border-color: alpha
+  @custom-state isFont false
+
+  $hover !focus:
+    border-color: #888
+  $focus:
+    border-color: white
+  $isFont:
+    icon-size: 18sp 18sp
+
+IconRoundedButton < HandButtonBase.sound-click-01.button-transition-image-color.button-transition-icon-color
+  size: 32sp 32sp
+  icon-align: center
+  image-source: /assets/images_ui/button_square_rounded_blue
+
+RedIconRoundedButton < IconRoundedButton
+  image-source: /assets/images_ui/button_square_rounded_red
+
+ColorSquare < HandButtonBase
+  size: 25sp 25sp
+  focusable: true
+  image-source: /assets/images_ui/square_border
+  image-border: 2px
+  image-repeated: true
+  border-width: 1
+  border-color: alpha
+  opacity: 0.7
+
+  $focus !disabled:
+    border-color: white
+  $hover !disabled:
+    opacity: 1
+  $disabled:
+    opacity: 0.2
+
+BorderedTextHandButton < TextHandButton
+  border-width: 1sp
+  border-color: #333
+  $hover:
+    border-color: pallet-hover
+  @transition border-color: 0.2s cubic ease-out
+
+OptionButtonME < OptionButton
+  size: 4em 4em
+  background-border-radius: 1em
+  background-color: #3338
+  icon-color: white
+  icon-size: 2em 2em
+
+  $disabled:
+    background-color: #28282866
+
+SquareButtonME < HandButtonBase.button-transition-color.button-transition-image-color.sound-click-01
+  size: 227sp 57sp
+  font-auto-resize: true
+  font-size: 1.3em
+  image-source: /assets/images_ui/tabbar_button
+  image-border: 16
+  image-color: #0093F7
+  text-padding: 0sp 10sp
+
+  $hover:
+    image-color: #41affa
+  $pressed:
+    image-color: #0066ac
+  $disabled:
+    image-color: #004778
+
+RedSquareButtonME < SquareButtonME
+  image-color: #ff2f47
+
+  $pressed:
+    image-color: #b22031
+  $disabled:
+    image-color: #8e1927

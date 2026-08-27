@@ -1,0 +1,7 @@
+Module
+  name: game_profile
+  sandboxed: true
+  dependencies: [ menu_game, uikit, game_notification ]
+  scripts: [ const, achievements, bonus, profile, profile_manager, pokelog ]
+  @onLoad: init()
+  @onUnload: terminate()

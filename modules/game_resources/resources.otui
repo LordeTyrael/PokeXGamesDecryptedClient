@@ -1,0 +1,102 @@
+BackupOptionBox < CheckBox
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  margin-top: 5sp
+  enabled: false
+
+BackupPanel < Panel
+  @forward-state changed
+
+  ResizableLabel
+    !text: tr('Folder path')
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  LineEdit
+    id: pathEdit
+    @bind self: e_pathEdit
+    !placeholder: tr('e.g. %s', string.format('C:\\Users\\%s\\Documents', tr('User')))
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2sp
+    @slot onTextChange: function(...) onFolderTextChange(...) end
+
+  BackupOptionBox
+    id: mapCheck
+    @bind self: e_mapCheck
+    !text: tr('Map')
+    margin-top: 10sp
+
+  BackupOptionBox
+    id: mapMarksCheck
+    @bind self: e_mapMarksCheck
+    !text: tr('Map marks')
+
+  BackupOptionBox
+    id: settingsCheck
+    @bind self: e_settingsCheck
+    !text: tr('Settings')
+    !tooltip: tr('Settings also includes map marks')
+    @slot onCheckedChange: function(...) onSettingsCheckedChange(...) end
+
+BackupWindow < MainWindow
+  id: backupWindow
+  size: 600sp 345sp
+  visible: false
+  @slot onEnter: onConfirm() return true
+  @slot onEscape: hideBackupWindow() return true
+
+  WindowHeader
+    id: windowHeader
+    !text: 'Backup'
+
+  WindowBody
+    id: windowBody
+
+    TabBar
+      id: tabBar
+      size: 140sp 200sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+      @slot onSelectionChange: function(...) onSelectionChange(...) end
+
+      CategoryTabBarButton
+        id: import
+        !text: tr('Load')
+
+      CategoryTabBarButton
+        id: export
+        !text: tr('Save')
+
+    BackupPanel
+      id: backupPanel
+      anchors.top: parent.top
+      anchors.left: tabBar.right
+      anchors.right: parent.right
+      anchors.bottom: tabBar.bottom
+      margin-left: 30sp
+
+    BlueSmallButton
+      id: okButton
+      @bind self: e_okButton
+      !text: tr('Load')
+      anchors.right: backupPanel.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-right: 8sp
+      enabled: false
+      @slot onClick: emit(self:backwardsGetWidgetById('backupWindow'), 'onEnter')
+
+      $changed:
+        !text: tr('Save')
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.left: backupPanel.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-left: 8sp
+      @slot onClick: emit(self:backwardsGetWidgetById('backupWindow'), 'onEscape')

@@ -1,0 +1,216 @@
+ComboBoxPopupMenuButton < UIButton.hover-hand
+  color: #ddd
+  height: 28sp
+  background-color: alpha
+  font-family: Lato
+  font-style: regularrounded
+  font-size: 1.1em
+  text-align: left
+  text-padding: 0 10sp
+
+  $hover:
+    background-color: #ffffff1a
+    color: #fff
+    font-style: regularglowed
+
+ComboBoxPopupMenuTickButton < ComboBoxPopupMenuButton
+
+ComboBoxPopupMenuShortcutLabel < ResizableLabel
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.right: parent.right
+  margin-right: 10sp
+  font-size: 0.75em
+
+ComboBoxPopupMenu < UIPopupMenu
+  // keep padding without sp, based on the image-border
+  padding: 0 2 2 2
+  image-source: /assets/images_ui/glineedit
+  image-border: 2
+  image-clip: 0 2 62 60
+  image-repeated: true
+
+ComboBox < UIComboBox.hover-hand
+  size: 280sp 45sp
+  color: pallet-idle
+  font-auto-resize: true
+  font-style: regularrounded
+  font-size: 1.2em
+  text-align: left
+  text-padding: 0 30sp 0 55sp
+  image-source: /assets/images_ui/glineedit
+  image-border: 3
+  image-repeated: true
+  image-color: white
+  image-clip: 0 0 62 62
+  icon-align: left
+  icon-offset-x: 10sp
+  icon-color: pallet-idle
+
+  $disabled:
+    icon-color: pallet-disabled
+    image-color: pallet-disabled
+    color: pallet-disabled
+  $hover:
+    color: #fff
+    font-style: regularglowed
+  $on:
+    image-clip: 0 0 62 59
+  $!hidden on-in:
+    @sound ui/click_03
+  $!hidden on-out:
+    @sound ui/click_03
+  @forward-state checked
+  @forward-state hover
+  @forward-state disabled
+  @forward-state on
+
+  UIWidget
+    phantom: true
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10sp
+    size: 20sp 20sp
+    icon-source: @FontAwesome-blackglowed-20sp-xf078
+    icon-align: center
+    icon-color: white
+    icon-size: 20sp 20sp
+
+    $hover:
+      icon-source: @FontAwesome-glowed-20sp-xf078
+    $on:
+      icon-source: @FontAwesome-blackglowed-20sp-xf077
+    $on hover:
+      icon-source: @FontAwesome-glowed-20sp-xf077
+    $disabled:
+      icon-color: pallet-disabled
+
+ScrollComboBoxPopupMenu < ComboBoxPopupMenu
+  __class: UIPopupScrollMenu
+  padding: 0
+  scroll-area: scrollArea
+  layout: anchor
+    fit-vertical-children: true
+
+  ScrollablePanel
+    id: scrollArea
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: next.left
+    // keep padding without sp, based on the image-border
+    padding: 0 3 2 2
+    maximum-height: 200sp
+    vertical-scrollbar: scrollBar
+    layout: verticalBox
+      align: top
+      fit-children: true
+
+  VerticalScrollBar
+    id: scrollBar
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 5sp
+    // keep margin without sp, based on the image-border
+    margin-bottom: 2
+    step: 28sp
+    pixels-scroll: true
+    *mobile checked: true
+    *mobile @field alwaysVisible: true
+
+    $!on:
+      width: 0
+      margin-right: 0
+
+ScrollComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+ScrollComboBox < ComboBox
+
+SmallComboBox < ComboBox
+  size: 175sp 36sp
+  font-size: 0.75em
+
+SmallComboBoxPopupMenu < ComboBoxPopupMenu
+
+SmallComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+  font-size: 0.75em
+  height: 20sp
+
+TextComboBox < ComboBox
+  text-align: left
+  text-padding-left: 10sp
+  text-padding-right: 40sp
+  font-auto-resize: true
+
+TextComboBoxPopupMenu < ComboBoxPopupMenu
+TextComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+
+TextScrollComboBox < TextComboBox
+TextScrollComboBoxPopupMenu < ScrollComboBoxPopupMenu
+TextScrollComboBoxPopupMenuButton < ScrollComboBoxPopupMenuButton
+  font-auto-resize: true
+
+PlainComboBoxBase < UIComboBox.hover-hand
+  color: pallet-idle
+  font-size: 1.2em
+  text-align: left
+  image-source: /assets/images_ui/glineedit
+  image-border: 3
+  image-color: alpha
+  image-repeated: true
+  image-clip: 0 0 62 59
+  @forward-state checked
+  @forward-state hover
+  @forward-state disabled
+
+  $hover:
+    color: white
+  $on:
+    image-color: white
+  $!hidden on-in:
+    @sound ui/click_03
+  $!hidden on-out:
+    @sound ui/click_03
+
+PlainComboBox < PlainComboBoxBase
+  size: 8em 2.2em
+  icon-align: left
+  icon-offset-x: 0.5em
+  text-padding-left: 2.5em
+
+PlainComboBoxPopupMenu < ComboBoxPopupMenu
+  font-auto-resize: true
+PlainComboBoxPopupMenuButton < ComboBoxPopupMenuButton
+  font-auto-resize: true
+
+TextPlainComboBox < PlainComboBoxBase
+  size: 120sp 31sp
+  text-padding-top: 5sp
+  text-padding-left: 5sp
+
+  UIWidget
+    size: 10sp 10sp
+    anchors.right: parent.right
+    anchors.bottom: parent.verticalCenter
+    margin-right: 8sp
+    icon-source: @FontAwesome-blackglowed-10sp-xf077
+    phantom: true
+    $hover:
+      icon-source: @FontAwesome-glowed-10sp-xf077
+    $disabled:
+      icon-color: pallet-disabled
+
+  UIWidget
+    size: 10sp 10sp
+    anchors.right: parent.right
+    anchors.top: parent.verticalCenter
+    margin-top: 5sp
+    margin-right: 8sp
+    icon-source: @FontAwesome-blackglowed-10sp-xf078
+    phantom: true
+    $hover:
+      icon-source: @FontAwesome-glowed-10sp-xf078
+    $disabled:
+      icon-color: pallet-disabled
+
+TextPlainComboBoxPopupMenu < PlainComboBoxPopupMenu
+TextPlainComboBoxPopupMenuButton < PlainComboBoxPopupMenuButton
+  text-padding-left: 3sp

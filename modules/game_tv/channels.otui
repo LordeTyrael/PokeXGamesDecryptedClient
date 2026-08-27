@@ -1,0 +1,177 @@
+TVChannelLabel < ResizableLabel.hover-parent-on.hover-hand.sound-drop-03-click
+  phantom: false
+  font-style: bold
+
+TVChannelPanel < PressableRowPanel
+  height: 3.5em
+  padding: 4sp
+  opacity: 1
+  padding: 0 10sp
+  layout: anchor
+  @forward-state focus
+  @forward-state changed
+  @slotRet onDoubleClick: watchChannel()
+
+  $!on !focus:
+    opacity: 0.9
+
+  ImageFixed
+    id: bookmarke
+    size: 5sp 2em
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    background-color: alpha
+
+    $focus:
+      background-color: pallet-blue-focus
+    $focus on:
+      background-color: pallet-blue-hover
+
+  PlainItem
+    id: camera
+    anchors.left: prev.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5sp
+    phantom: true
+    item-id: 5080
+    color: pallet-unfocus
+    icon-source: @FontAwesome-normal-1.5em-xf023
+    icon-color: alpha
+
+    $focus:
+      color: pallet-focus
+    $focus changed:
+      icon-color: pallet-focus
+      item-id: 0
+    $changed !focus:
+      icon-color: pallet-unfocus
+      item-id: 0
+
+  TVChannelLabel
+    id: hostName
+    !text: ''
+    anchors.left: prev.right
+    anchors.bottom: parent.verticalCenter
+    margin-left: 10sp
+    color: text-light-idle
+    font-size: 1.07em
+    @field baseText: '%s - '
+    @slotRet onDoubleClick: watchChannel()
+
+    $focus:
+      color: text-light-focus
+
+  TVChannelLabel
+    id: title
+    anchors.bottom: parent.verticalCenter
+    anchors.left: prev.right
+    anchors.right: viewers.left
+    margin-left: 2sp
+    color: text-light-idle
+    text-horizontal-auto-resize: false
+    @slotRet onDoubleClick: watchChannel()
+
+    $focus:
+      color: text-light-focus
+
+  Label
+    id: viewers
+    size: 4em 1.5em
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    color: text-dark-idle
+    font-auto-resize: true
+    font-style: bold
+    icon-source: @FontAwesome-rounded-1.5em-xf06e
+    icon-align: right
+    icon-color: text-dark-idle
+    text-align: right
+    text-padding-right: 2em
+
+    $focus:
+      color: text-light-focus
+      icon-color: text-light-focus
+
+  ItalicLabel
+    id: details
+    anchors.top: parent.verticalCenter
+    anchors.left: hostName.left
+    anchors.right: viewers.left
+    color: text-dark-idle
+    font-size: 0.9em
+    font-auto-resize: true
+
+    $focus:
+      color: text-dark-focus
+
+ChannelsWindow < MainWindowHeadless
+  id: channelsWindow
+  size: 550sp 520sp
+  !text: tr('TV Channels')
+  visible: false
+  @slot onEnter: watchChannel() return true
+  @slot onEscape: closeChannels()
+  @slot onSetup: |
+    self:bindKeyPress('Up', function() self:getChildById('channels'):focusPreviousChild(FocusReason.Keyboard) end)
+    self:bindKeyPress('Down', function() self:getChildById('channels'):focusNextChild(FocusReason.Keyboard) end)
+
+  PlainComboBox
+    id: filterBox
+    @bind self: e_filterBox
+    width: 15em
+    anchors.top: parent.top
+    anchors.left: parent.left
+    icon-source: @FontAwesome-blackglowed-1.5em-xf0c9
+    @slot onOptionEdit: updateChannelComboBox(self)
+
+    $hover:
+      icon-source: @FontAwesome-glowed-1.5em-xf0c9
+    $hidden:
+      height: 0
+
+  TextList
+    id: channels
+    anchors.top: channelsScrollBar.top
+    anchors.left: parent.left
+    anchors.right: channelsScrollBar.left
+    anchors.bottom: channelsScrollBar.bottom
+    focusable: false
+    vertical-scrollbar: channelsScrollBar
+
+  VisibleVerticalScrollBar
+    id: channelsScrollBar
+    anchors.top: filterBox.bottom
+    anchors.right: parent.right
+    anchors.bottom: next.top
+    margin-top: 8sp
+    margin-bottom: 10sp
+    step: 3.5em
+    pixels-scroll: true
+
+  SearchEdit
+    id: searchTextTv
+    anchors.bottom: watchButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10sp
+    multiline: false
+    @slot onTextChange: onSearchChannel(self:getText())
+    @slot onSetup: |
+      self:bindKeyPress('Up', function() self:getSiblingWidget('channels'):focusPreviousChild(FocusReason.Keyboard) end)
+      self:bindKeyPress('Down', function() self:getSiblingWidget('channels'):focusNextChild(FocusReason.Keyboard) end)
+
+  BlueSmallButton
+    id: watchButton
+    !text: tr('Watch')
+    anchors.right: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-right: 10sp
+    @slot onClick: emit(self:getParent(), 'onEnter')
+
+  SmallButton
+    id: closeButton
+    !text: tr('Close')
+    anchors.left: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-left: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

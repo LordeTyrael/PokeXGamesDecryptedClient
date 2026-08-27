@@ -1,0 +1,58 @@
+Contract < HandButton
+  size: 45sp 45sp
+  z-index: 5
+  focusable: true
+  image-source: /assets/images_ui/circle
+  image-color: pallet-gray-idle
+  @custom-state waitingForReborn
+  @forward-state hover
+  @forward-state waitingForReborn
+  @slot onClick: function(self) openContract(self) end
+
+  $checked:
+    image-color: pallet-blue-idle
+  $hover:
+    image-color: pallet-blue-hover
+  $pressed:
+    image-color: pallet-blue-pressed
+  $checked changed:
+    image-color: pallet-yellow-idle
+  $changed hover:
+    image-color: pallet-yellow-hover
+  $changed pressed:
+    image-color: pallet-yellow-pressed
+  $waitingForReborn:
+    !tooltip: tr('Searching for a new contract, wait a few seconds.')
+  $waitingForReborn hover:
+    image-color: pallet-gray-hover
+  $waitingForReborn pressed:
+    image-color: pallet-gray-pressed
+
+  Panel
+    id: middleCircle
+    size: 41sp 41sp
+    anchors.centerIn: parent
+    image-source: /assets/images_ui/circle
+    image-color: black
+    icon-source:
+    phantom: true
+    @custom-state waitingForReborn
+
+    $waitingForReborn:
+      icon-source: @FontAwesome-flat-20sp-xf128
+
+  UIOutfit
+    id: outfit
+    size: 25sp 25sp
+    anchors.centerIn: parent
+    margin-right: 1sp
+    image-color: pallet-idle
+    show-displacement: true
+    phantom: true
+    visible: true
+    @custom-state waitingForReborn
+
+    $hover:
+      image-color: pallet-hover
+    $waitingForReborn:
+      visible: false

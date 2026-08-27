@@ -1,0 +1,188 @@
+SearchRow < Panel.hover-on.sound-drop-02-click.hover-hand
+  background-color: #ffffff22
+  focusable: true
+  phantom: false
+  phantom-children: true
+  layout: anchor
+    fit-vertical-children: true
+  @forward-state focus
+
+  $!hover !on:
+    background-color: alpha
+  $focus:
+    background-color: #ffffff22
+  @transition background-color: 0.2s cubic ease-out
+
+  PlainItem
+    id: item
+    anchors.top: parent.top
+    anchors.left: parent.left
+    color: pallet-unfocus
+    item-color: pallet-unfocus
+
+    $focus:
+      color: pallet-focus
+      item-color: pallet-focus
+    @transition color: 0.2s cubic ease-out
+    @transition item-color: 0.2s cubic ease-out
+
+  Label
+    id: name
+    anchors.verticalCenter: item.verticalCenter
+    anchors.left: item.right
+    anchors.right: device.left
+    margin-left: 5sp
+    margin-right: 5sp
+    color: pallet-unfocus
+    text-vertical-auto-resize: true
+    font-auto-resize: true
+
+    $focus:
+      color: pallet-focus
+    @transition color: 0.2s cubic ease-out
+
+  PlainItem
+    id: device
+    anchors.verticalCenter: item.verticalCenter
+    anchors.right: unique.left
+    margin-right: 5sp
+    item-color: pallet-unfocus
+    visible: false
+
+    $focus:
+      item-color: pallet-focus
+    $hidden:
+      width: 0
+      margin-right: 0
+
+  IconButton
+    id: unique
+    size: 20sp 20sp
+    anchors.verticalCenter: item.verticalCenter
+    anchors.right: parent.right
+    margin-right: 5sp
+    icon-source: @FontAwesome-flat-16sp-xf023
+    icon-color: pallet-unfocus
+
+    $focus:
+      icon-color: pallet-focus
+    $hidden:
+      width: 0
+      margin-right: 0
+
+SearchContainerWindow < MainWindowHeadless
+  id: searchContainerWindow
+  !text: tr('Item Search')
+  visible: false
+  layout: anchor
+    fit-children: true
+  @slot onEnter: confirmSearchContainer() return true
+  @slot onEscape: cancelSearchContainer()
+
+  SearchEdit
+    id: searchEdit
+    width: 300sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @slot onTextChange: function(...) onSearchContainerTextChange(...) end
+
+  ScrollablePanel
+    id: searchItemsPanel
+    height: 300sp
+    anchors.top: searchEdit.bottom
+    anchors.left: searchEdit.left
+    anchors.right: searchEdit.right
+    margin-top: 5sp
+    auto-focus: none
+    vertical-scrollbar: searchItemsPanelScrollBar
+    layout: verticalBox
+      align: top
+    @slot onChildFocusChange: function(...) onSearchItemsPanelFocusChange(...) end
+
+  VisibleVerticalScrollBar
+    id: searchItemsPanelScrollBar
+    anchors.top: searchItemsPanel.top
+    anchors.left: searchItemsPanel.right
+    anchors.bottom: searchItemsPanel.bottom
+    margin-left: 5sp
+    step: 38sp
+
+  Panel
+    id: loadingPanel
+    size: 100sp 100sp
+    anchors.centerIn: searchItemsPanel
+    image-source: /assets/images_ui/loading
+    image-aspect-ratio: keep
+    image-color: pallet-unfocus
+    visible: false
+
+  ItalicLabel
+    id: updatesSoon
+    !text: tr('Updates soon')
+    anchors.horizontalCenter: loadingPanel.horizontalCenter
+    anchors.top: loadingPanel.bottom
+    margin-top: 10sp
+    visible: false
+
+  ScrollablePanel
+    id: searchResultPanel
+    width: 300sp
+    anchors.top: searchEdit.top
+    anchors.bottom: searchItemsPanel.bottom
+    anchors.left: searchItemsPanelScrollBar.right
+    margin-left: 20sp
+    vertical-scrollbar: searchResultPanelScrollBar
+    layout: verticalBox
+      align: top
+    @slot onChildFocusChange: function(...) onSearchResultPanelFocusChange(...) end
+
+  VisibleVerticalScrollBar
+    id: searchResultPanelScrollBar
+    anchors.top: searchResultPanel.top
+    anchors.left: searchResultPanel.right
+    anchors.bottom: searchResultPanel.bottom
+    margin-left: 5sp
+    step: 38sp
+
+  Panel
+    id: loadingResultPanel
+    size: 100sp 100sp
+    anchors.centerIn: searchResultPanel
+    image-source: /assets/images_ui/loading
+    image-aspect-ratio: keep
+    image-color: pallet-unfocus
+    visible: false
+
+  ItalicLabel
+    id: selectResultLabel
+    !text: tr('Select an item to find')
+    anchors.centerIn: searchResultPanel
+
+  ItalicLabel
+    id: closeWarning
+    !text: tr('If the container being searched on is closed, this window will be closed')
+    anchors.top: searchItemsPanel.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    text-auto-resize: true
+    text-wrap: true
+    text-wrap-width: 650sp
+    text-align: center
+
+  BlueSmallButton
+    id: confirm
+    !text: tr('Find')
+    anchors.top: closeWarning.bottom
+    anchors.right: parent.horizontalCenter
+    margin-top: 10sp
+    margin-right: 5sp
+    enabled: false
+    @slot onClick: confirmSearchContainer()
+
+  SmallButton
+    id: cancel
+    !text: tr('Cancel')
+    anchors.verticalCenter: confirm.verticalCenter
+    anchors.left: confirm.right
+    margin-left: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

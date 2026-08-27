@@ -1,0 +1,37 @@
+BlacklistLabel < RemoveableTextListLabel
+  @slot onSetup: connect(self:child('remove'),  'onClick', function() removeBannedPlayer(self) end)
+
+BlacklistWindow < MainWindowHeadless
+  !text: tr('Ignored Players')
+  size: 275sp 325sp
+  visible: false
+  @slot onEscape: |
+    showMarketWindow()
+    self:hide()
+
+  TextList
+    id: blacklist
+    height: 200sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    vertical-scrollbar: scrollBar
+    padding: 2sp
+    margin-top: 5sp
+    margin-right: 10sp
+    auto-focus: none
+
+  VisibleVerticalScrollBar
+    id: scrollBar
+    anchors.top: blacklist.top
+    anchors.bottom: blacklist.bottom
+    anchors.left: blacklist.right
+    step: 40
+    pixels-scroll: true
+
+  SmallButton
+    !text: tr('Close')
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    @slot onClick: emit(self:getParent(), 'onEscape')

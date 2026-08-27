@@ -1,0 +1,8 @@
+Module
+  name: locales
+  description: Translates texts to selected language
+  sandboxed: true
+  reloadable: false
+  scripts: [ const, gentranslations, locales ]
+  @onLoad: init()
+  @onUnload: terminate()

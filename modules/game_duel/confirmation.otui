@@ -1,0 +1,85 @@
+ConfirmationDuelTeamMember < Image
+  anchors.bottom: parent.bottom
+  anchors.left: none
+  anchors.right: parent.right
+  image-height: 600sp
+  image-aspect-ratio: keep
+  image-horizontal-auto-fill: true
+
+  $checked:
+    anchors.left: parent.left
+    anchors.right: none
+    flip-x: true
+  $!last !checked:
+    anchors.right: next.horizontalCenter
+    margin-right: -15sp
+  $!last checked:
+    anchors.left: next.horizontalCenter
+    margin-left: -15sp
+
+DuelConfirmationWindow < Panel
+  id: duelConfirmationWindow
+  anchors.fill: parent
+  background-color: #000000e6
+  phantom: false
+  visible: false
+  @field onFocusBlurGameMap: true
+
+  Panel
+    id: leftTeam
+    anchors.verticalCenter: confirmationInfo.top
+    anchors.left: parent.left
+    anchors.right: confirmationInfo.left
+    margin-right: 50sp
+    layout: anchor
+      fit-vertical-children: true
+
+  Label
+    id: battleTimeLabel
+    !text: tr('It\'s battle time!')
+    anchors.bottom: confirmationInfo.top
+    anchors.left: confirmationInfo.left
+    anchors.right: confirmationInfo.right
+    margin-bottom: 100sp
+    font-size: 3em
+    text-align: center
+    text-wrap: true
+    text-vertical-auto-resize: true
+
+  Panel
+    id: confirmationInfo
+    anchors.top: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    layout: anchor
+      fit-children: true
+
+    LoadProgressBar
+      id: confirmationProgress
+      width: 350sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    BlueLongButton
+      id: confirmDuelButton
+      !text: tr('Confirm')
+      anchors.top: confirmationProgress.bottom
+      anchors.horizontalCenter: confirmationProgress.horizontalCenter
+      margin-top: 100sp
+      @slot onClick: confirmRankedDuel(true)
+
+    SmallButton
+      id: cancelDuelButton
+      !text: tr('Cancel')
+      anchors.horizontalCenter: confirmDuelButton.horizontalCenter
+      anchors.top: confirmDuelButton.bottom
+      margin-top: 20sp
+      @slot onClick: cancelRankedDuel(false)
+
+  Panel
+    id: rightTeam
+    anchors.verticalCenter: confirmationInfo.top
+    anchors.left: confirmationInfo.right
+    anchors.right: parent.right
+    margin-left: 50sp
+    layout: anchor
+      fit-vertical-children: true

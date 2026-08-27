@@ -1,0 +1,157 @@
+IgnoredSearchButton < UIButton.hover-hand
+  size: 28sp 16sp
+  icon-color: #aaaaaa
+  @slot onClick: function(self) self:setOn(not self:isOn()) _onTableFilter(self:getParent()) end
+  $on:
+    icon-color: white
+
+  $hover:
+    icon-color: white
+
+IgnoredSearchEdit < TextEdit
+  @slot onTextEdit: _onTableFilter(self)
+  IgnoredSearchButton
+    id: matchCase
+    anchors.right: next.left
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-rounded-12sp-xf866
+    !tooltip: tr('Match Case')
+
+  IgnoredSearchButton
+    id: matchWholeWord
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    icon-source: @FontAwesome-light-16sp-xe1bf
+    icon-offset-y: 1sp
+    !tooltip: tr('Match Whole Word')
+
+IgnoredWordsPanel < TabBarContent
+  IgnoredSearchEdit
+    id: filter
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !placeholder: tr('Filter...')
+
+  Table
+    id: table
+    @bind self: e_ignoredWordsTable
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: tableScrollBar.left
+    anchors.bottom: tableScrollBar.bottom
+    phantom: false
+    margin-top: 6
+
+  VerticalScrollBar
+    id: tableScrollBar
+    anchors.top: filter.bottom
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    step: 20sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0
+
+  TableData
+    id: tableContainer
+    @bind self: e_ignoredWordsTableContainer
+    vertical-scrollbar: tableScrollBar
+    anchors.fill: table
+
+IgnoredPhrasesPanel < TabBarContent
+  IgnoredSearchEdit
+    id: filter
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    !placeholder: tr('Filter...')
+
+  Table
+    id: table
+    @bind self: e_ignoredPhrasesTable
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: tableScrollBar.left
+    anchors.bottom: tableScrollBar.bottom
+    phantom: false
+    margin-top: 6
+
+  VerticalScrollBar
+    id: tableScrollBar
+    anchors.top: filter.bottom
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    step: 20sp
+    pixels-scroll: true
+
+    $!on:
+      width: 0
+
+  TableData
+    id: tableContainer
+    @bind self: e_ignoredPhrasesTableContainer
+    vertical-scrollbar: tableScrollBar
+    anchors.fill: table
+
+IgnoredWindow < MainWindow
+  id: IgnoredWindow
+  size: 1080sp 720sp
+  anchors.centerIn: parent
+  background-color: black
+  border-width: 1
+  border-color: black
+  padding: 0
+  !text: tr('Ignored')
+  text-align: top
+  @slotRet onEscape true: toggleIgnoredWindow()
+
+  WindowCloseButton
+
+  Panel
+    anchors.fill: parent
+    padding: 40sp 15sp 15sp 15sp
+
+    TabBar
+      @bind self: e_ignoredTabBar
+      height: 20sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      content-widget: tabBarContents
+      layout: horizontalBox
+        align: center
+
+      TabBarButton.hover-hand
+        id: ignoredWords
+        @bind self: e_ignoredWordsTabButton
+        color: #c0b6ab
+        minimum-width: 80sp
+        text-horizontal-auto-resize: true
+        !text: tr("Ignored Words")
+        @slot onClick: e_ignoredTabBar:selectTab(self)
+
+      TabBarButton.hover-hand
+        id: ignoredPhrases
+        @bind self: e_ignoredPhrasesTabButton
+        color: #c0b6ab
+        minimum-width: 80sp
+        text-horizontal-auto-resize: true
+        !text: tr("Ignored Phrases")
+        @slot onClick: e_ignoredTabBar:selectTab(self)
+
+    Panel
+      id: tabBarContents
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+
+      IgnoredWordsPanel
+        id: ignoredWords
+        anchors.fill: parent
+
+      IgnoredPhrasesPanel
+        id: ignoredPhrases
+        anchors.fill: parent

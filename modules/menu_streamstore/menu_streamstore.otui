@@ -1,0 +1,1078 @@
+.loading-state
+  visible: true
+  @custom-state loading
+  @forward-state loading
+
+  $loading:
+    visible: false
+
+.chest-state
+  visible: true
+  @custom-state disableChest
+
+  $disableChest:
+    visible: false
+
+ChestReceivedItem < Panel
+  !width: math.round(dpunittopixels('86sp'))
+  image-aspect-ratio: keep
+  opacity: 0
+  phantom: false
+
+  $checked:
+    opacity: 1
+  @transition opacity: 200ms
+
+  PlainItem
+    id: item
+    size: 50sp 50sp
+    anchors.centerIn: parent
+    margin-top: 6sp
+    phantom: true
+
+ChestItemPlaceHolder < Panel
+  height: 70sp
+  @slot onFirstDraw: onFirstDrawChestItem(self)
+
+ChestItem < Panel
+  height: 70sp
+
+  Panel
+    id: itemPanel
+    size: 70sp 70sp
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /assets/images_ui/glineedit
+    image-border: 3
+    image-color: white
+    image-repeated: true
+    border-width: 1
+    border-color: pallet-blue-idle
+
+    PlainItem
+      id: item
+      anchors.centerIn: parent
+
+  Panel
+    id: descriptionPanel
+    height: 70sp
+    anchors.left: itemPanel.right
+    anchors.right: parent.right
+    anchors.verticalCenter: itemPanel.verticalCenter
+    margin-left: 10sp
+    padding: 5sp 10sp 5sp 10sp
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: pallet-blue-idle
+
+    Label
+      id: name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-size: 1em
+      font-auto-resize: true
+      font-style: bold
+      color: pallet-gray-hover
+
+    Label
+      id: rarity
+      anchors.top: name.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5sp
+      font-size: 0.9em
+      font-auto-resize: true
+      font-style: bold
+      color: pallet-blue-idle
+
+    Label
+      id: rarityProbability
+      anchors.top: rarity.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      font-size: 0.8em
+      font-auto-resize: true
+      color: pallet-gray-hover
+      @field baseText: tr('The probability of this item being found is %.2f%%.')
+
+ChestDetailsPanel < UIWindow
+  anchors.centerIn: parent
+  draggable: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: modules.menu_background.unlock(true)
+
+  FlatPanel
+    id: main
+    size: 500sp 450sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+
+    Label
+      id: title
+      !text: tr('Chest Information')
+      size: 250sp 25sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15sp
+      text-align: center
+      font-size: 1.2em
+      font-style: bold
+      color: pallet-gray-hover
+
+    CloseButton
+      id: closeButton
+      anchors.verticalCenter: title.verticalCenter
+      anchors.right: parent.right
+      margin-right: 25sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEscape', true)
+
+    ScrollablePanel
+      id: container
+      anchors.top: title.bottom
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 20sp
+      margin-right: 5sp
+      padding: 5sp 15sp 10sp 5sp
+      vertical-scrollbar: containerPanelScroll
+      layout: verticalBox
+        align: top
+        spacing: 15sp
+
+      Html
+        id: detailsDescription
+        font-size: 0.9em
+        color: pallet-gray-hover
+        text-wrap: true
+        page-vertical-auto-resize: true
+
+    VerticalScrollBar
+      id: containerPanelScroll
+      anchors.top: container.top
+      anchors.bottom: container.bottom
+      anchors.right: container.right
+      margin-top: 7sp
+      margin-bottom: 7sp
+      step: 50sp
+      pixels-scroll: true
+
+AcquisitionItem < Panel
+  size: 320sp 50sp
+
+  PanelBordered
+    id: itemPanel
+    size: 50sp 50sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    border-width: 1
+    border-color: pallet-blue-idle
+
+    PlainItem
+      id: item
+      anchors.centerIn: parent
+      phantom: true
+      item-show-count: false
+
+  Panel
+    id: descriptionPanel
+    height: 30sp
+    anchors.verticalCenter: itemPanel.verticalCenter
+    anchors.left: itemPanel.right
+    anchors.right: parent.right
+    margin-left: 15sp
+    padding: 5sp 10sp 5sp 10sp
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: #606060
+
+    Label
+      id: count
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      font-size: 0.7em
+      text-align: right
+      text-auto-resize: true
+      color: pallet-gray-hover
+
+    UIWidget
+      id: unique
+      !tooltip: tr('Unique')
+      size: 12sp 12sp
+      anchors.verticalCenter: count.verticalCenter
+      anchors.right: count.left
+      margin-right: 5sp
+      margin-bottom: 1sp
+      icon-color: pallet-gray-hover
+      icon-source: @FontAwesome-normal-12sp-xf023
+
+      $hidden:
+        size: 0 0
+
+    Label
+      id: name
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: unique.left
+      margin-right: 15sp
+      text-align: left
+      font-size: 1.2em
+      font-auto-resize: true
+      color: pallet-gray-hover
+
+AcquisitionPanel < UIWindow
+  anchors.centerIn: parent
+  draggable: false
+  layout: anchor
+    fit-children: true
+  @slot onEscape: modules.menu_background.unlock(true)
+  @slot onEnter: confirmAcquisition()
+
+  FlatPanel
+    id: main
+    width: 360sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    padding-bottom: 28sp
+    layout: anchor
+      fit-vertical-children: true
+
+    Label
+      id: title
+      !text: tr('Finish Acquisition')
+      size: 200sp 25sp
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 15sp
+      text-align: center
+      font-size: 1.2em
+      font-style: bold
+      color: pallet-gray-hover
+
+    CloseButton
+      id: closeButton
+      anchors.verticalCenter: title.verticalCenter
+      anchors.right: parent.right
+      margin-right: 10sp
+      @slot onClick: emit(self:getParent():getParent(), 'onEscape', true)
+
+    Label
+      id: description
+      !text: tr('After confirming you will purchase the following items') .. ':'
+      anchors.top: title.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 18sp 20sp 0 18sp
+      text-wrap: true
+      text-vertical-auto-resize: true
+      font-size: 0.9em
+      color: pallet-gray-hover
+
+    ScrollablePanel
+      id: container
+      maximum-height: 220sp
+      anchors.top: description.bottom
+      anchors.left: description.left
+      anchors.right: description.right
+      margin-top: 16sp
+      vertical-scrollbar: containerPanelScroll
+      layout: verticalBox
+        fit-children: true
+        align: top
+        spacing: 5sp
+
+    VerticalScrollBar
+      id: containerPanelScroll
+      anchors.top: container.top
+      anchors.bottom: container.bottom
+      anchors.left: container.right
+      margin-left: 10sp
+      step: 20sp
+      pixels-scroll: true
+
+    GreenSmallButton
+      id: confirmButton
+      !text: tr('Confirm')
+      anchors.top: container.bottom
+      anchors.right: container.right
+      margin-top: 32sp
+      @slot onClick: confirmAcquisition()
+
+      $checked:
+        text:
+        enabled: false
+        icon-source: @FontAwesome-normal-22sp-xf110
+        icon-color: pallet-disabled
+
+    Label
+      id: newBalance
+      anchors.top: confirmButton.bottom
+      anchors.left: maxPurchase.right
+      anchors.right: closeButton.right
+      margin-top: 5sp
+      margin-left: 32sp
+      font-size: 0.8em
+      font-auto-resize: true
+      text-align: center
+      color: pallet-gray-hover
+      @field baseText: tr('new balance: %s points')
+
+      $changed:
+        color: pallet-red-idle
+
+    Panel
+      id: countPanel
+      size: 100sp 30sp
+      anchors.verticalCenter: confirmButton.verticalCenter
+      anchors.left: container.left
+      margin-left: 10sp
+      image-source: /assets/images_ui/panel-border
+      image-border: 9
+      image-color: pallet-gray-idle
+
+      ResizableLabel
+        id: value
+        text: 1
+        anchors.centerIn: parent
+        @field value: 1
+
+      IconButton
+        id: minusButton
+        size: 22sp 22sp
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 5sp
+        icon-source: @FontAwesome-normal-22sp-xf056
+        enabled: false
+        @slot onClick: changePurchaseAmount(-1)
+
+      IconButton
+        id: plusButton
+        size: 22sp 22sp
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 5sp
+        icon-source: @FontAwesome-normal-22sp-xf055
+        @slot onClick: changePurchaseAmount(1)
+
+    UIWidget
+      id: price
+      anchors.bottom: countPanel.top
+      anchors.horizontalCenter: countPanel.horizontalCenter
+      margin-bottom: 5sp
+      color: pallet-gray-hover
+      icon-source: @FontAwesome-flat-12sp-xf51e
+      icon-align: left
+      icon-color: pallet-gray-hover
+      icon-offset-y: -1sp
+      text-offset-x: 18sp
+      text-padding-right: 5sp
+      text-align: left
+      text-auto-resize: true
+      font-size: 0.8em
+
+    ResizableLabel
+      id: maxPurchase
+      anchors.top: countPanel.bottom
+      anchors.horizontalCenter: price.horizontalCenter
+      margin-top: 5sp
+      font-size: 0.8em
+      font-auto-resize: true
+      text-align: center
+      color: pallet-gray-hover
+      @field baseText: tr('max. %s units')
+
+StoreItemPlaceHolder < UIWidget
+  size: 145sp 145sp
+  @slot onFirstDraw: onFirstDrawStoreItem(self)
+  @slot onClick: showAcquisitionPanel(self)
+
+StoreItem < HandButton
+  size: 145sp 145sp
+  image-source: /assets/images_ui/glineedit
+  image-border: 3
+  image-repeated: true
+  border-width: 1
+  border-color: black
+  background-color: whiteAlpha
+  opacity: 0.75
+  @slot onClick: showAcquisitionPanel(self)
+
+  $hover:
+    border-color: pallet-blue-hover
+    opacity: 1
+  $pressed:
+    border-color: pallet-blue-pressed
+  $disabled:
+    opacity: 0.65
+  @transition border-color: 300ms cubic ease-out
+
+  Label
+    id: name
+    height: 20sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 12sp 14sp 0 14sp
+    font-size: 1.1em
+    font-auto-resize: true
+    text-align: center
+    color: pallet-gray-hover
+
+  PlainItem
+    id: item
+    anchors.centerIn: parent
+    margin-bottom: 2sp
+    phantom: true
+    item-show-count: false
+
+  UIWidget
+    id: price
+    anchors.bottom: remaining.top
+    anchors.horizontalCenter: remaining.horizontalCenter
+    margin-bottom: 1sp
+    color: #FFEA87
+    icon-source: @FontAwesome-flat-14sp-xf51e
+    icon-align: left
+    icon-color: #FFEA87
+    icon-offset-y: -1sp
+    text-offset-x: 20sp
+    text-padding-right: 5sp
+    text-align: left
+    text-auto-resize: true
+    font-size: 0.9em
+    phantom: true
+
+    $disabled:
+      visible: false
+
+  ResizableLabel
+    id: remaining
+    anchors.bottom: parent.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    margin-bottom: 9sp
+    font-size: 0.8em
+    text-align: center
+    color: pallet-gray-hover
+
+    $disabled:
+      font-size: 0.8em
+      margin-bottom: 20sp
+
+ClaimPointsButton < HandButton
+  size: 10% 5.5%
+  image-source: /assets/images_ui/glineedit
+  image-border: 3
+  image-color: white
+  image-repeated: true
+  border-width: 1
+  border-color: black
+  font-size: 1.2em
+  font-auto-resize: true
+  text-padding-right: 20sp
+  text-padding-left: 20sp
+  @slot onHoverChange: function(self, hovered) onHoverChestButtons(self, hovered) end
+
+  $hover:
+    border-color: #FFEA87
+    color: #FFEA87
+  $pressed:
+    border-color: #C4A848
+    color: #C4A848
+  $disabled:
+    border-color: black
+    color: pallet-disabled
+  @transition border-color: 300ms cubic ease-out
+  @transition color: 300ms cubic ease-out
+
+StreamProgressBar < UIProgressBar.phantom
+  height: 80px
+  image-source: images/progressbar_bg
+  image-border-left: 8
+  image-border-right: 8
+  image-repeated: true
+  overlay-clipping: false
+  progress-overlay: overlay
+
+  UIWidget.phantom
+    id: overlay
+    height: 64px
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8sp
+    margin-right: 9sp
+    image-source: images/progressbar_overlay
+    image-align: left
+    image-repeated: true
+    //image-border-left: 1
+    //image-border-right: 1
+
+StreamStore < TransitionableMenu.sound-transition-01-on-out
+  id: stream_shop
+  anchors.top: menu_navbar.bottom
+  background-color: #000a
+  visible: false
+  @custom-state loading
+  @custom-state disableChest
+  @forward-state loading
+  @forward-state disableChest
+  @forward-state checked
+  @slot onGeometryChange: |
+    function(self)
+      local height = self:getHeight()
+      local storeBgHeightPercent = e_showStoreBg.isExpanded and e_showStoreBg.expandedHeight or e_showStoreBg.contractedHeight
+      local newStoreBgHeight = math.ceil((height * storeBgHeightPercent) / 100)
+      e_showStoreBg:setHeight(newStoreBgHeight)
+    end
+
+  Panel
+    id: userPanel
+    height: 50sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.left: parent.left
+    margin-top: 4.6%
+    @custom-state loading
+    @forward-state loading
+
+    IconButton.loading-state
+      id: shopInfo
+      size: 18sp 18sp
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 5.2%
+      icon-source: @FontAwesome-rounded-18sp-xf05a
+      @slot onClick: showStreamStoreInformation()
+
+    UIWidget.loading-state
+      id: userCoins
+      height: 32sp
+      anchors.right: shopInfo.left
+      anchors.verticalCenter: shopInfo.verticalCenter
+      margin-right: 20sp
+      icon-source: @FontAwesome-flat-18sp-xf51e
+      icon-align: left
+      icon-offset-x: 5sp
+      text-padding-right: 5sp
+      text-offset-x: 35sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      font-size: 1.1em
+      font-style: bold
+
+    UIWidget.loading-state
+      id: hoursLeft
+      size: 40sp 40sp
+      anchors.right: userCoins.left
+      anchors.verticalCenter: shopInfo.verticalCenter
+      margin-right: 20sp
+      icon-source: @FontAwesome-rounded-32sp-xf017
+      icon-color: stream-store-bg-hover
+
+      UIWidget
+        id: hours
+        size: 19sp 19sp
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        margin-left: 2sp
+        margin-bottom: 2sp
+        color: black
+        icon-source: @FontAwesome-rounded-19sp-xf111
+        icon-color: pallet-green-idle
+        font-style: bold
+        font-size: 0.7em
+        text-offset: -1sp 1sp
+        phantom: true
+
+    UIWidget.loading-state
+      id: username
+      height: 32sp
+      anchors.right: hoursLeft.left
+      anchors.verticalCenter: shopInfo.verticalCenter
+      margin-right: 20sp
+      icon-source: @FontAwesome-flat-16sp-xf007
+      icon-align: left
+      icon-offset-x: 5sp
+      text-padding-right: 5sp
+      text-offset-x: 35sp
+      text-align: left
+      text-horizontal-auto-resize: true
+      font-size: 1.1em
+      font-style: bold
+
+    UIWidget.loading-state
+      id: warningVip
+      !tooltip: tr('You are not eligible to receive points because you don\'t have a VIP status.')
+      size: 20sp 20sp
+      anchors.right: username.left
+      anchors.verticalCenter: username.verticalCenter
+      margin-right: 10sp
+      icon-source: @FontAwesome-flat-20sp-xf071
+      icon-color: pallet-red-idle
+      visible: false
+
+      $hover:
+        icon-color: pallet-red-hover
+
+    IconButton
+      id: leaveShop
+      size: 32sp 32sp
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 5.2%
+      icon-source: @FontAwesome-flat-26sp-xf060
+      @slot onClick: g_states:setState('menu_watch')
+
+  Label.loading-state
+    id: infoLabel
+    !text: tr('Follow your favorite streamers and find various exclusive rewards by opening chests!')
+    height: 20%
+    anchors.top: userPanel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.horizontalGrid-3/12
+    margin-top: 4.6%
+    margin-left: 5.2%
+    font-style: bold
+    font-size: 2.2em
+    font-auto-resize: true
+    text-wrap: true
+
+  Label.loading-state
+    id: resetStoreLabel
+    height: 25sp
+    anchors.top: infoLabel.bottom
+    anchors.left: infoLabel.left
+    anchors.right: parent.horizontalGrid-4/12
+    margin-top: 1%
+    font-style: bold
+    font-size: 1.2em
+    font-auto-resize: true
+    color: pallet-gray-hover
+
+    $changed:
+      color: text-highlight-idle
+
+  Label.loading-state
+    id: activeEventLabel
+    height: 25sp
+    anchors.top: resetStoreLabel.bottom
+    anchors.left: resetStoreLabel.left
+    anchors.right: resetStoreLabel.right
+    margin-top: 1%
+    font-style: bold
+    font-size: 1.2em
+    font-auto-resize: true
+    color: pallet-gray-hover
+    @field baseText: tr('Event %s is active - you\'ll earn bonus points.')
+
+  ResizableLabel.loading-state.chest-state
+    id: firstNumberProgress
+    anchors.top: activeEventLabel.bottom
+    anchors.left: infoLabel.left
+    margin-top: 7%
+    color: pallet-blue-pressed
+    font-size: 1.15em
+    font-style: bold
+    opacity: 1
+
+    $checked !disableChest:
+      opacity: 0
+    $changed:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ResizableLabel.loading-state.chest-state
+    id: secondNumberProgress
+    anchors.verticalCenter: firstNumberProgress.verticalCenter
+    anchors.left: firstNumberProgress.right
+    margin-left: 1sp
+    color: pallet-gray-hover
+    font-size: 1.15em
+    font-style: bold
+    opacity: 1
+
+    $checked !disableChest:
+      opacity: 0
+    $changed:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ResizableLabel.loading-state.chest-state
+    id: textProgress
+    anchors.bottom: secondNumberProgress.bottom
+    anchors.left: secondNumberProgress.right
+    margin-left: 8sp
+    color: pallet-gray-hover
+    font-style: bold
+    font-size: 1em
+    opacity: 1
+
+    $changed:
+      anchors.left: infoLabel.left
+      margin-left: 0sp
+      font-size: 1.15em
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  StreamProgressBar.loading-state.chest-state
+    @bind self: e_streamProgressBar
+    id: progressBar
+    anchors.top: firstNumberProgress.bottom
+    anchors.left: firstNumberProgress.left
+    anchors.right: parent.horizontalGrid-4/12
+    margin-top: 2%
+    opacity: 1
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ImageButton.loading-state
+    id: seasonImage
+    anchors.top: infoLabel.top
+    anchors.bottom: progressBar.bottom
+    anchors.right: parent.right
+    anchors.left: parent.horizontalGrid-8/12
+    margin-right: 5.2%
+    image-source: images/season_image
+    image-color: pallet-idle
+    image-aspect-ratio: keep
+    opacity: 1
+    @forward-state hover
+    @slot onClick: g_platform.openUrl(SEASON_WIKI_LINK)
+    @slot onGeometryChange: |
+      function(self)
+        local size = self:getSize()
+        local imageSize = self:getImageSpriteSize()
+        local newHeight = math.round((size.width * imageSize.height) / imageSize.width)
+        local verticalMargin = math.abs(math.floor((size.height - newHeight) / 2)) - 4
+        self:getSiblingWidget('seasonLabel'):setMarginTop(-math.max(0, verticalMargin))
+      end
+
+    $hover:
+      image-color: white
+    $checked:
+      opacity: 0
+    @transition image-color: 0.2s cubic
+    @transition opacity: 200ms
+
+  Label.loading-state
+    id: seasonLabel
+    !text: tr('Discover all the exclusive rewards of this season! Click here to visit the Wiki for more details.')
+    anchors.top: seasonImage.bottom
+    anchors.left: seasonImage.left
+    anchors.right: seasonImage.right
+    margin-left: 2sp
+    text-vertical-auto-resize: true
+    text-wrap: true
+    color: #FFEA87
+
+  ImageFixed.loading-state.chest-state
+    @bind self: e_chestImage
+    id: chestImage
+    anchors.top: userPanel.top
+    anchors.bottom: showStoreBg.top
+    anchors.left: parent.horizontalGrid-4/12
+    anchors.right: parent.horizontalGrid-8/12
+    margin: 0% 0% 20% 0%
+    image-source: images/chest/idle_chest
+    image-aspect-ratio: keep
+    opacity: 1
+    z-index: 30
+    phantom: true
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  HandButton.loading-state.chest-state
+    id: chestDetails
+    !text: tr('Details')
+    size: 110sp 30sp
+    anchors.top: chestImage.verticalCenter
+    anchors.horizontalCenter: chestImage.horizontalCenter
+    margin-top: 17%
+    image-source: /assets/images_ui/panel-border
+    image-border: 9
+    image-color: pallet-gray-idle
+    opacity: 1
+    @slot onClick: showChestDetails()
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ClaimPointsButton.loading-state.chest-state
+    @bind self: e_openMaxChest
+    id: openMaxChest
+    anchors.top: chestDetails.bottom
+    anchors.left: parent.horizontalCenter
+    margin-top: 8.5%
+    margin-left: 50sp
+    opacity: 1
+    @slot onClick: onClickOpenChest(10)
+    @field baseText: tr('%s points')
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ResizableLabel.loading-state.chest-state
+    id: maxChestLabel
+    !text: tr('Open %s', 10)
+    anchors.top: openMaxChest.bottom
+    anchors.horizontalCenter: openMaxChest.horizontalCenter
+    margin-top: 5sp
+    opacity: 1
+    visible: true
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ClaimPointsButton.loading-state.chest-state
+    @bind self: e_openChest
+    id: openChest
+    anchors.top: openMaxChest.top
+    anchors.right: parent.horizontalCenter
+    margin-right: 50sp
+    opacity: 1
+    @slot onClick: onClickOpenChest(1)
+    @field baseText: tr('%s points')
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ResizableLabel.loading-state.chest-state
+    id: oneChestLabel
+    !text: tr('Open %s', 1)
+    anchors.top: openChest.bottom
+    anchors.horizontalCenter: openChest.horizontalCenter
+    margin-top: 5sp
+    opacity: 1
+
+    $checked !disableChest:
+      opacity: 0
+    @transition opacity: 200ms
+
+  ResizableLabel.loading-state
+    id: storeInfoLabel
+    !text: tr('Click below to open the store and find more items')
+    anchors.bottom: showStore.top
+    anchors.horizontalCenter: showStore.horizontalCenter
+    margin-bottom: 2%
+    font-style: italic
+    font-size: 1.1em
+    color: pallet-gray-idle
+    opacity: 1
+
+    $checked:
+      opacity: 0
+    @transition opacity: 200ms
+
+  Panel.loading-state
+    @bind self: e_showStoreBg
+    id: showStoreBg
+    height: 9%
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    padding-top: 8sp
+    background-color: stream-store-bg
+    phantom: false
+    @field expandedHeight: 45
+    @field contractedHeight: 9
+    @field isExpanded: false
+    @forward-state checked
+    @slot onClick: toggleStore()
+
+    ScrollablePanel
+      id: container
+      anchors.fill: parent
+      margin: 40sp 130sp 40sp 130sp
+      padding: 2sp
+      vertical-scrollbar: containerPanelScroll
+      opacity: 0
+      phantom: false
+      layout: flow
+        align: topLeft
+        spacing: 20sp 20sp
+
+      $checked:
+        opacity: 1
+      @transition opacity: 200ms
+
+    VerticalScrollBar
+      id: containerPanelScroll
+      anchors.top: container.top
+      anchors.bottom: container.bottom
+      anchors.right: container.right
+      step: 50sp
+      opacity: 0
+      pixels-scroll: true
+      visible: true
+
+      $checked:
+        opacity: 1
+
+  ToggleIconButton.loading-state
+    @bind self: e_showStoreButton
+    id: showStore
+    size: 64sp 64sp
+    anchors.top: none
+    anchors.verticalCenter: showStoreBg.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /assets/images_ui/circle
+    image-color: stream-store-bg
+    icon-source: @FontAwesome-flat-28sp-xf07a
+    icon-offset-x: -1sp
+    icon-color: black
+    @slot onClick: toggleStore()
+
+    $checked:
+      icon-source: @FontAwesome-flat-28sp-xf078
+      icon-offset-x: 0
+    $hover:
+      icon-color: stream-store-bg-hover
+    $pressed:
+      icon-color: stream-store-bg-pressed
+
+  Panel
+    @bind self: e_backgroundOverlay
+    id: backgroundOverlay
+    anchors.fill: parent
+    background-color: black
+    opacity: 0
+    z-index: 20
+    phantom: false
+
+    $changed:
+      opacity: 0.9
+    @transition opacity: 500ms cubic ease-inout
+
+  Panel
+    @bind self: e_receivedRewardsPanel
+    id: receivedRewardsPanel
+    anchors.top: chestImage.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    z-index: 30
+    visible: false
+
+    $changed:
+      visible: true
+    @transition visible: 200ms
+
+    ScrollablePanel
+      id: container
+      height: 100sp
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-left: 24%
+      margin-right: 24%
+      horizontal-scrollbar: containerScroll
+      layout: horizontalBox
+        align: center
+        spacing: 15sp
+
+    HorizontalScrollBar
+      id: containerScroll
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 5sp
+      step: 20sp
+      pixels-scroll: true
+
+    ItalicLabel
+      id: label
+      !text: tr('Check your in-game mailbox to collect your reward')
+      height: 30sp
+      maximum-width: 600sp
+      anchors.top: containerScroll.bottom
+      anchors.horizontalCenter: containerScroll.horizontalCenter
+      margin-top: 4%
+      text-align: center
+      text-horizontal-auto-resize: true
+      font-auto-resize: true
+      font-size: 1.4em
+      opacity: 0
+
+    ItalicLabel
+      id: closeLabel
+      !text: tr('Click any empty area to close')
+      height: 30sp
+      maximum-width: 600sp
+      anchors.top: label.bottom
+      anchors.horizontalCenter: label.horizontalCenter
+      margin-top: 3%
+      text-horizontal-auto-resize: true
+      text-align: center
+      font-auto-resize: true
+      font-size: 1.2em
+      opacity: 0
+
+    HandButton
+      id: skipButton
+      !tooltip: tr('Skip Animation')
+      size: 32sp 32sp
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-bottom: 4%
+      margin-right: 2%
+      icon-source: @FontAwesome-flat-32sp-xf04e
+      @slot onClick: skipChestAnimation()
+
+  Panel
+    @bind self: e_confirmOpenChestPanel
+    id: confirmOpenChestPanel
+    width: 50%
+    anchors.top: chestImage.bottom
+    anchors.horizontalCenter: chestImage.horizontalCenter
+    z-index: 30
+    visible: false
+    layout: anchor
+      fit-vertical-children: true
+
+    $changed:
+      visible: true
+    @transition visible: 200ms
+
+    ItalicLabel
+      id: label
+      height: 30sp
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.left: parent.left
+      text-align: center
+      font-auto-resize: true
+      font-size: 1.4em
+      opacity: 0
+
+    BlueSmallButton
+      id: continueButton
+      !text: tr('Continue')
+      anchors.top: prev.bottom
+      anchors.right: parent.horizontalCenter
+      margin-top: 20%
+      margin-right: 2%
+      opacity: 0
+      @slot onClick: continueOpenChest()
+
+    SmallButton
+      id: cancelButton
+      !text: tr('Cancel')
+      anchors.top: prev.top
+      anchors.left: parent.horizontalCenter
+      margin-left: 2%
+      opacity: 0
+      @slot onClick: cancelOpenChest()

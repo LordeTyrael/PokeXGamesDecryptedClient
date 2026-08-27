@@ -1,0 +1,20 @@
+EmoticonWidget < UIWidget.hover-hand
+  size: 24sp 25sp
+  border-width: 1sp
+  border-color: alpha
+
+  $hover:
+    border-color: pallet-blue-hover
+
+EmoticonsWindow < MainWindowHeadless
+  id: emoticonsWindow
+  size: 300sp 123sp
+  anchors.centerIn: none
+  free-position: true
+  visible: false
+  draggable: false
+  padding-top: 22sp
+  layout: flow
+    spacing: 2sp 2sp
+    fit-children: true
+  @bind self: e_emoticonsPopup

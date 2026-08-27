@@ -1,0 +1,157 @@
+ConfirmMaterialItem < Item
+  size: 38sp 38sp
+  virtual: true
+  opacity: 1
+  focusable: false
+
+CraftConfirmWindow < MainWindowHeadless
+  id: craftConfirmWindow
+  size: 470sp 365sp
+  !text: tr('Confirm Craft')
+  visible: false
+  @slot onEscape: self:hide()
+  layout: anchor
+
+  UIItem
+    id: item
+    size: 48sp 48sp
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 6sp
+    virtual: true
+    focusable: false
+
+  Label
+    id: desc
+    anchors.left: item.right
+    anchors.right: parent.right
+    anchors.verticalCenter: item.verticalCenter
+    text-align: topLeft
+    text-vertical-auto-resize: true
+    color: white
+    margin-left: 4sp
+    font-size: 1.15em
+
+  Panel
+    id: materials
+    padding: 3sp
+    height: 105sp
+    anchors.top: item.bottom
+    anchors.right: parent.right
+    anchors.left: parent.left
+    padding-top: 20sp
+    margin-top: 10sp
+    !text: tr('Required materials')
+    font-size: 0.9em
+    text-align: topLeft
+    text-offset: 8sp 0sp
+    focusable: false
+    layout: flow
+      spacing: 2sp 2sp
+    @repeat 20 ConfirmMaterialItem
+
+  IconButton
+    id: copyItems
+    size: 18sp 18sp
+    !tooltip: tr('Copy required items.')
+    anchors.top: prev.top
+    anchors.right: prev.right
+    icon-source: @FontAwesome-flat-16sp-xf0c5
+    phantom: false
+    margin-right: 15sp
+    @slot onClick: copyItemsToClipboard()
+
+    $pressed:
+      icon-color: pallet-gray-hover
+
+  TextHandButton
+    id: createItems
+    !text: tr('Create items')
+    anchors.top: materials.top
+    anchors.right: copyItems.left
+    text-auto-resize: true
+    visible: false
+    margin-right: 20sp
+    @slot onClick: _createRequiredItems()
+
+  Label
+    width: 220sp
+    id: craftDesc
+    anchors.top: materials.bottom
+    anchors.right: parent.right
+    text-vertical-auto-resize: true
+    text: |-
+      Total units: 10
+      Craft time: 20 min
+    font-size: 0.9em
+    margin-right: 12sp
+    text-align: right
+
+    $changed:
+      anchors.top: materials.bottom
+      anchors.left: parent.left
+      margin-left: 12sp
+      text-align: left
+
+  UIItem
+    id: luckyBonusItem
+    !tooltip: tr("Extra Lucky")
+    size: 48sp 48sp
+    anchors.top: materials.bottom
+    anchors.left: parent.left
+    virtual: true
+    focusable: false
+    $hidden:
+      height: 0
+
+  Switch
+    id: luckyItemSwitch
+    @bind self: e_luckyItemSwitch
+    size: 30sp 30sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.right
+    margin-right: 10sp
+    $hidden:
+      height: 0
+
+  ArrowHorizontalSlider
+    id: count
+    width: 230sp
+    anchors.top: craftDesc.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 10sp
+    show-value: %d
+    minimum: 1
+    maximum: 100
+    step: 1
+    focusable: true
+    mouse-scroll: true
+    @field onValueChangeCallback: updateConfirmCraftDesc
+
+  BlueSmallButton
+    id: craftMaxButton
+    @bind self: e_craftMaxButton
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: count.bottom
+    margin-top: 10sp
+    !text: tr('Craft %s')
+    @slot onClick: doCraftMax()
+
+    $hidden:
+      width: 0
+
+  BlueSmallButton
+    id: craftButton
+    anchors.right: craftMaxButton.left
+    anchors.top: craftMaxButton.top
+    margin-right: 5sp
+    !text: tr('Craft')
+    @slot onClick: doCraft()
+
+  SmallButton
+    id: cancelButton
+    anchors.left: craftMaxButton.right
+    anchors.top: craftMaxButton.top
+    margin-left: 5sp
+    !text: tr('Cancel')
+    @slot onClick: self:getParent():hide()

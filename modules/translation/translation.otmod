@@ -1,0 +1,7 @@
+Module
+  name: translation
+  sandboxed: true
+  dependencies: [ uilib ]
+  scripts: [ const, translation ]
+  @onLoad: init()
+  @onUnload: terminate()

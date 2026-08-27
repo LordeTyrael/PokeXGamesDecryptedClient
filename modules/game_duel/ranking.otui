@@ -1,0 +1,226 @@
+RankingReward < Panel
+  layout: anchor
+    fit-vertical-children: true
+
+  ResizableLabel
+    id: text
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  Panel
+    id: rewardsPanel
+    height: 32sp
+    anchors.top: text.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5sp
+    layout: flow
+      fit-children: true
+      align: center
+      spacing: 5sp 5sp
+
+RankingTableRow < UIWidget
+  height: 53sp
+
+  $alternate:
+    background-color: #0004
+
+RankingTier < HorizontalSeparator
+  height: 53sp
+
+  ImageFixed
+    id: image
+    size: 50sp 50sp
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalGrid-1/11
+    image-aspect-ratio: keep
+
+  RankingTableLabel
+    id: text
+    anchors.left: parent.horizontalGrid-4/11
+    anchors.right: parent.horizontalGrid-8/11
+    font-style: bold
+
+RankingTableHeader < Panel
+  height: 50sp
+  focusable: false
+
+RankingTableLabel < Label
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  color: text-light-focus
+  font-size: 1.2em
+  font-style: normal
+  text-align: center
+
+RankingTableHeaderLabel < RankingTableLabel
+  color: table-header-text-idle
+  font-size: 1.3em
+
+RankingTableContentRow < RankingTableRow.hover-on
+  RankingTableLabel
+    id: position
+    anchors.left: parent.horizontalGrid-0/11
+    anchors.right: parent.horizontalGrid-2/11
+    image-source: /assets/images_ui/game/medal
+    image-color: alpha
+    image-size: 28sp 36sp
+
+  RankingTableLabel.hover-parent-on
+    id: clan
+    anchors.left: parent.horizontalGrid-2/11
+    anchors.right: parent.horizontalGrid-4/11
+    phantom: false
+    icon-align: center
+    icon-color: pallet-focus
+    icon-size: 40sp 40sp
+
+  RankingTableLabel
+    id: name
+    anchors.left: parent.horizontalGrid-4/11
+    anchors.right: parent.horizontalGrid-8/11
+
+  RankingTableLabel
+    id: points
+    anchors.left: parent.horizontalGrid-8/11
+    anchors.right: parent.horizontalGrid-11/11
+
+RankingTabButton < TabButton
+
+RankingManagement < Panel
+  id: rankingManagement
+  anchors.fill: parent
+  padding: 10sp 50sp 50sp 50sp
+
+  Panel
+    id: queuesPanel
+    height: 70sp
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    // rankingInfo width + 50sp margin
+    margin-right: 450sp
+    padding-left: 25sp
+    auto-focus: none
+    layout: horizontalBox
+      align: center
+      spacing: 25sp
+    @slot onChildFocusChange: function(...) changeSelectedRanking(...) end
+
+  FlatPanel
+    id: rankingInfo
+    size: 400sp 510sp
+    anchors.top: queuesPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-top: 20sp
+
+    ResizableLabel.h3
+      id: title
+      !text: tr('Rewards')
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 5sp
+      color: text-highlight-idle
+
+    Html
+      id: seasonEnd
+      anchors.top: title.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      text-wrap: true
+      page-vertical-auto-resize: true
+      @field baseText: '<center>' .. tr('The current ranked season ends in &time&.') .. '</center>'
+      @field baseTextFinished: '<center>' .. tr('The most recent ranked season finished &time& ago. Stay tuned to know when the next one starts!') .. '</center>'
+
+    ScrollablePanel
+      id: rewards
+      text:
+      anchors.top: seasonEnd.bottom
+      anchors.bottom: lastUpdate.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10sp
+      margin-bottom: 10sp
+      padding-right: 10sp
+      color: text-light-inactive
+      font-style: italic
+      vertical-scrollbar: rewardsScroll
+      layout: verticalBox
+        align: top
+        spacing: 10sp
+
+      $changed:
+        !text: tr('No rewards available this season')
+
+    VerticalScrollBar
+      id: rewardsScroll
+      anchors.top: rewards.top
+      anchors.bottom: rewards.bottom
+      anchors.right: rewards.right
+      step: 14sp
+
+    Html
+      id: lastUpdate
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 30sp
+      text-wrap: true
+      page-vertical-auto-resize: true
+      @field baseText: '<center><font color="#aaa">' .. tr('Last ranking update &time& ago') .. '</font></center>'
+
+  FlatHeadPanel
+    id: rankingPanel
+    anchors.top: queuesPanel.bottom
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: queuesPanel.right
+    margin-top: 20sp
+
+    RankingTableHeader
+      id: rankingHeader
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: rankingScroll.left
+
+      RankingTableHeaderLabel
+        text: #
+        anchors.left: parent.horizontalGrid-0/11
+        anchors.right: parent.horizontalGrid-2/11
+
+      RankingTableHeaderLabel
+        !text: tr('Clan')
+        anchors.left: parent.horizontalGrid-2/11
+        anchors.right: parent.horizontalGrid-4/11
+
+      RankingTableHeaderLabel
+        !text: tr('Name')
+        anchors.left: parent.horizontalGrid-4/11
+        anchors.right: parent.horizontalGrid-8/11
+
+      RankingTableHeaderLabel
+        id: points
+        !text: tr('Points')
+        anchors.left: parent.horizontalGrid-8/11
+        anchors.right: parent.horizontalGrid-11/11
+
+    ScrollablePanel
+      id: rankingContentPanel
+      anchors.top: rankingScroll.top
+      anchors.left: parent.left
+      anchors.right: rankingScroll.left
+      anchors.bottom: rankingScroll.bottom
+      vertical-scrollbar: rankingScroll
+      layout: verticalBox
+        align: top
+
+    VerticalScrollBar
+      id: rankingScroll
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 50sp
+      step: 53sp
+      @slot onValueChange: function(...) onScrollRanking(...) end

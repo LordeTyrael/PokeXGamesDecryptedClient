@@ -1,0 +1,9 @@
+ResizeBorder < UIResizeBorder
+  size: 3 3
+  background-color: white
+
+  $!on:
+    background-color: alpha
+
+CombinedResizeBorder < UICombinedResizeBorder
+  size: 6 6

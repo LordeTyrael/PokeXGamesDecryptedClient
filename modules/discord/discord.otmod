@@ -1,0 +1,6 @@
+Module
+  name: discord
+  sandboxed: true
+  scripts: [ discord ]
+  @onLoad: init()
+  @onUnload: terminate()

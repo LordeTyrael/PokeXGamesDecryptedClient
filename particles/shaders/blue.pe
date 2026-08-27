@@ -1,0 +1,33 @@
+Particle
+  name: bluefogp1
+  scale: 0.03
+  min-duration: 0.5
+  max-duration: 1
+  min-velocity: 0.3
+  max-velocity: 0.6
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  texture: /assets/particles/textures/particle_blue2
+  blend-mode: add
+
+Effect
+  name: blue-effect
+
+  System
+    RectangleEmitter
+      min-position: -2 -1
+      max-position: 2 1
+      burst-rate: 3
+      burst-count: 1
+      particle-type: bluefogp1
+    ColorInterpolatorAffector
+      steps:
+        - 0.0 ; #000000
+        - 0.1 ; #ffffff
+        - 0.9 ; #ffffff
+        - 1.0 ; #000000
+    SizeInterpolatorAffector
+      steps:
+        - 0.0 ; 0 0
+        - 0.5 ; 1 1
+        - 1.0 ; 0 0

@@ -1,0 +1,7 @@
+Module
+  name: game_safe
+  sandboxed: true
+  dependencies: [ menu_game, uikit ]
+  scripts: [safe]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,0 +1,67 @@
+ImageWindow < UIWindow
+  id: imageWindow
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  opacity: 0
+  draggable: false
+  focusable: true
+  phantom: true
+  layout: anchor
+    fit-horizontal-children: true
+  @field onFocusBlurGameMap: true
+
+  $focus:
+    opacity: 1
+
+  @transition opacity: 500ms cubic ease-inout
+
+  UIImageView
+    id: imageView
+    @bind self: e_imageView
+    anchors.centerIn: parent
+    image-auto-resize: true
+    image-aspect-ratio: keep
+    image-align: center
+    draggable: false
+    clipping: false
+    scrollable: true
+
+    @slot onClick: hide()
+
+    $changed:
+      scrollable: false
+
+  Label
+    id: imageText
+    @bind self: e_imageText
+    anchors.fill: imageView
+    font-auto-resize: true
+    text-wrap: true
+    font-style: rounded
+    color: white
+
+  ImageFixed.phantom
+    id: mapImage
+    @bind self: e_mapImage
+    size: 364 200
+    anchors.centerIn: parent
+    visible: false
+
+  UIGameMap.phantom
+    id: mapView
+    @bind self: e_mapView
+    anchors.fill: prev
+    visible: false
+
+  UIWidget.phantom
+    id: imageViewOverlay
+    @bind self: e_imageViewOverlay
+    anchors.fill: imageView
+
+  TimeoutCircle
+    id: imageTimeout
+    @bind self: e_timeoutCircle
+    anchors.top: prev.top
+    anchors.right: prev.right
+    margin: 10sp 10sp 0 0

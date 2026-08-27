@@ -1,0 +1,307 @@
+DiagnosticPlot < UIPlot
+  id: plot
+  anchors.fill: parent
+  margin-left: 90
+  plot-capacity: 600
+
+DiagnosticLabel < Label
+  id: legend
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  font-family: Terminus
+  font-size: 12px
+  text-offset: 2 0
+  width: 90
+
+DiagnosticPanel < Panel
+  visible: false
+  height: 68
+  border-color: #222
+  border-width: 2
+  background-color: #111
+  padding: 2 2
+  $!first:
+    margin-top: -2
+
+DiagnosticInfoLabel < Label
+  visible: false
+  font-family: Terminus
+  text-vertical-auto-resize: true
+  text-wrap: true
+
+ServerDiagnosticWindow < UIWidget
+  id: diagnosticWindow
+  visible: false
+  phantom: true
+  focusable: false
+  anchors.left: parent.left
+  anchors.top: parent.top
+  margin: 50 20
+  layout: anchor
+    fit-children: true
+
+  Panel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 602
+    width: 400
+    background-color: #111
+    border-width: 2
+    border-color: #000
+
+    layout: verticalBox
+      fit-children: true
+
+    DiagnosticInfoLabel
+      margin: 4 6
+      id: serverInfo
+
+      UIButton.hover-hand
+        id: luaProfileButton
+        size: 130 16
+        anchors.top: parent.top
+        anchors.right: parent.right
+        border-width: 1
+        border-color: #333
+        text-color: #ccc
+        font-family: Terminus
+        font-size: 12
+        font-style: normal
+        !text: tr('Start Lua profiler')
+        @slot onClick: toggleLuaProfile()
+
+        $hover:
+          border-color: #666
+
+  Panel
+    anchors.left: parent.left
+    anchors.top: parent.top
+    width: 600
+    layout: verticalBox
+      fit-children: true
+
+    DiagnosticPanel
+      id: serverLag
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #00ff88
+
+    DiagnosticPanel
+      id: luaMem
+      DiagnosticLabel
+      DiagnosticPlot
+        plot-fill: true
+        color: #3366FF
+
+    DiagnosticPanel
+      id: event
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #0066ff
+    DiagnosticPanel
+      id: lua
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #ff00ff
+    DiagnosticPanel
+      id: sql
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #ffff00
+
+    DiagnosticPanel
+      id: eventcount
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #0066ff
+    DiagnosticPanel
+      id: luacount
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #ff00ff
+    DiagnosticPanel
+      id: sqlcount
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #ffff00
+    DiagnosticPanel
+      id: schedulecount
+      DiagnosticLabel
+      DiagnosticPlot
+        color: #FFFFFF
+
+PerformancePlot  < UIPlot
+  anchors.fill: parent
+  margin-left: 90px
+
+PerformanceLabel < Label
+  id: legend
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  font-family: Terminus
+  font-size: 12px
+  text-align: left
+  text-padding: 0 2
+  width: 90px
+  color: #fff
+
+PerformancePanel < Panel
+  height: 76px
+  border-color: #1f1f1f
+  border-width: 2
+  padding: 2 2
+  $!first:
+    margin-top: -2
+
+DeveloperPanel < UIWidget
+  id: developerPanel
+  size: 250sp 750sp
+  anchors.top: parent.top
+  anchors.left: parent.left
+  margin-top: 2em
+  margin-left: -198sp
+  focusable: false
+  phantom: true
+  visible: false
+  @slot onOnState: function(self, on) toggleDeveloperPanel(on) end
+
+  DebugModePanel
+    @bind self: e_debugModePanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  OptionsPanel
+    @bind self: e_optionsPanel
+
+  DeveloperOptionsPanel
+    @bind self: e_developerOptionsPanel
+    anchors.top: debugModePanel.bottom
+    anchors.left: parent.left
+
+  DeveloperSettingsPanel
+    @bind self: e_developerSettingsPanel
+
+  $on:
+    margin-left: 0
+    visible: true
+  $on-in:
+    @transition visible: 1ms
+  $on-out:
+    @transition visible: 0.25s
+  @transition margin-left: 0.25s cubic ease-out
+
+ClientDiagnosticWindow < UIWidget
+  id: performanceWindow
+  phantom: true
+  focusable: false
+  anchors.right: parent.right
+  anchors.bottom: parent.bottom
+  margin: 20px
+  width: 400px
+  background-color: #232323aa
+  border-color: #1f1f1f
+  border-width: 2
+  z-index: 9999
+  layout: anchor
+    fit-vertical-children: true
+
+  PhantomWidget
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    layout: verticalBox
+      fit-children: true
+
+    PerformancePanel
+      PerformanceLabel
+      PerformancePlot
+        color: #00ff00
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+          if g_game.getPing() <= 0 then return end
+          self:pushData(g_game.getPing())
+          self:getParent():getChildById('legend'):setText(string.format('Ping\nLST: %.2f\nMAX: %.2f\nAVG: %.2f\nMIN: %.2f', self:getDataLast(), self:getDataMax(), self:getDataAverage(), self:getDataMin()))
+
+    PerformancePanel
+      PerformanceLabel
+      PerformancePlot
+        color: #ff0000
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_app.getPartialFps())
+            self:getParent():getChildById('legend'):setText(string.format('App FPS\nLST %.2f\nMAX %.2f\nMIN %.2f\nAVG %.2f', self:getDataLast(), self:getDataMax(), self:getDataMin(), self:getDataAverage()))
+    PerformancePanel
+      PerformanceLabel
+      PerformancePlot
+        color: #00ff00
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_painter.getPartialFps())
+            self:getParent():getChildById('legend'):setText(string.format('Render FPS\nLST %.2f\nMAX %.2f\nMIN %.2f\nAVG %.2f', self:getDataLast(), self:getDataMax(), self:getDataMin(), self:getDataAverage()))
+    *discard PerformancePanel
+      PerformanceLabel
+      PerformancePlot
+        color: #00ff00
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_app.getCPUCycles("window") / 1000000)
+            self:getParent():getChildById('legend'):setText(string.format('Window Cycles\nLST %.2f\nMAX %.2f\nMIN %.2f\nAVG %.2f', self:getDataLast(), self:getDataMax(), self:getDataMin(), self:getDataAverage()))
+    PerformancePanel
+      height: 82px
+      PerformanceLabel
+        color: #ffff00
+        text-align: topLeft
+      PerformanceLabel
+        id: legend2
+        color: #ff00ff
+        text-align: bottomLeft
+      PerformancePlot
+        color: #ffff00
+        plot-min: 0
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_lua.getCallsPerSec())
+            self:getParent():getChildById('legend'):setText(string.format('C++ => Lua\nMAX %.2f\nAVG %.2f', self:getDataMax(), self:getDataAverage()))
+      PerformancePlot
+        color: #ff00ff
+        plot-min: 0
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_lua.getCppCallsPerSec())
+            self:getParent():getChildById('legend2'):setText(string.format('Lua => C++\nMAX %.2f\nAVG %.2f', self:getDataMax(), self:getDataAverage()))
+
+    PerformancePanel
+      PerformanceLabel
+      PerformancePlot
+        color: #00ff00
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+          local mem = g_platform.getProcessMemUsage() / (1024*1024)
+          self:pushData(mem)
+          self:getParent():getChildById('legend'):setText(string.format('App MEM\nLST: %.2fMB\nMAX: %.2fMB\nAVG: %.2fMB\nMIN: %.2fMB', self:getDataLast(), self:getDataMax(), self:getDataAverage(), self:getDataMin()))
+
+    PerformancePanel
+      height: 82px
+      PerformanceLabel
+        color: #ffff00
+        text-align: topLeft
+      PerformanceLabel
+        id: legend2
+        color: #ff00ff
+        text-align: bottomLeft
+      PerformancePlot
+        color: #ffff00
+        plot-min: 0
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_lua.getMemoryUsage() / 1000)
+            self:getParent():getChildById('legend'):setText(string.format('Lua MEM\nMAX %.2fKB\nAVG %.2fKB', self:getDataMax(), self:getDataAverage()))
+      PerformancePlot
+        color: #ff00ff
+        plot-min: 0
+        plot-auto-update-delay: 50
+        @slot onUpdateTimeData: |
+            self:pushData(g_app.getCPUCycles("luagc") / 1000000)
+            self:getParent():getChildById('legend2'):setText(string.format('GC Cycles\nMAX %.2fM\nAVG %.2fM', self:getDataMax(), self:getDataAverage()))

@@ -1,0 +1,378 @@
+MenuLogin < Panel.sound-transition-01-on-out
+  id: menu_login
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  anchors.left: parent.left
+  image-source: /assets/images_ui/gpanellogin
+  image-border-right: 3
+  width: 30%
+  auto-focus: first
+  focusable: true
+  opacity: 0
+  $!on:
+    focusable: false
+  $on:
+    opacity: 1
+  $on-in:
+    @transition opacity: 700ms cubic ease-out
+  $on-out:
+    @transition opacity: 700ms cubic ease-out
+  @forward-state on
+
+  OptionButton
+    id: exit
+    size: 26sp 26sp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 2% 5%
+    icon-source: @FontAwesome-normal-26sp-xf2f5
+    $hover:
+      icon-source: @FontAwesome-glowed-26sp-xf2f5
+    @slot onClick: modules.menu_navbar.askQuit()
+
+  OptionButton
+    id: options
+    size: 26sp 26sp
+    anchors.top: prev.top
+    anchors.right: prev.left
+    margin-right: 4%
+    icon-source: @FontAwesome-normal-26sp-xf013
+    $hover:
+      icon-source: @FontAwesome-glowed-26sp-xf013
+    @slot onClick: modules.menu_options.toggle()
+
+  ImageFixed
+    id: logo
+    image-source: /assets/images_ui/logo_small
+    image-auto-resize: true
+    image-aspect-ratio: keep
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5%
+    image-color: white
+
+  ResizableLabel
+    id: testServerLabel
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    color: green
+    !text: tr('Test Server')
+    font-size: 1.5em
+    font-style: bold
+    visible: false
+
+  HorizontalSeparator
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5%
+
+  ResizableLabel
+    id: accountLabel
+    !text: tr('Email')
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5%
+    margin-left: 15%
+    margin-right: 15%
+
+  PasswordEdit
+    id: account
+    height: 5.5%
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 1%
+    $!checked:
+      text-hidden: false
+    @forward-state checked
+
+    ToggleHandButton
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      width: 40sp
+      margin-right: 10sp
+      icon-align: center
+      icon-source: @FontAwesome-normal-28sp-xf06e
+      $checked:
+        icon-source: @FontAwesome-normal-28sp-xf070
+      @slot onClick: _toggleHideAccount(self)
+
+  ResizableLabel
+    id: passwordLabel
+    !text: tr('Password')
+    anchors.top: prev.bottom
+    anchors.left: accountLabel.left
+    anchors.right: prev.right
+    margin-top: 2%
+
+  PasswordEdit
+    id: password
+    height: 5.5%
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 1%
+
+  CheckBox
+    id: remember
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: prev.right
+    margin-top: 2%
+    !text: tr('Remember me')
+
+  LongSquareButton
+    id: loginButton
+    height: 5.5%
+    anchors.top: prev.bottom
+    anchors.left: prev.left
+    anchors.right: account.right
+    margin-top: 3%
+    !text: tr('Sign In')
+    @slot onClick: modules.menu_login.login()
+
+  IconButton
+    id: maintenanceButton
+    !tooltip: tr('Maintenance Alert')
+    size: 32sp 32sp
+    anchors.verticalCenter: prev.verticalCenter
+    anchors.left: prev.left
+    margin-left: 4%
+    icon-color: warning
+    icon-source: @FontAwesome-flat-32sp-xf071
+    visible: false
+    @slot onClick: if modules.menu_characters and modules.menu_characters.showMaintenanceAlert then modules.menu_characters.showMaintenanceAlert() end
+
+    $hover:
+      icon-color: warning-lighter
+    $pressed:
+      icon-color: warning-darker
+
+  HorizontalSeparator
+    anchors.top: loginButton.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5%
+
+  UIWidget
+    id: createOrRecover
+    layout: anchor
+      fit-vertical-children: true
+    anchors.top: prev.bottom
+    anchors.left: account.left
+    anchors.right: account.right
+    margin-top: 5%
+    focusable: false
+    opacity: 1
+    $checked:
+      opacity: 0
+    $checked-in:
+      @transition opacity: 300ms cubic
+      @sound 0.3 100ms ui/transition_01
+    $checked-out:
+      @transition opacity: 100ms,700ms cubic
+      @sound 0.3 100ms ui/transition_01
+
+    LabelHtml
+      id: createLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      phantom: false
+      page-auto-resize: true
+      !markdown: tr("Don't have an account?") .. " <a href=''>" .. tr("Register now!") .. " </a>"
+      @slot onElementClick: |
+        if g_states:isState('menu_login') then
+          g_sounds.asyncPlaySoundEffectEx('ui/click_01', g_sounds.getInterfaceVolume())
+          createAccount()
+        end
+        return true
+
+    LabelHtml
+      id: recoverLabel
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      phantom: false
+      page-auto-resize: true
+      margin-top: 30%
+      !markdown: tr("Forgot your") .. " <a href=''>" .. tr("Account"):lower() .. "? </a>"
+      @slot onElementClick: |
+        g_sounds.asyncPlaySoundEffectEx('ui/click_01', g_sounds.getInterfaceVolume())
+        lostAccount()
+        return true
+
+  UIWidget
+    id: lostAccount
+    height: 18%
+    anchors.top: prev.top
+    anchors.left: account.left
+    anchors.right: account.right
+    focusable: true
+    opacity: 1
+
+    $!checked:
+      opacity: 0
+      focusable: false
+    $checked-in:
+      @transition opacity: 300ms,700ms cubic ease-out
+    $checked-out:
+      @transition opacity: 700ms cubic ease-out
+    @slot onFocusChange: function(self, focused) if not focused then _hideLostAccount(true) end end
+
+    ResizableLabel
+      !text: tr('Email or Account')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 1%
+
+    LineEditValidable
+      id: lostAccountEdit
+      height: 30%
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 5%
+
+    ValidationLabel
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 2%
+      text-wrap: true
+      text-vertical-auto-resize: true
+
+    LongSquareButton
+      height: 30%
+      anchors.top: prev.bottom
+      anchors.left: prev.left
+      anchors.right: prev.right
+      margin-top: 5%
+      !text: tr('Recover')
+      @slot onClick: submitLostAccount()
+
+  HandButton
+    id: back
+    size: 26sp 26sp
+    anchors.top: prev.top
+    anchors.right: prev.left
+    margin-right: 1%
+    icon-align: center
+    icon-color: #ddd
+    icon-source: @FontAwesome-normal-26sp-xf053
+    opacity: 1
+
+    $!checked:
+      opacity: 0
+    $hover:
+      icon-color: #fff
+      icon-source: @FontAwesome-glowed-26sp-xf053
+    $checked-in:
+      @transition opacity: 300ms,700ms cubic ease-out
+    $checked-out:
+      @transition opacity: 700ms cubic ease-out
+    @slot onClick: _hideLostAccount()
+
+  Panel
+    id: load_message
+    height: 90sp
+    anchors.fill: parent
+    margin-right: 2sp
+    font-size: 1.25em
+    text-align: center
+    opacity: 1
+    background-color: #000000DD
+    $!checked:
+      opacity: 0
+      background-color: alpha
+    $checked-out:
+      @transition opacity: 500ms cubic
+      @transition background-color: 500ms cubic
+    $checked-in:
+      @transition opacity: 1ms
+      @transition background-color: 500ms cubic
+
+    UIParticles
+      id: progress
+      size: 250sp 20sp
+      anchors.centerIn: parent
+      margin-top: 40sp
+      effect-aspect-ratio: keep-by-expanding
+      effect: loading_effect
+      auto-clear: true
+      emitting: true
+
+AcceptRulesWindow < MainWindowHeadless
+  !text: tr('TERMS OF USE, USER AGREEMENT AND POKEXGAMES RULES')
+  size: 35% 45%
+  draggable: false
+  opacity: 0
+  anchors.verticalCenter: parent.verticalCenter
+  anchors.horizontalCenter: parent.horizontalCenter
+  font-auto-resize: true
+  text-padding: 5sp 5sp
+  minimum-width: 500sp
+  @transition opacity: 0.5s
+  $on:
+    opacity: 1
+
+  ScrollablePanel
+    id: scrollPanel
+    anchors.fill: parent
+    vertical-scrollbar: scrollbar
+    margin-right: 10sp
+    margin-bottom: 70sp
+    @slot onGeometryChange: onGeometryChange(self)
+    Html
+      id: text
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-right: 10sp
+      font-size: 0.9em
+      text-wrap: true
+      text-align: center
+      page-vertical-auto-resize: true
+
+  VerticalScrollBar
+    id: scrollbar
+    anchors.top: scrollPanel.top
+    anchors.left: scrollPanel.right
+    anchors.bottom: scrollPanel.bottom
+    step: 20sp
+    pixels-scroll: true
+    @slot onValueChange: onScrollChange(self)
+
+  SquareButton
+    id: acceptButton
+    !text: tr("Accept")
+    width: 40%
+    maximum-width: 200sp
+    anchors.bottom: parent.bottom
+    anchors.right: parent.horizontalCenter
+    margin-right: 20sp
+    enabled: false
+    @slot onClick: onAcceptRules()
+
+  RedSquareButton
+    !text: tr("Decline")
+    width: 40%
+    maximum-width: 200sp
+    anchors.bottom: parent.bottom
+    anchors.left: parent.horizontalCenter
+    margin-left: 20sp
+    @slot onClick: onDeclineRules()
+
+BackgroundOverlayLogin < Panel
+  z-index: 20
+  id: backgroundOverlay
+  anchors.fill: parent
+  focusable: false
+  phantom: false
+  background-color: black
+  opacity: 0.0
+
+  $on:
+    opacity: 0.3
+  @transition opacity: 500ms cubic ease-inout

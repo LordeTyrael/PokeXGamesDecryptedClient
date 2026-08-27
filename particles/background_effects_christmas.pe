@@ -1,0 +1,67 @@
+Particle
+  name: bgchristmas1
+  duration: 3.5
+  size: 1 1
+  min-velocity: 0.02
+  max-velocity: 0.05
+  min-velocity-angle: 0
+  max-velocity-angle: 360
+  min-scale: 0.3
+  max-scale: 0.8
+  texture: textures/fog_blue
+  blend-mode: add
+Particle
+  name: bgchristmas2
+  duration: 6.0
+  size: 1 1
+  min-velocity: 0.20
+  max-velocity: 0.22
+  min-velocity-angle: 60
+  max-velocity-angle: 80
+  min-scale: 0.01
+  max-scale: 0.03
+  texture: textures/particle_blue
+  blend-mode: add
+
+Effect
+  name: background_effect_christmas
+  requires-accel: true
+
+  System
+    incremental-time: true
+    RectangleEmitter
+      min-position: -1.2 -0.4
+      max-position: 1.2 0.4
+      burst-rate: 15
+      burst-count: 1
+      particle-type: bgchristmas1
+    RadialForceAffector
+      ignore-x: true
+      acceleration: 0.1
+    DampingAffector
+      damping: 0.9
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #000000
+        -0.5 ; #222222
+        -1.0 ; #000000
+  System
+    incremental-time: true
+    RectangleEmitter
+      min-position: -1.2 -0.5
+      max-position: 1 -0.5
+      burst-rate: 16
+      burst-count: 1
+      particle-type: bgchristmas2
+    DampingAffector
+      damping: 0.9
+    ScaleInterpolatorAffector
+      steps:
+        -0.0 ; 0.02
+        -0.5 ; 0.02
+        -1.0 ; 0.0
+    ColorInterpolatorAffector
+      steps:
+        -0.0 ; #888888
+        -0.9 ; #888888
+        -1.0 ; #000000

@@ -1,0 +1,110 @@
+.hover-hand
+  cursor: none
+  $hover !disabled:
+    cursor: hand
+
+Panel < UIWidget
+  phantom: true
+  auto-focus: first
+
+ScrollablePanel < UIScrollArea
+  auto-focus: first
+
+Label < UILabel
+
+Placeholder < UILabel
+  anchors.fill: parent
+  opacity: 0.3
+
+AutoLabel < Label
+  text-auto-resize: true
+
+Image < UIWidget
+  phantom: true
+  focusable: false
+  image-initial-resize: true
+
+AutoImage < Image
+  image-auto-resize: true
+  image-auto-resize-unit: sp
+
+LineEdit < UITextEdit
+  cursor: none
+  $hover:
+    cursor: ibeam
+
+PasswordEdit < LineEdit
+  text-hidden: true
+
+Particles < UIParticles
+
+PhantomWidget < UIWidget
+  phantom: true
+  focusable: false
+
+TooltipLabel < UITooltip
+  background-color: #00000088
+  text-auto-resize: true
+  text-wrap: true
+  text-wrap-width: 12.5em
+  text-padding: 0.125em 0.25em
+  padding: 0.0625em
+  follow-mouse: true
+  follow-mouse-offset: 0em -0.125em
+
+DebugWindow < UIDebugBox
+  id: debugBox
+  size: 260 290
+  anchors.top: parent.top
+  anchors.right: parent.right
+  margin: 20dp
+  focusable: false
+  phantom: true
+  text-align: topLeft
+  font-size: 8pt
+
+RichTextContent < UIWidget
+  phantom: true
+  auto-focus: first
+  layout: verticalBox
+  anchors.fill: parent
+
+DiagnosticDeveloperPanel < PhantomWidget
+  background-color: #1f1f1faa
+
+DiagnosticOptionsPanel < UIWidget
+  background-color: #1f1f1faa
+
+TranslationWindowCloseButton < UIButton
+  size: 32sp 32sp
+  icon-color: red
+  icon-source: @FontAwesome-flat-32sp-xf00d
+  anchors.top: parent.top
+  anchors.right: parent.right
+  margin-top: 3sp
+
+  $hover !disabled:
+    icon-color: lightRed
+  $pressed:
+    icon-color: darkRed
+
+  *!mobile !tooltip: tr('Close') .. ' (Esc)'
+  @slot onClick: emit(self:getParent(), 'onEscape')
+
+TranslationWindowHeader < UIWidget
+  id: windowHeader
+  height: 56sp
+  font-size: 1.5em
+  anchors.top: parent.top
+  anchors.left: parent.left
+  anchors.right: parent.right
+  phantom: true
+  focusable: false
+  text-align: top
+  @slot onEscape: emit(self:getParent(), 'onEscape')
+
+  TranslationWindowCloseButton
+
+TranslationMainWindow < UIWindow
+
+TranslationFlatPanel < Panel
